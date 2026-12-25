@@ -1,0 +1,81 @@
+{
+  "id": "icnirp-2020-occupational",
+  "version": "2020",
+  "order": 5,
+  "name": {
+    "ru": "ICNIRP 2020, персонал",
+    "en": "ICNIRP 2020, occupational"
+  },
+  "validUntil": null,
+  "fieldFactors": [1.6, 1, 2],
+  "groundLevelHeightM": 2,
+  "methodRangeMHz": null,
+  "averaging": "full",
+  "report": "passport",
+  "bands": [
+    {
+      "id": "a",
+      "fromMHz": 0.1,
+      "toMHz": 30,
+      "limit": {
+        "quantity": "Sum",
+        "electric": {
+          "a": 660,
+          "b": -0.7
+        },
+        "magnetic": {
+          "a": 4.9,
+          "b": -1
+        }
+      },
+      "special": [],
+      "label": {
+        "ru": "E 660/f^0.7 V/m + H 4.9/f A/m",
+        "en": "E 660/f^0.7 V/m + H 4.9/f A/m"
+      }
+    },
+    {
+      "id": "b",
+      "fromMHz": 30,
+      "toMHz": 400,
+      "limit": {
+        "quantity": "H",
+        "limitAPerM": 0.16
+      },
+      "special": []
+    },
+    {
+      "id": "c",
+      "fromMHz": 400,
+      "toMHz": 2000,
+      "limit": {
+        "quantity": "EPower",
+        "a": 3,
+        "b": 0.5
+      },
+      "special": [],
+      "label": {
+        "ru": "3·f^0.5 V/m",
+        "en": "3·f^0.5 V/m"
+      }
+    },
+    {
+      "id": "d",
+      "fromMHz": 2000,
+      "toMHz": 300000,
+      "limit": {
+        "quantity": "S",
+        "limitUwPerCm2": 5000
+      },
+      "special": []
+    }
+  ],
+  "citations": {
+    "ru": [
+      "ICNIRP, Guidelines for limiting exposure to electromagnetic fields (100 kHz to 300 GHz), 2020, таблица 5"
+    ],
+    "en": [
+      "ICNIRP, Guidelines for limiting exposure to electromagnetic fields (100 kHz to 300 GHz), 2020, Table 5"
+    ]
+  }
+}

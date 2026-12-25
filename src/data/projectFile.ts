@@ -24,6 +24,7 @@ export const migrations: Record<number, (p: Json) => Json> = {
       ...p,
       baseline: null,
       terrain: null,
+      calculation: { ...part(p['calculation']), fieldFactorK: null },
       report: { ...report, sections },
       controlPoints: list(p['controlPoints']).map((c) => ({
         measuredUwPerCm2: null,
@@ -36,7 +37,8 @@ export const migrations: Record<number, (p: Json) => Json> = {
         ...i,
         channels: list(i['channels']).map((c) => ({
           ...c,
-          averagingFactor: 1,
+          dutyCycle: 1,
+          powerReduction: 1,
           averagingBasis: '',
         })),
       })),

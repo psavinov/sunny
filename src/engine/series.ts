@@ -1,4 +1,5 @@
 import { polarToXY } from '../domain/angles';
+import { isPowerDensity } from '../domain/norms';
 import type { ControlPoint } from '../domain/schema';
 import { evaluatePoint, type PointResult } from './field';
 import type { Prepared } from './prepare';
@@ -45,7 +46,7 @@ export function intensitySeries(
       return evaluatePoint(p, x, y, heightM);
     });
     return active.map(({ b, i }): Series => {
-      const isS = b.limit.quantity === 'S';
+      const isS = isPowerDensity(b.limit);
       return {
         bandId: b.id,
         heightM,

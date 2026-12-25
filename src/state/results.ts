@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { create } from 'zustand';
 import { calculate, CancelledError, type Run } from '../calc/client';
-import { getProfile } from '../domain/norms';
+import { profileOf } from '../domain/norms';
 import type { Project } from '../domain/schema';
 import { toXY } from '../map/geo';
 import type { CalculationInput, ResultOf, Task, TaskResults } from '../engine';
@@ -44,7 +44,7 @@ export const inputOf = (p: Project): CalculationInput => ({
   ...(p.baseline ? { baseline: p.baseline.installations } : {}),
   installations: p.installations,
   controlPoints: p.controlPoints,
-  profile: getProfile(p.calculation.normProfileId),
+  profile: profileOf(p),
   accuracyM: p.calculation.accuracyM,
 });
 

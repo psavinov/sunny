@@ -34,12 +34,19 @@ export function useNames(kind: 'feeder' | 'transmitter' | 'owner' | 'ownership')
   return [...new Set([...(own ?? []).map((r) => r.name), ...builtInReferences(kind, language)])];
 }
 
-function Channels({ installation: i }: { installation: Installation }) {
+function Channels({
+  installation: i,
+  averaging,
+}: {
+  installation: Installation;
+  averaging: boolean;
+}) {
   const { t } = useT();
   const setAll = (channels: Channel[]) =>
     projectStore.getState().updateInstallation(i.id, { channels });
   const set = (id: string, patch: Partial<Channel>) =>
     setAll(i.channels.map((c) => (c.id === id ? { ...c, ...patch } : c)));
+  const shown = averaging || i.channels.some((c) => c.dutyCycle < 1 || c.powerReduction < 1);
   return (
     <Fieldset legend={t('ant.channels')}>
       <Table.ScrollContainer minWidth={700}>
@@ -52,6 +59,13 @@ function Channels({ installation: i }: { installation: Installation }) {
               <Table.Th>{t('ch.power')}</Table.Th>
               <Table.Th>{t('ch.signal')}</Table.Th>
               <Table.Th>{t('ch.mod')}</Table.Th>
+              {shown ? (
+                <>
+                  <Table.Th>{t('ch.duty')}</Table.Th>
+                  <Table.Th>{t('ch.reduction')}</Table.Th>
+                  <Table.Th>{t('ch.basis')}</Table.Th>
+                </>
+              ) : null}
               <Table.Th>{t('common.actions')}</Table.Th>
             </Table.Tr>
           </Table.Thead>
@@ -104,6 +118,38 @@ function Channels({ installation: i }: { installation: Installation }) {
                       onCommit={(modulation) => set(c.id, { modulation })}
                     />
                   </Table.Td>
+                  {shown ? (
+                    <>
+                      <Table.Td>
+                        <NumericInput
+                          hideLabel
+                          label={`${t('ch.duty')}: ${ch}`}
+                          min={0.01}
+                          max={1}
+                          value={c.dutyCycle}
+                          onCommit={(dutyCycle) => set(c.id, { dutyCycle })}
+                        />
+                      </Table.Td>
+                      <Table.Td>
+                        <NumericInput
+                          hideLabel
+                          label={`${t('ch.reduction')}: ${ch}`}
+                          min={0.01}
+                          max={1}
+                          value={c.powerReduction}
+                          onCommit={(powerReduction) => set(c.id, { powerReduction })}
+                        />
+                      </Table.Td>
+                      <Table.Td>
+                        <TextField
+                          hideLabel
+                          label={`${t('ch.basis')}: ${ch}`}
+                          value={c.averagingBasis}
+                          onCommit={(averagingBasis) => set(c.id, { averagingBasis })}
+                        />
+                      </Table.Td>
+                    </>
+                  ) : null}
                   <Table.Td>
                     <ActionIcon
                       variant="light"
@@ -120,6 +166,11 @@ function Channels({ installation: i }: { installation: Installation }) {
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
+      {shown ? (
+        <Text size="sm" c="dimmed">
+          {t('ch.averagingNote')}
+        </Text>
+      ) : null}
       <Button
         size="compact-md"
         variant="default"
@@ -135,7 +186,14 @@ function Channels({ installation: i }: { installation: Installation }) {
   );
 }
 
-export function InstallationEditor({ installation: i }: { installation: Installation }) {
+export function InstallationEditor({
+  installation: i,
+  averaging,
+}: {
+  installation: Installation;
+  /** The limits in use allow reductions of the power. */
+  averaging: boolean;
+}) {
   const { t, num } = useT();
   const [changing, setChanging] = useState(false);
   const feeders = useNames('feeder');
@@ -251,7 +309,7 @@ export function InstallationEditor({ installation: i }: { installation: Installa
             ) : null}
           </Fieldset>
         </SimpleGrid>
-        <Channels installation={i} />
+        <Channels installation={i} averaging={averaging} />
         <Fieldset legend={t('ant.budget')}>
           <Group gap="xl">
             {(

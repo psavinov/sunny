@@ -16,6 +16,7 @@ import { BUILT_IN_ANTENNAS } from '../../data/catalogue';
 import { db } from '../../data/db';
 import { useLive } from '../../data/useLive';
 import { createInstallation } from '../../domain/factory';
+import { profileOf } from '../../domain/norms';
 import type { AntennaModel, Project } from '../../domain/schema';
 import { collectWarnings, powerBudget } from '../../engine';
 import { codeKey, useT } from '../../i18n';
@@ -71,9 +72,10 @@ export function AntennaPicker({
 export function Warnings({ project }: { project: Project }) {
   const { t } = useT();
   const { installations, controlPoints } = project;
+  const profile = profileOf(project);
   const warnings = useMemo(
-    () => collectWarnings(installations, controlPoints),
-    [installations, controlPoints],
+    () => collectWarnings(installations, controlPoints, profile),
+    [installations, controlPoints, profile],
   );
   if (warnings.length === 0) return null;
   return (
@@ -238,7 +240,13 @@ export function InstallationsPage({ project }: { project: Project }) {
         </Table.ScrollContainer>
       )}
       <Warnings project={project} />
-      {selected ? <InstallationEditor key={selected.id} installation={selected} /> : null}
+      {selected ? (
+        <InstallationEditor
+          averaging={profileOf(project).averaging !== 'none'}
+          key={selected.id}
+          installation={selected}
+        />
+      ) : null}
       {project.site.position && list.length > 0 ? (
         <Suspense fallback={null}>
           <SiteMap

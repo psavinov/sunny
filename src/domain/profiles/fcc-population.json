@@ -1,0 +1,81 @@
+{
+  "id": "fcc-population",
+  "version": "2026-12",
+  "order": 2,
+  "name": {
+    "ru": "США, FCC, население",
+    "en": "USA, FCC, general population / uncontrolled"
+  },
+  "validUntil": null,
+  "fieldFactors": [1.6, 1, 2],
+  "groundLevelHeightM": 2,
+  "methodRangeMHz": null,
+  "averaging": "duty",
+  "report": "us",
+  "bands": [
+    {
+      "id": "a",
+      "fromMHz": 0.3,
+      "toMHz": 1.34,
+      "limit": {
+        "quantity": "E",
+        "limitVPerM": 614
+      },
+      "special": []
+    },
+    {
+      "id": "b",
+      "fromMHz": 1.34,
+      "toMHz": 30,
+      "limit": {
+        "quantity": "EPower",
+        "a": 824,
+        "b": -1
+      },
+      "special": [],
+      "label": {
+        "ru": "824/f V/m",
+        "en": "824/f V/m"
+      }
+    },
+    {
+      "id": "c",
+      "fromMHz": 30,
+      "toMHz": 300,
+      "limit": {
+        "quantity": "S",
+        "limitUwPerCm2": 200
+      },
+      "special": []
+    },
+    {
+      "id": "d",
+      "fromMHz": 300,
+      "toMHz": 1500,
+      "limit": {
+        "quantity": "SPower",
+        "a": 0.6666666666666666,
+        "b": 1
+      },
+      "special": [],
+      "label": {
+        "ru": "f/1500 mW/cm²",
+        "en": "f/1500 mW/cm²"
+      }
+    },
+    {
+      "id": "e",
+      "fromMHz": 1500,
+      "toMHz": 100000,
+      "limit": {
+        "quantity": "S",
+        "limitUwPerCm2": 1000
+      },
+      "special": []
+    }
+  ],
+  "citations": {
+    "ru": ["47 CFR 1.1310 (США), таблица 1", "FCC OET Bulletin 65, издание 97-01"],
+    "en": ["47 CFR 1.1310, Table 1", "FCC OET Bulletin 65, Edition 97-01"]
+  }
+}

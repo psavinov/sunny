@@ -86,9 +86,11 @@ export const channelSchema = z.object({
   powerW: nonNegative,
   signalType: signalTypeSchema,
   modulation: z.string().default(''),
-  /** Mean power divided by full power, for time-division and beam-steering equipment. 1 is full power. */
-  averagingFactor: positive.max(1),
-  /** Document that allows the factor. */
+  /** Share of the time in which the transmitter works. 1 is all the time. */
+  dutyCycle: positive.max(1),
+  /** Statistical factor of antennas that steer their beam. 1 is full power. */
+  powerReduction: positive.max(1),
+  /** Document that allows the factors. Without it they are not applied. */
   averagingBasis: z.string(),
 });
 export type Channel = z.infer<typeof channelSchema>;
@@ -189,6 +191,8 @@ export type Terrain = z.infer<typeof terrainSchema>;
 
 export const calculationSettingsSchema = z.object({
   normProfileId: z.string().min(1),
+  /** Reflection factor, null for the default of the profile. */
+  fieldFactorK: positive.nullable(),
   accuracyM: finite.min(0.1).max(50),
 });
 

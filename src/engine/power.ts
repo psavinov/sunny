@@ -1,5 +1,12 @@
-import type { Installation } from '../domain/schema';
+import type { NormProfile } from '../domain/norms';
+import type { Channel, Installation } from '../domain/schema';
 import { EngineError } from './errors';
+
+/** Share of the channel power that counts under the rules of the profile. Full power without a stated basis. */
+export function averagingOf(c: Channel, { averaging }: Pick<NormProfile, 'averaging'>): number {
+  if (averaging === 'none' || !c.averagingBasis.trim()) return 1;
+  return averaging === 'duty' ? c.dutyCycle : c.dutyCycle * c.powerReduction;
+}
 
 export interface PowerBudget {
   /** Feeder, combiner, jumpers and extra losses. */

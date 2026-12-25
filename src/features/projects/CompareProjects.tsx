@@ -1,7 +1,7 @@
 import { Alert, Loader, Modal, Select, Stack, Table } from '@mantine/core';
 import { useEffect, useMemo, useState } from 'react';
 import { calculate } from '../../calc/client';
-import { getProfile } from '../../domain/norms';
+import { profileOf } from '../../domain/norms';
 import type { Project } from '../../domain/schema';
 import type { ZonesResult } from '../../engine';
 import { useT } from '../../i18n';
@@ -17,7 +17,7 @@ function useZones(project: Project | undefined): Outcome {
       {
         installations: project.installations,
         controlPoints: [],
-        profile: getProfile(project.calculation.normProfileId),
+        profile: profileOf(project),
         accuracyM: project.calculation.accuracyM,
       },
       { kind: 'zones' },

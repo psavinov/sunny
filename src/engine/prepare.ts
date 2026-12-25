@@ -2,10 +2,12 @@ import { DEG, polarToXY } from '../domain/angles';
 import { findBand, limitFor, type Limit, type NormProfile } from '../domain/norms';
 import type { Installation } from '../domain/schema';
 import { EngineError } from './errors';
-import { powerBudget } from './power';
+import { averagingOf, powerBudget } from './power';
 
 /** S [uW/cm2] = E^2 / 3.77 for E in V/m. */
 export const E2_PER_S = 3.77;
+/** E / H of a plane wave, ohm. */
+const WAVE_IMPEDANCE = 377;
 
 export interface Source {
   id: string;
@@ -40,10 +42,19 @@ export function limitAsE2(limit: Limit, frequencyMHz: number): number {
   switch (limit.quantity) {
     case 'E':
       return limit.limitVPerM ** 2;
+    case 'H':
+      return (limit.limitAPerM * WAVE_IMPEDANCE) ** 2;
     case 'S':
       return limit.limitUwPerCm2 * E2_PER_S;
     case 'EPower':
       return (limit.a * frequencyMHz ** limit.b) ** 2;
+    case 'SPower':
+      return limit.a * frequencyMHz ** limit.b * E2_PER_S;
+    case 'Sum': {
+      const e = limit.electric.a * frequencyMHz ** limit.electric.b;
+      const h = limit.magnetic.a * frequencyMHz ** limit.magnetic.b * WAVE_IMPEDANCE;
+      return 1 / (1 / e ** 2 + 1 / h ** 2);
+    }
   }
 }
 
@@ -87,7 +98,13 @@ export function prepare(installations: readonly Installation[], profile: NormPro
           frequencyMHz: c.frequencyMHz,
         });
       const i = profile.bands.indexOf(band);
-      const e2 = 30 * c.powerW * budget.gainLinear * budget.efficiency * profile.fieldFactorK ** 2;
+      const e2 =
+        30 *
+        c.powerW *
+        averagingOf(c, profile) *
+        budget.gainLinear *
+        budget.efficiency *
+        profile.fieldFactorK ** 2;
       bandE2[i]! += e2;
       bandRatio[i]! += e2 / limitAsE2(limitFor(band, c.signalType), c.frequencyMHz);
     }

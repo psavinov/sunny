@@ -3,6 +3,7 @@ import {
   Button,
   Group,
   Progress,
+  Select,
   SegmentedControl,
   Stack,
   Switch,
@@ -11,7 +12,7 @@ import {
 } from '@mantine/core';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { getProfile, isExpired } from '../../domain/norms';
+import { isExpired, PROFILES, profileOf } from '../../domain/norms';
 import type { Project } from '../../domain/schema';
 import { DEFAULT_DISTANCES, defaultHeights, type Task } from '../../engine';
 import { useT, type UiKey } from '../../i18n';
@@ -71,7 +72,7 @@ function HeightList({ value, onChange }: { value: number[]; onChange: (v: number
 }
 
 export function CalculationPage({ project }: { project: Project }) {
-  const { t, num } = useT();
+  const { t, num, language } = useT();
   const active = project.installations.filter(
     (i) => i.enabled && i.channels.some((c) => c.enabled && c.powerW > 0),
   );
@@ -85,7 +86,7 @@ export function CalculationPage({ project }: { project: Project }) {
   const [log, setLog] = useState(false);
   const [today] = useState(() => new Date().toISOString());
   const { run, running } = useResults();
-  const profile = getProfile(project.calculation.normProfileId);
+  const profile = profileOf(project);
   const azimuthDeg = azimuth ?? active[0]?.radiationAzimuthDeg ?? 0;
   const defaults: Partial<Record<Mode, number[]>> = {
     horizontal: antennaHeights.length > 0 ? antennaHeights : [2],
@@ -138,6 +139,33 @@ export function CalculationPage({ project }: { project: Project }) {
         <Alert color="red">{t('calc.expired', { date: profile.validUntil! })}</Alert>
       ) : null}
       <Warnings project={project} />
+      <Group align="end">
+        <Select
+          label={t('calc.profile')}
+          allowDeselect={false}
+          w={360}
+          value={profile.id}
+          data={PROFILES.map((p) => ({ value: p.id, label: p.name[language] }))}
+          onChange={(v) =>
+            projectStore
+              .getState()
+              .updateCalculation({ normProfileId: v ?? profile.id, fieldFactorK: null })
+          }
+        />
+        {profile.fieldFactors.length > 1 ? (
+          <Select
+            label={t('calc.reflection')}
+            allowDeselect={false}
+            value={String(profile.fieldFactorK)}
+            data={profile.fieldFactors.map((k) => ({ value: String(k), label: num(k) }))}
+            onChange={(v) =>
+              projectStore
+                .getState()
+                .updateCalculation({ fieldFactorK: v === null ? null : Number(v) })
+            }
+          />
+        ) : null}
+      </Group>
       <SegmentedControl
         aria-label={t('calc.mode')}
         value={mode}

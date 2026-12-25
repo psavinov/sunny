@@ -1,8 +1,9 @@
 import { Button, Card, Group, Loader, Select, SimpleGrid, Stack, Table, Text } from '@mantine/core';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { polarToXY } from '../../domain/angles';
+import { chartLimit } from '../../report/limits';
 import { createControlPoint } from '../../domain/factory';
-import { getProfile } from '../../domain/norms';
+import { isPowerDensity, profileOf } from '../../domain/norms';
 import type { Project } from '../../domain/schema';
 import type {
   ChartResult,
@@ -218,7 +219,7 @@ export function HorizontalView({
 
 export function VerticalView({ project, result }: { project: Project; result: VerticalResult }) {
   const { t, num } = useT();
-  const level = getProfile(project.calculation.normProfileId).groundLevelHeightM;
+  const level = profileOf(project).groundLevelHeightM;
   const drawing = useMemo(
     () =>
       outlineDrawing({
@@ -245,26 +246,20 @@ export function ChartsView({
   log: boolean;
 }) {
   const { t, num, sig, language } = useT();
-  const bands = getProfile(project.calculation.normProfileId).bands;
+  const bands = profileOf(project).bands;
   return (
     <Stack>
       {bands.map((b) => {
         const series = result.series.filter((s) => s.bandId === b.id);
         if (series.length === 0) return null;
         const label = t('calc.band', { range: formatFrequencyRange(b.fromMHz, b.toMHz, language) });
-        const isS = b.limit.quantity === 'S';
         const drawing = chartDrawing({
           series,
           log,
-          limit:
-            b.limit.quantity === 'S'
-              ? b.limit.limitUwPerCm2
-              : b.limit.quantity === 'E'
-                ? b.limit.limitVPerM
-                : null,
+          limit: chartLimit(b.limit),
           limitLabel: t('calc.limit'),
           xLabel: 'R, m',
-          yLabel: t(isS ? 'calc.s' : 'calc.e'),
+          yLabel: t(isPowerDensity(b.limit) ? 'calc.s' : 'calc.e'),
           heightLabel: (h) => `H = ${num(h)}`,
           format: sig,
         });

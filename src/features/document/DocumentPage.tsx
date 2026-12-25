@@ -20,7 +20,7 @@ import { safeFileName } from '../../data/projectFile';
 import { useLive } from '../../data/useLive';
 import { polarToXY } from '../../domain/angles';
 import { newId } from '../../domain/factory';
-import { getProfile } from '../../domain/norms';
+import { profileOf } from '../../domain/norms';
 import type { Project } from '../../domain/schema';
 import { ENGINE_VERSION, type ReportAnalysis } from '../../engine';
 import { useT } from '../../i18n';
@@ -185,7 +185,7 @@ export function DocumentPage({ project }: { project: Project }) {
         useToasts.getState().show('doc.noMap');
         return null;
       });
-      const profile = getProfile(project.calculation.normProfileId);
+      const profile = profileOf(project);
       setPrepared({
         project,
         model: buildReport({
@@ -226,6 +226,9 @@ export function DocumentPage({ project }: { project: Project }) {
     <Stack>
       <SimpleGrid cols={{ base: 1, md: 2 }}>
         <Fieldset legend={t('doc.sections')}>
+          {language === 'ru' && profileOf(project).report === 'us' ? (
+            <Alert mb="xs">{t('doc.usEnglish')}</Alert>
+          ) : null}
           <Stack gap="xs">
             {(Object.keys(sections) as (keyof typeof sections)[]).map((k) => (
               <Checkbox

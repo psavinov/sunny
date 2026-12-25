@@ -584,6 +584,7 @@ describe('warnings', () => {
           uncertaintyPercent: null,
         },
       ],
+      DEFAULT_PROFILE,
     ).map((w) => w.code);
     expect(codes).toEqual([
       'gainMismatch',
@@ -594,7 +595,7 @@ describe('warnings', () => {
     ]);
   });
   it('is silent for good data', () =>
-    expect(collectWarnings([createInstallation()], [])).toEqual([]));
+    expect(collectWarnings([createInstallation()], [], DEFAULT_PROFILE)).toEqual([]));
 });
 
 it('angles round-trip', () =>

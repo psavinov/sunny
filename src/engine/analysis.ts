@@ -4,6 +4,7 @@ import { searchBounds } from './bounds';
 import { buildingResult, type BuildingInput, type BuildingsResult } from './buildings';
 import type { Outline, Progress } from './contour';
 import type { PointResult } from './field';
+import { averagingOf } from './power';
 import { prepare } from './prepare';
 import { calculateZones, horizontalSection, verticalSection, type ZonesResult } from './sections';
 import {
@@ -62,6 +63,8 @@ export interface ReportAnalysis {
   points: PointResult[];
   buildings: BuildingsResult;
   baseline: ZonesResult | null;
+  /** Zones without duty cycle and power reduction, when these change the result. */
+  fullPower: ZonesResult | null;
 }
 
 export interface TaskResults {
@@ -169,8 +172,26 @@ export function runTask(
       const points = input.controlPoints.map((cp) => controlPointResult(p, cp));
       const buildings = buildingsIn(zones);
       const baseline = baselineZones();
+      const fullPower = active.some((i) =>
+        i.channels.some((c) => c.enabled && averagingOf(c, input.profile) < 1),
+      )
+        ? calculateZones(
+            prepare(input.installations, { ...input.profile, averaging: 'none' }),
+            accuracy,
+          )
+        : null;
       onProgress?.(1);
-      return { zones, horizontal, vertical, charts, tables, points, buildings, baseline };
+      return {
+        zones,
+        horizontal,
+        vertical,
+        charts,
+        tables,
+        points,
+        buildings,
+        baseline,
+        fullPower,
+      };
     }
   }
 }

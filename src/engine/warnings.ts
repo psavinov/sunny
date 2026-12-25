@@ -1,4 +1,5 @@
 import { DEG } from '../domain/angles';
+import type { NormProfile } from '../domain/norms';
 import type { AntennaModel, ControlPoint, Installation } from '../domain/schema';
 import { polarToXY } from '../domain/angles';
 
@@ -7,7 +8,9 @@ export type WarningCode =
   | 'unconfirmedAntenna'
   | 'nearZonePoint'
   | 'frequencyOutsideMethod'
-  | 'apertureAntenna';
+  | 'apertureAntenna'
+  | 'averagingIgnored'
+  | 'averagingNoBasis';
 
 export interface EngineWarning {
   code: WarningCode;
@@ -15,9 +18,6 @@ export interface EngineWarning {
   params: Record<string, string | number>;
 }
 
-/** Scope of the base station method (MUK 4.3.1677-03). */
-const METHOD_MIN_MHZ = 27;
-const METHOD_MAX_MHZ = 2400;
 const APERTURE = new Set(['parabolic', 'offsetReflector', 'horn', 'hornParabolic', 'periscopic']);
 
 /** Directivity from the product of the two pattern planes, front and back hemisphere. */
@@ -40,6 +40,7 @@ export function nearZoneBoundaryM(largestDimensionM: number, frequencyMHz: numbe
 export function collectWarnings(
   installations: readonly Installation[],
   controlPoints: readonly ControlPoint[],
+  profile: NormProfile,
 ): EngineWarning[] {
   const out: EngineWarning[] = [];
   for (const inst of installations.filter((i) => i.enabled)) {
@@ -56,8 +57,26 @@ export function collectWarnings(
     if (a.provenance.status === 'unconfirmed') add('unconfirmedAntenna');
     if (APERTURE.has(a.type)) add('apertureAntenna');
     const freqs = inst.channels.filter((c) => c.enabled).map((c) => c.frequencyMHz);
-    const outside = freqs.find((f) => f < METHOD_MIN_MHZ || f > METHOD_MAX_MHZ);
-    if (outside !== undefined) add('frequencyOutsideMethod', { frequencyMHz: outside });
+    const range = profile.methodRangeMHz;
+    const outside = range ? freqs.find((f) => f < range[0] || f > range[1]) : undefined;
+    if (outside !== undefined)
+      add('frequencyOutsideMethod', {
+        frequencyMHz: outside,
+        from: range![0],
+        to: range![1],
+      });
+    const reduced = inst.channels.filter(
+      (c) => c.enabled && (c.dutyCycle < 1 || c.powerReduction < 1),
+    );
+    if (
+      reduced.some(
+        (c) =>
+          (c.dutyCycle < 1 && profile.averaging === 'none') ||
+          (c.powerReduction < 1 && profile.averaging !== 'full'),
+      )
+    )
+      add('averagingIgnored');
+    else if (reduced.some((c) => !c.averagingBasis.trim())) add('averagingNoBasis');
     if (a.largestDimensionM !== null && freqs.length > 0) {
       const boundary = nearZoneBoundaryM(a.largestDimensionM, Math.max(...freqs));
       const pos = polarToXY(inst.distanceM, inst.positionAzimuthDeg);

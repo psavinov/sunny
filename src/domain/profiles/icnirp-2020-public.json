@@ -1,0 +1,81 @@
+{
+  "id": "icnirp-2020-public",
+  "version": "2020",
+  "order": 4,
+  "name": {
+    "ru": "ICNIRP 2020, население",
+    "en": "ICNIRP 2020, general public"
+  },
+  "validUntil": null,
+  "fieldFactors": [1.6, 1, 2],
+  "groundLevelHeightM": 2,
+  "methodRangeMHz": null,
+  "averaging": "full",
+  "report": "passport",
+  "bands": [
+    {
+      "id": "a",
+      "fromMHz": 0.1,
+      "toMHz": 30,
+      "limit": {
+        "quantity": "Sum",
+        "electric": {
+          "a": 300,
+          "b": -0.7
+        },
+        "magnetic": {
+          "a": 2.2,
+          "b": -1
+        }
+      },
+      "special": [],
+      "label": {
+        "ru": "E 300/f^0.7 V/m + H 2.2/f A/m",
+        "en": "E 300/f^0.7 V/m + H 2.2/f A/m"
+      }
+    },
+    {
+      "id": "b",
+      "fromMHz": 30,
+      "toMHz": 400,
+      "limit": {
+        "quantity": "S",
+        "limitUwPerCm2": 200
+      },
+      "special": []
+    },
+    {
+      "id": "c",
+      "fromMHz": 400,
+      "toMHz": 2000,
+      "limit": {
+        "quantity": "SPower",
+        "a": 0.5,
+        "b": 1
+      },
+      "special": [],
+      "label": {
+        "ru": "f/200 W/m²",
+        "en": "f/200 W/m²"
+      }
+    },
+    {
+      "id": "d",
+      "fromMHz": 2000,
+      "toMHz": 300000,
+      "limit": {
+        "quantity": "S",
+        "limitUwPerCm2": 1000
+      },
+      "special": []
+    }
+  ],
+  "citations": {
+    "ru": [
+      "ICNIRP, Guidelines for limiting exposure to electromagnetic fields (100 kHz to 300 GHz), 2020, таблица 5"
+    ],
+    "en": [
+      "ICNIRP, Guidelines for limiting exposure to electromagnetic fields (100 kHz to 300 GHz), 2020, Table 5"
+    ]
+  }
+}

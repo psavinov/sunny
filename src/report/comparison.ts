@@ -4,7 +4,7 @@ import { powerBudget, type Zone, type ZonesResult } from '../engine';
 import { formatNumber, formatSignificant, type Language } from '../i18n/format';
 import { outlineDrawing, ZONE_COLORS } from './drawing';
 import type { Block } from './model';
-import { translate, type TextKey } from './text';
+import { translate, type Edition, type TextKey } from './text';
 
 type Row = [string, string, string, string];
 
@@ -12,15 +12,20 @@ type Row = [string, string, string, string];
 export function changedAntennas(
   before: Installation[],
   after: Installation[],
-  language: Language,
+  edition: Edition,
 ): Row[] {
-  const t = (key: TextKey) => translate(language, key);
+  const language: Language = edition === 'ru' ? 'ru' : 'en';
+  const t = (key: TextKey) => translate(edition, key);
   const num = (v: number) => formatNumber(v, language, 3);
   const onOff = (i: Installation) => t(i.enabled ? 'cmp.on' : 'cmp.off');
   const fields: [TextKey, (i: Installation) => string][] = [
     ['cmp.state', onOff],
     ['item11.name', (i) => i.antenna.name],
     ['cmp.eirp', (i) => num(powerBudget({ ...i, enabled: true }).eirpW)],
+    [
+      'cmp.averaging',
+      (i) => [...new Set(i.channels.map((c) => num(c.dutyCycle * c.powerReduction)))].join('; '),
+    ],
     ['cmp.height', (i) => num(i.heightM)],
     ['cmp.azimuth', (i) => num(i.radiationAzimuthDeg)],
     ['cmp.tilt', (i) => num(i.mechanicalTiltDeg)],
@@ -48,11 +53,12 @@ export function comparisonBlocks(
   project: Project,
   current: ZonesResult,
   baseline: ZonesResult,
-  language: Language,
+  edition: Edition,
   n: { table: () => number; figure: () => number },
 ): Block[] {
+  const language: Language = edition === 'ru' ? 'ru' : 'en';
   const t = (key: TextKey, params?: Record<string, string | number>) =>
-    translate(language, key, params);
+    translate(edition, key, params);
   const num = (v: number) => formatNumber(v, language, 1);
   const sig = (v: number) => formatSignificant(v, language);
   const signed = (v: number, f: (x: number) => string) =>
@@ -70,7 +76,7 @@ export function comparisonBlocks(
   const changes = changedAntennas(
     project.baseline?.installations ?? [],
     project.installations,
-    language,
+    edition,
   );
   const m = language === 'ru' ? 'м' : 'm';
   return [

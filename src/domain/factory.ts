@@ -34,7 +34,7 @@ export function createProject(name = '', now = new Date()): Project {
     buildingSearch: null,
     baseline: null,
     terrain: null,
-    calculation: { normProfileId: DEFAULT_PROFILE.id, accuracyM: 1 },
+    calculation: { normProfileId: DEFAULT_PROFILE.id, fieldFactorK: null, accuracyM: 1 },
     report: {
       company: '',
       city: '',
@@ -85,7 +85,8 @@ export function createChannel(patch: Partial<Channel> = {}): Channel {
     powerW: 10,
     signalType: 'generic',
     modulation: '',
-    averagingFactor: 1,
+    dutyCycle: 1,
+    powerReduction: 1,
     averagingBasis: '',
     ...patch,
   };

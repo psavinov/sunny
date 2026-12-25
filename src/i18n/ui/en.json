@@ -302,7 +302,7 @@
   "warn.gainMismatch": "{{antenna}}: a gain of {{gainDbi}} dBi does not match the patterns (about {{estimateDbi}} dBi)",
   "warn.unconfirmedAntenna": "{{antenna}}: the antenna data is not confirmed by a manufacturer document",
   "warn.nearZonePoint": "{{antenna}}: control point {{point}} is in the near zone (up to {{boundaryM}} m), where the calculation is not accurate",
-  "warn.frequencyOutsideMethod": "{{antenna}}: {{frequencyMHz}} MHz is outside the scope of the method (27-2400 MHz)",
+  "warn.frequencyOutsideMethod": "{{antenna}}: {{frequencyMHz}} MHz is outside the scope of the method ({{from}}-{{to}} MHz)",
   "warn.apertureAntenna": "{{antenna}}: aperture antennas need a separate method, the result is approximate",
   "doc.language": "Document language",
   "doc.sections": "Contents",
@@ -402,5 +402,14 @@
   "bundle.both": "Keep both",
   "bundle.dates": "Here: {{mine}}, in the file: {{theirs}}",
   "bundle.store": "Store in the browser",
-  "bundle.done": "The bundle is stored"
+  "bundle.done": "The bundle is stored",
+  "calc.profile": "Limits",
+  "calc.reflection": "Reflection factor",
+  "doc.usEnglish": "The report in the US order is written in English only. In Russian, the passport is made with the chosen limits.",
+  "ch.duty": "Duty cycle",
+  "ch.reduction": "Power reduction",
+  "ch.basis": "Basis",
+  "ch.averagingNote": "1 is full power. The factors count only when the limits allow them and a basis is given. Do not count the duty cycle twice.",
+  "warn.averagingIgnored": "{{antenna}}: the chosen limits do not allow a power reduction, so full power is used for it",
+  "warn.averagingNoBasis": "{{antenna}}: the power reduction has no stated basis, so full power is used"
 }

@@ -157,5 +157,13 @@
   "ms.date": "Date",
   "ms.value": "Measured, µW/cm²",
   "ms.change": "Difference from the calculation",
-  "ms.note": "The calculation is an upper estimate of the field level."
+  "ms.note": "The calculation is an upper estimate of the field level.",
+  "item12.other": "12. This calculation uses the following limits: {profile}. The frequency f is in MHz.",
+  "avg.title": "Power reductions of the channels",
+  "avg.freq": "Frequency, MHz",
+  "avg.duty": "Duty cycle",
+  "avg.reduction": "Power reduction",
+  "avg.basis": "Basis",
+  "avg.zones": "At full power, the SPZ radius would be {spz} m and the RDZ radius {rdz} m.",
+  "cmp.averaging": "Power reduction"
 }
