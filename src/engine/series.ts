@@ -43,7 +43,7 @@ export function intensitySeries(
   return heightsM.flatMap((heightM) => {
     const results = distancesM.map((d) => {
       const { x, y } = polarToXY(d, azimuthDeg);
-      return evaluatePoint(p, x, y, heightM);
+      return evaluatePoint(p, x, y, p.ground(x, y) + heightM);
     });
     return active.map(({ b, i }): Series => {
       const isS = isPowerDensity(b.limit);
@@ -78,8 +78,9 @@ export function distanceHeightTable(
     heightsM,
     rows: distancesM.map((d) => {
       const { x, y } = polarToXY(d, azimuthDeg);
+      const ground = p.ground(x, y);
       return heightsM.map((h) => {
-        const { sUwPerCm2, ratio } = evaluatePoint(p, x, y, h);
+        const { sUwPerCm2, ratio } = evaluatePoint(p, x, y, ground + h);
         return { sUwPerCm2, ratio };
       });
     }),
@@ -88,5 +89,5 @@ export function distanceHeightTable(
 
 export function controlPointResult(p: Prepared, cp: ControlPoint): PointResult {
   const { x, y } = polarToXY(cp.distanceM, cp.azimuthDeg);
-  return evaluatePoint(p, x, y, cp.heightM);
+  return evaluatePoint(p, x, y, p.ground(x, y) + cp.heightM);
 }

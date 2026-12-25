@@ -1,7 +1,7 @@
 import type { FeatureCollection } from 'geojson';
 import type { StyleSpecification } from 'maplibre-gl';
 import type { Building, ControlPoint, Installation } from '../domain/schema';
-import type { ZonesResult } from '../engine';
+import type { VolumeResult, ZonesResult } from '../engine';
 import { ZONE_COLORS } from '../report/drawing';
 import { collection, polarToLonLat, polygonFeature, type LatLon } from './geo';
 
@@ -43,6 +43,31 @@ export const buildingCollection = (items: { b: Building; color: string }[]): Fea
       geometry: { type: 'MultiPolygon', coordinates: b.outlines.map((r) => [[...r, r[0]!]]) },
     })),
   );
+
+/** Slabs of the zone and buildings with a known height, as solid bodies. */
+export const volumeCollection = (
+  origin: LatLon,
+  { slabs }: VolumeResult,
+  buildings: Building[],
+): { zone: FeatureCollection; buildings: FeatureCollection } => ({
+  zone: collection(
+    slabs.map((s) =>
+      polygonFeature(origin, s.polygons, {
+        base: Math.max(0, s.fromM),
+        height: Math.max(0, s.toM),
+      }),
+    ),
+  ),
+  buildings: collection(
+    buildings
+      .filter((b) => b.heightM !== null)
+      .map((b) => ({
+        type: 'Feature',
+        properties: { height: b.heightM },
+        geometry: { type: 'MultiPolygon', coordinates: b.outlines.map((r) => [[...r, r[0]!]]) },
+      })),
+  ),
+});
 
 /** A short line that shows where every enabled antenna radiates. */
 export function directionCollection(

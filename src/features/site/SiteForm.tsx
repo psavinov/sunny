@@ -17,6 +17,7 @@ import { findAddress, type Place } from '../../map/geocode';
 import { projectStore } from '../../state/projectStore';
 import { NumericInput, TextField } from '../../ui/fields';
 import { useToasts } from '../../ui/toasts';
+import { TerrainForm } from './TerrainForm';
 import { useNames } from '../antennas/InstallationEditor';
 
 const SiteMap = lazy(() => import('../../map/SiteMap'));
@@ -155,6 +156,7 @@ export function SiteForm({ project }: { project: Project }) {
               hint={t('map.clickMove')}
             />
           </Suspense>
+          <TerrainForm project={project} />
         </Stack>
       </Fieldset>
     </SimpleGrid>

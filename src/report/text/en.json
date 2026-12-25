@@ -165,5 +165,6 @@
   "avg.reduction": "Power reduction",
   "avg.basis": "Basis",
   "avg.zones": "At full power, the SPZ radius would be {spz} m and the RDZ radius {rdz} m.",
-  "cmp.averaging": "Power reduction"
+  "cmp.averaging": "Power reduction",
+  "terrain.note": "The calculation takes the terrain into account. Heights of antennas and sections are measured from the ground at the site centre ({base} m above sea level), heights of observation points from the ground at each place. The surface heights can include buildings and trees."
 }

@@ -146,3 +146,37 @@ test('buildings in the zone are loaded, checked and printed', async ({ page }) =
     timeout: 20_000,
   });
 });
+
+test('terrain from real image files and the zone in 3D', async ({ page }) => {
+  await start(page);
+  // The browser itself makes the lossless tile: 200 m everywhere.
+  const tile = await page.evaluate(async () => {
+    const c = new OffscreenCanvas(512, 512);
+    const g = c.getContext('2d')!;
+    g.fillStyle = 'rgb(128, 200, 0)';
+    g.fillRect(0, 0, 512, 512);
+    const bytes = new Uint8Array(
+      await (await c.convertToBlob({ type: 'image/png' })).arrayBuffer(),
+    );
+    return Array.from(bytes);
+  });
+  await page.route('https://tiles.mapterhorn.com/**', (r) =>
+    r.fulfill({
+      body: Buffer.from(tile),
+      contentType: 'image/png',
+      headers: { 'access-control-allow-origin': '*' },
+    }),
+  );
+  await addAntenna(page);
+  await page.getByLabel('Power, W: Channel 1').fill('100');
+  await page.getByLabel('Power, W: Channel 1').press('Enter');
+  await page.getByRole('tab', { name: 'Facility' }).click();
+  await page.getByRole('button', { name: 'Load terrain' }).click();
+  await expect(page.getByText('Heights around the site: 200 to 200 m')).toBeVisible();
+  await page.getByRole('tab', { name: 'Calculation' }).click();
+  await expect(page.getByText(/Ground at the centre: 200 m/)).toBeVisible();
+  await page.getByText('3D', { exact: true }).click();
+  await page.getByRole('button', { name: 'Calculate', exact: true }).click();
+  await expect(page.getByText(/above the limit at heights from/)).toBeVisible();
+  await expect(page.locator('.maplibregl-canvas')).toBeVisible();
+});

@@ -130,7 +130,12 @@ export interface PlanOptions {
   xLabel: string;
   yLabel: string;
   /** Vertical section: draw the ground and a level line. */
-  ground?: { levelM: number; label: string };
+  ground?: {
+    levelM: number;
+    label: string;
+    /** Uneven ground as [distance, height]. */
+    line?: [number, number][] | null;
+  };
   format: (v: number) => string;
   width?: number;
   height?: number;
@@ -141,9 +146,14 @@ export function outlineDrawing(o: PlanOptions): Drawing {
   const width = o.width ?? 640;
   const height = o.height ?? 560;
   const m = { l: 58, r: 14, t: 14, b: 46 + 16 * Math.ceil(o.layers.length / 3) };
+  const reach = o.layers
+    .flatMap((l) => l.polygons.flatMap((p) => p[0]!))
+    .reduce((a, [x]) => Math.max(a, Math.abs(x) * 1.1), 20);
+  const uneven = o.ground?.line?.filter(([x]) => Math.abs(x) <= reach);
   const pts = [
     ...o.layers.flatMap((l) => l.polygons.flatMap((p) => p[0]!)),
     ...(o.markers ?? []).map((k): [number, number] => [k.x, k.y]),
+    ...(uneven ?? []),
     ...(o.ground ? [[0, 0] as [number, number], [0, o.ground.levelM * 2] as [number, number]] : []),
   ];
   const lim = pts.reduce(
@@ -163,9 +173,10 @@ export function outlineDrawing(o: PlanOptions): Drawing {
     ph / Math.max(5, (lim.y1 - lim.y0) * 1.1),
   );
   const cx = (lim.x0 + lim.x1) / 2;
-  const cy = o.ground
-    ? Math.max((lim.y0 + lim.y1) / 2, (ph / scale) * 0.47)
-    : (lim.y0 + lim.y1) / 2;
+  const cy =
+    o.ground && !uneven
+      ? Math.max((lim.y0 + lim.y1) / 2, (ph / scale) * 0.47)
+      : (lim.y0 + lim.y1) / 2;
   const X = (x: number) => m.l + pw / 2 + (x - cx) * scale;
   const Y = (y: number) => m.t + ph / 2 - (y - cy) * scale;
   const shapes: Shape[] = [];
@@ -186,7 +197,17 @@ export function outlineDrawing(o: PlanOptions): Drawing {
     shapes.push({ t: 'line', x1: m.l, y1: Y(y), x2: m.l + pw, y2: Y(y), stroke: GRID, w: 0.7 });
     shapes.push({ t: 'text', x: m.l - 6, y: Y(y) + 3, text: o.format(y), anchor: 'end', size: 10 });
   }
-  if (o.ground) {
+  if (o.ground && uneven) {
+    const right = X(cx + halfW);
+    const left = X(cx - halfW);
+    const line = (level: number) =>
+      pathOf(
+        uneven.map(([x, y]) => [Math.min(right, Math.max(left, X(x))), Y(y + level)] as const),
+        false,
+      );
+    shapes.push({ t: 'path', d: line(0), stroke: INK, w: 2 });
+    shapes.push({ t: 'path', d: line(o.ground.levelM), stroke: INK, w: 1, dash: '4 3' });
+  } else if (o.ground) {
     shapes.push({ t: 'line', x1: m.l, y1: Y(0), x2: m.l + pw, y2: Y(0), stroke: INK, w: 2 });
     shapes.push({
       t: 'line',

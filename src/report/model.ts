@@ -2,6 +2,7 @@ import { polarToXY } from '../domain/angles';
 import { DEFAULT_PROFILE, isPowerDensity, type NormProfile } from '../domain/norms';
 import type { Project } from '../domain/schema';
 import { coversZone } from '../map/buildings';
+import { TERRAIN_ATTRIBUTION } from '../map/terrain';
 import { OSM_ATTRIBUTION } from '../map/attribution';
 import {
   averagingOf,
@@ -72,7 +73,7 @@ export function buildReport({
   const num = (v: number, digits = 2) => formatNumber(v, language, digits);
   const sig = (v: number) => formatSignificant(v, language);
   const on = project.report.sections;
-  const site = project.site;
+  const { site, terrain } = project;
   const rep = project.report;
   const active = project.installations.filter(
     (i) => i.enabled && i.channels.some((c) => c.enabled),
@@ -152,6 +153,7 @@ export function buildReport({
             ground: {
               levelM: profile.groundLevelHeightM,
               label: `${num(profile.groundLevelHeightM)} ${units.m}`,
+              line: v.ground,
             },
             xLabel: `R, ${units.m}`,
             yLabel: `H, ${units.m}`,
@@ -469,6 +471,11 @@ export function buildReport({
   add({ t: 'text', text: t('a2.method') });
   if (edition !== 'us')
     for (const c of profile.citations[language]) add({ t: 'text', indent: true, text: `- ${c}` });
+  if (terrain && analysis.vertical.some((v) => v.ground))
+    add({
+      t: 'text',
+      text: `${t('terrain.note', { base: num(terrain.baseM, 1) })} ${TERRAIN_ATTRIBUTION}`,
+    });
   if (horizontal.range) add({ t: 'text', text: t('a2.hs', { range: horizontal.range }) });
   if (vertical.range)
     add({

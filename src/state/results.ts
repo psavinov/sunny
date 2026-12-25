@@ -9,7 +9,7 @@ import type { CalculationInput, ResultOf, Task, TaskResults } from '../engine';
 type Kind = Task['kind'];
 type Basis = Pick<
   Project,
-  'installations' | 'controlPoints' | 'calculation' | 'buildings' | 'baseline'
+  'installations' | 'controlPoints' | 'calculation' | 'buildings' | 'baseline' | 'terrain'
 > &
   Pick<Project['site'], 'position'>;
 export interface Entry<K extends Kind> {
@@ -39,9 +39,23 @@ function buildingInput({ site: { position }, buildings }: Project) {
   }));
 }
 
+/** Heights loaded for another place do not count. */
+export const hasTerrain = ({ terrain, site: { position } }: Project): boolean =>
+  terrain !== null &&
+  position !== null &&
+  terrain.latitude === position.latitude &&
+  terrain.longitude === position.longitude;
+
+function terrainInput(p: Project): Pick<CalculationInput, 'terrain'> {
+  if (!p.terrain || !hasTerrain(p)) return {};
+  const { spacingM, size, heightsM, baseM } = p.terrain;
+  return { terrain: { spacingM, size, heightsM: heightsM.map((h) => h - baseM) } };
+}
+
 export const inputOf = (p: Project): CalculationInput => ({
   buildings: buildingInput(p),
   ...(p.baseline ? { baseline: p.baseline.installations } : {}),
+  ...terrainInput(p),
   installations: p.installations,
   controlPoints: p.controlPoints,
   profile: profileOf(p),
@@ -68,6 +82,7 @@ export const useResults = create<State>()((set, get) => ({
         calculation: project.calculation,
         buildings: project.buildings,
         baseline: project.baseline,
+        terrain: project.terrain,
         position: project.site.position,
       };
       set((s) =>
@@ -103,6 +118,8 @@ export function useResult<K extends Kind>(
     const outdated =
       b.installations !== project.installations ||
       b.calculation !== project.calculation ||
+      b.terrain !== project.terrain ||
+      (project.terrain !== null && b.position !== project.site.position) ||
       (USES_POINTS.includes(kind) && b.controlPoints !== project.controlPoints) ||
       (USES_BASELINE.includes(kind) &&
         b.baseline?.installations !== project.baseline?.installations) ||

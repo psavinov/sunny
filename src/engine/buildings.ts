@@ -20,7 +20,7 @@ export interface BuildingResult {
   inside: number | null;
   /** Highest ratio from the roof to 2 m above it. */
   roof: number | null;
-  /** Where the ratio is highest, up to 2 m above the roof. Null when the height is unknown. */
+  /** Where the ratio is highest, up to 2 m above the roof, with the height above the ground there. Null when the height is unknown. */
   worst: { x: number; y: number; z: number } | null;
   /** Lowest height above the outline where the limit is exceeded, on the safe side. */
   exceedsFromM: number | null;
@@ -88,7 +88,11 @@ export function buildingResult(p: Prepared, b: BuildingInput, accuracyM: number)
   const outside = { ...none, inZone: false, worst: null, exceedsFromM: null };
   const { points, step } = footprint(p, b.outlines, accuracyM);
   if (points.length === 0 || p.sources.length === 0) return outside;
-  const columns = points.map(([x, y]) => ({ x, y, ...columnMax(p, x, y, 0) }));
+  // On a slope the cautious choice is the lowest ground for the entrance and the highest for the roof.
+  const grounds = points.map(([x, y]) => p.ground(x, y));
+  const floor = Math.min(...grounds);
+  const base = Math.max(...grounds);
+  const columns = points.map(([x, y]) => ({ x, y, ...columnMax(p, x, y, floor) }));
 
   // The strongest vertical line can lie between the points.
   let best = columns.reduce((a, c) => (c.ratio > a.ratio ? c : a));
@@ -101,7 +105,7 @@ export function buildingResult(p: Prepared, b: BuildingInput, accuracyM: number)
     ] as const) {
       const [x, y] = [best.x + dx, best.y + dy];
       if (!contains(b.outlines, x, y)) continue;
-      const m = columnMax(p, x, y, 0);
+      const m = columnMax(p, x, y, floor);
       if (m.ratio > best.ratio) best = { x, y, ...m };
     }
   columns.push(best);
@@ -111,9 +115,9 @@ export function buildingResult(p: Prepared, b: BuildingInput, accuracyM: number)
   for (const c of columns) {
     if (c.ratio < 1) continue;
     let z = c.z;
-    for (let k = 0; k < z && k < low; k += accuracyM) if (ratioAt(p, c.x, c.y, k) >= 1) z = k;
-    while (z > 0 && ratioAt(p, c.x, c.y, Math.max(0, z - accuracyM)) >= 1)
-      z = Math.max(0, z - accuracyM);
+    for (let k = floor; k < z && k < low; k += accuracyM) if (ratioAt(p, c.x, c.y, k) >= 1) z = k;
+    while (z > floor && ratioAt(p, c.x, c.y, Math.max(floor, z - accuracyM)) >= 1)
+      z = Math.max(floor, z - accuracyM);
     low = Math.min(low, z);
   }
 
@@ -144,17 +148,17 @@ export function buildingResult(p: Prepared, b: BuildingInput, accuracyM: number)
       }
     return top;
   };
-  const exceedsFromM = Math.max(0, low - accuracyM);
+  const exceedsFromM = Math.max(0, low - accuracyM - floor);
   if (b.heightM === null) return { ...none, inZone: true, worst: null, exceedsFromM };
-  const inside = highest(0, b.heightM);
-  const roof = highest(b.heightM, b.heightM + PERSON_M);
+  const inside = highest(floor, base + b.heightM);
+  const roof = highest(base + b.heightM, base + b.heightM + PERSON_M);
   const { x, y, z } = roof.ratio > inside.ratio ? roof : inside;
   return {
     ...none,
     inZone: true,
     inside: inside.ratio,
     roof: roof.ratio,
-    worst: { x, y, z },
+    worst: { x, y, z: z - p.ground(x, y) },
     exceedsFromM,
   };
 }

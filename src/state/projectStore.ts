@@ -8,6 +8,7 @@ import {
   type ControlPoint,
   type Installation,
   type Project,
+  type Terrain,
   type Site,
 } from '../domain/schema';
 
@@ -36,6 +37,7 @@ export interface ProjectState {
   /** Replaces the buildings; heights entered by the user are kept. */
   setBuildings: (found: Building[], search: BuildingSearch) => void;
   setBuildingHeight: (id: string, heightM: number | null) => void;
+  setTerrain: (t: Terrain | null) => void;
   updateBaseline: (b: Baseline | null) => void;
   /** Keeps a copy of the current antennas for comparison. */
   rememberBaseline: (defaultName: string) => void;
@@ -134,6 +136,7 @@ export const createProjectStore = () =>
           ...p,
           buildings: patchById(p.buildings, id, { heightM, heightSource: 'user' }),
         })),
+      setTerrain: (terrain) => change((p) => ({ ...p, terrain })),
       updateBaseline: (baseline) => change((p) => ({ ...p, baseline })),
       rememberBaseline: (defaultName) =>
         change((p) => ({

@@ -22,6 +22,8 @@ interface Props {
   installations?: Installation[];
   controlPoints?: ControlPoint[];
   zones?: FeatureCollection | null;
+  /** Solid bodies. The map is tilted to show them. */
+  volume?: { zone: FeatureCollection; buildings: FeatureCollection } | null;
   /** Used to choose the first view. */
   radiusM?: number;
   onPick?: (p: LatLon) => void;
@@ -45,6 +47,7 @@ export default function SiteMap({
   installations = [],
   controlPoints = [],
   zones,
+  volume,
   radiusM = 150,
   onPick,
   onMovePoint,
@@ -62,6 +65,7 @@ export default function SiteMap({
   const view = position
     ? {
         ...position,
+        pitch: volume ? 60 : 0,
         zoom: Math.min(
           18,
           Math.log2(
@@ -104,6 +108,33 @@ export default function SiteMap({
                 paint={{ 'line-color': ['get', 'color'], 'line-width': 2 }}
               />
             </Source>
+          ) : null}
+          {volume ? (
+            <>
+              <Source id="volume-buildings" type="geojson" data={volume.buildings}>
+                <Layer
+                  id="volume-buildings"
+                  type="fill-extrusion"
+                  paint={{
+                    'fill-extrusion-color': '#868e96',
+                    'fill-extrusion-height': ['get', 'height'],
+                    'fill-extrusion-opacity': 0.8,
+                  }}
+                />
+              </Source>
+              <Source id="volume-zone" type="geojson" data={volume.zone}>
+                <Layer
+                  id="volume-zone"
+                  type="fill-extrusion"
+                  paint={{
+                    'fill-extrusion-color': '#e03131',
+                    'fill-extrusion-base': ['get', 'base'],
+                    'fill-extrusion-height': ['get', 'height'],
+                    'fill-extrusion-opacity': 0.45,
+                  }}
+                />
+              </Source>
+            </>
           ) : null}
           {position ? (
             <Source

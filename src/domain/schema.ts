@@ -182,7 +182,10 @@ export const terrainSchema = z
     spacingM: positive,
     /** Points along one side, odd, so that the centre is a point of the grid. */
     size: z.number().int().min(3).max(401),
+    /** Metres above sea level. */
     heightsM: z.array(finite),
+    /** Ground level at the centre, from which antenna heights are measured. */
+    baseM: finite,
     source: z.string(),
     loadedOn: z.string(),
   })

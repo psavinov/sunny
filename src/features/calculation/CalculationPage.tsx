@@ -10,7 +10,7 @@ import {
   Text,
   TextInput,
 } from '@mantine/core';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { isExpired, PROFILES, profileOf } from '../../domain/norms';
 import type { Project } from '../../domain/schema';
@@ -18,11 +18,14 @@ import { DEFAULT_DISTANCES, defaultHeights, type Task } from '../../engine';
 import { useT, type UiKey } from '../../i18n';
 import { parseNumber } from '../../i18n/format';
 import { projectStore } from '../../state/projectStore';
-import { useResult, useResults } from '../../state/results';
+import { neededRadius } from '../site/TerrainForm';
+import { terrainReach } from '../../map/terrain';
+import { hasTerrain, useResult, useResults } from '../../state/results';
 import { NumericInput } from '../../ui/fields';
 import { showError } from '../../ui/toasts';
 import { Warnings } from '../antennas/InstallationsPage';
 import { BuildingsView } from './BuildingsView';
+import { VolumeView } from './VolumeView';
 import { ComparisonView } from './ComparisonView';
 import { PointsTable } from './PointsTable';
 import { ChartsView, HorizontalView, TableView, VerticalView, ZonesView } from './views';
@@ -36,6 +39,7 @@ const MODES = [
   'points',
   'buildings',
   'comparison',
+  'volume',
 ] as const;
 type Mode = (typeof MODES)[number];
 
@@ -71,6 +75,13 @@ function HeightList({ value, onChange }: { value: number[]; onChange: (v: number
   );
 }
 
+function terrainProblemOf(project: Project): UiKey | null {
+  if (!project.terrain) return null;
+  if (!hasTerrain(project)) return 'terrain.moved';
+  const reach = neededRadius(project);
+  return reach > terrainReach(project.terrain) ? 'terrain.small' : null;
+}
+
 export function CalculationPage({ project }: { project: Project }) {
   const { t, num, language } = useT();
   const active = project.installations.filter(
@@ -87,6 +98,7 @@ export function CalculationPage({ project }: { project: Project }) {
   const [today] = useState(() => new Date().toISOString());
   const { run, running } = useResults();
   const profile = profileOf(project);
+  const terrainProblem = useMemo(() => terrainProblemOf(project), [project]);
   const azimuthDeg = azimuth ?? active[0]?.radiationAzimuthDeg ?? 0;
   const defaults: Partial<Record<Mode, number[]>> = {
     horizontal: antennaHeights.length > 0 ? antennaHeights : [2],
@@ -103,9 +115,14 @@ export function CalculationPage({ project }: { project: Project }) {
     points: useResult(project, 'points'),
     buildings: useResult(project, 'buildings'),
     comparison: useResult(project, 'comparison'),
+    volume: useResult(project, 'volume'),
   };
   const task: Task =
-    mode === 'zones' || mode === 'points' || mode === 'buildings' || mode === 'comparison'
+    mode === 'zones' ||
+    mode === 'points' ||
+    mode === 'buildings' ||
+    mode === 'comparison' ||
+    mode === 'volume'
       ? { kind: mode }
       : mode === 'horizontal'
         ? { kind: mode, heightsM: list }
@@ -139,6 +156,11 @@ export function CalculationPage({ project }: { project: Project }) {
         <Alert color="red">{t('calc.expired', { date: profile.validUntil! })}</Alert>
       ) : null}
       <Warnings project={project} />
+      {project.terrain ? (
+        <Alert color={terrainProblem ? 'red' : 'blue'}>
+          {t(terrainProblem ?? 'terrain.used', { base: num(project.terrain.baseM, 1) })}
+        </Alert>
+      ) : null}
       <Group align="end">
         <Select
           label={t('calc.profile')}
@@ -178,7 +200,8 @@ export function CalculationPage({ project }: { project: Project }) {
         mode === 'horizontal' ||
         mode === 'vertical' ||
         mode === 'buildings' ||
-        mode === 'comparison' ? (
+        mode === 'comparison' ||
+        mode === 'volume' ? (
           <NumericInput
             label={t('calc.accuracy')}
             min={0.1}
@@ -260,6 +283,9 @@ export function CalculationPage({ project }: { project: Project }) {
             result={results.buildings?.entry.result ?? null}
             outdated={results.buildings?.outdated ?? false}
           />
+        ) : null}
+        {mode === 'volume' && results.volume ? (
+          <VolumeView project={project} result={results.volume.entry.result} />
         ) : null}
         {mode === 'comparison' ? (
           <ComparisonView project={project} result={results.comparison?.entry.result ?? null} />

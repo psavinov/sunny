@@ -411,5 +411,20 @@
   "ch.basis": "Basis",
   "ch.averagingNote": "1 is full power. The factors count only when the limits allow them and a basis is given. Do not count the duty cycle twice.",
   "warn.averagingIgnored": "{{antenna}}: the chosen limits do not allow a power reduction, so full power is used for it",
-  "warn.averagingNoBasis": "{{antenna}}: the power reduction has no stated basis, so full power is used"
+  "warn.averagingNoBasis": "{{antenna}}: the power reduction has no stated basis, so full power is used",
+  "calc.volume": "3D",
+  "volume.text": "The level is above the limit at heights from {{min}} to {{max}} m. Tilt the map with the right mouse button or with Shift and the arrow keys.",
+  "volume.note": "The zone is made of horizontal slabs, so its edges are stepped. Grey buildings are the loaded ones with a known height. Uneven ground is not shown in this view.",
+  "terrain.title": "Terrain",
+  "terrain.text": "Without terrain, the ground is flat. Antenna heights are measured from the ground at the site centre, all other heights from the ground at each place.",
+  "terrain.load": "Load terrain",
+  "terrain.reload": "Load terrain again",
+  "terrain.remove": "Remove terrain",
+  "terrain.base": "Ground at the centre, m above sea level",
+  "terrain.failed": "The terrain could not be loaded. Try again later.",
+  "terrain.range": "Heights around the site: {{min}} to {{max}} m above sea level.",
+  "terrain.surface": "These heights include roofs and trees. Check the ground height at the centre: a value that is too high lifts the antennas and makes the result too low.",
+  "terrain.moved": "The terrain belongs to another place, so the ground is taken as flat. Load it again.",
+  "terrain.small": "The terrain does not cover the whole area of the calculation. Load it again.",
+  "terrain.used": "The calculation uses the terrain. Ground at the centre: {{base}} m above sea level."
 }

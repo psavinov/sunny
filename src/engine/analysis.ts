@@ -2,11 +2,18 @@ import type { NormProfile } from '../domain/norms';
 import type { ControlPoint, Installation } from '../domain/schema';
 import { searchBounds } from './bounds';
 import { buildingResult, type BuildingInput, type BuildingsResult } from './buildings';
-import type { Outline, Progress } from './contour';
+import type { Outline, Point, Polygon, Progress } from './contour';
+import { groundOf, type TerrainInput } from './terrain';
 import type { PointResult } from './field';
 import { averagingOf } from './power';
 import { prepare } from './prepare';
-import { calculateZones, horizontalSection, verticalSection, type ZonesResult } from './sections';
+import {
+  calculateZones,
+  groundLine,
+  horizontalSection,
+  verticalSection,
+  type ZonesResult,
+} from './sections';
 import {
   controlPointResult,
   defaultHeights,
@@ -25,6 +32,7 @@ export interface CalculationInput {
   buildings?: BuildingInput[];
   /** Remembered antennas to compare with. */
   baseline?: Installation[];
+  terrain?: TerrainInput;
 }
 
 export type Task =
@@ -36,15 +44,22 @@ export type Task =
   | { kind: 'points' }
   | { kind: 'buildings' }
   | { kind: 'comparison' }
+  | { kind: 'volume' }
   | { kind: 'report' };
 
 export interface HorizontalResult {
   heightM: number;
   outline: Outline;
 }
+/** The part of space above the limit, cut into horizontal slabs. Heights are above the base of the site. */
+export interface VolumeResult {
+  slabs: { fromM: number; toM: number; polygons: Polygon[] }[];
+}
 export interface VerticalResult {
   azimuthDeg: number;
   outline: Outline;
+  /** Ground along the azimuth. Null for flat ground. */
+  ground: Point[] | null;
 }
 export interface ChartResult {
   azimuthDeg: number;
@@ -76,6 +91,7 @@ export interface TaskResults {
   points: PointResult[];
   buildings: BuildingsResult;
   comparison: ComparisonResult;
+  volume: VolumeResult;
   report: ReportAnalysis;
 }
 export type ResultOf<T extends Task> = TaskResults[T['kind']];
@@ -93,7 +109,8 @@ export function runTask(
   task: Task,
   onProgress?: Progress,
 ): TaskResults[Task['kind']] {
-  const p = prepare(input.installations, input.profile);
+  const ground = groundOf(input.terrain);
+  const p = prepare(input.installations, input.profile, ground);
   const reach = searchBounds(p)?.radiusM ?? 100;
   const accuracy = input.accuracyM;
   const done = (n: number, total: number) => onProgress?.(n / total);
@@ -110,8 +127,13 @@ export function runTask(
   };
   const baselineZones = (progress?: Progress) =>
     input.baseline
-      ? calculateZones(prepare(input.baseline, input.profile), accuracy, progress)
+      ? calculateZones(prepare(input.baseline, input.profile, ground), accuracy, progress)
       : null;
+  const vertical = (azimuthDeg: number, progress?: Progress): VerticalResult => ({
+    azimuthDeg,
+    outline: verticalSection(p, azimuthDeg, accuracy, progress),
+    ground: input.terrain ? groundLine(p, azimuthDeg, reach) : null,
+  });
   switch (task.kind) {
     case 'zones':
       return calculateZones(p, accuracy, onProgress);
@@ -123,10 +145,7 @@ export function runTask(
         return { heightM, outline };
       });
     case 'vertical':
-      return {
-        azimuthDeg: task.azimuthDeg,
-        outline: verticalSection(p, task.azimuthDeg, accuracy, onProgress),
-      };
+      return vertical(task.azimuthDeg, onProgress);
     case 'charts':
       return {
         azimuthDeg: task.azimuthDeg,
@@ -141,6 +160,21 @@ export function runTask(
         calculateZones(p, accuracy, (v) => onProgress?.(v / 2)),
         (v) => onProgress?.(0.5 + v / 2),
       );
+    case 'volume': {
+      const step = Math.max(accuracy, reach / 100);
+      const heights = calculateZones(p, step, (v) => onProgress?.(v / 2)).hazardHeights;
+      if (!heights) return { slabs: [] };
+      const thickness = Math.max(0.5, (heights.maxM - heights.minM) / 24);
+      const n = Math.ceil((heights.maxM - heights.minM) / thickness - 1e-9);
+      const slabs = Array.from({ length: n }, (_, i) => {
+        const fromM = heights.minM + i * thickness;
+        const toM = Math.min(heights.maxM, fromM + thickness);
+        const { polygons } = horizontalSection(p, (fromM + toM) / 2, step);
+        onProgress?.(0.5 + (i + 1) / n / 2);
+        return { fromM, toM, polygons };
+      });
+      return { slabs: slabs.filter((s) => s.polygons.length > 0) };
+    }
     case 'comparison':
       return {
         current: calculateZones(p, accuracy, (v) => onProgress?.(v / 2)),
@@ -158,10 +192,7 @@ export function runTask(
         outline: horizontalSection(p, heightM, accuracy, (v) => done(3 + i + v, total)),
       }));
       const base = 3 + heights.length;
-      const vertical = azimuths.map((azimuthDeg, i) => ({
-        azimuthDeg,
-        outline: verticalSection(p, azimuthDeg, accuracy, (v) => done(base + i + v, total)),
-      }));
+      const verticals = azimuths.map((a, i) => vertical(a, (v) => done(base + i + v, total)));
       const limit = Math.max(50, zones.restrictionZone.maxDistanceM * 1.5);
       const charts = azimuths.map((azimuthDeg) => ({
         azimuthDeg,
@@ -176,7 +207,7 @@ export function runTask(
         i.channels.some((c) => c.enabled && averagingOf(c, input.profile) < 1),
       )
         ? calculateZones(
-            prepare(input.installations, { ...input.profile, averaging: 'none' }),
+            prepare(input.installations, { ...input.profile, averaging: 'none' }, ground),
             accuracy,
           )
         : null;
@@ -184,7 +215,7 @@ export function runTask(
       return {
         zones,
         horizontal,
-        vertical,
+        vertical: verticals,
         charts,
         tables,
         points,

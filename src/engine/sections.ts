@@ -18,8 +18,8 @@ function square(b: Bounds): Box {
   return { minX: -r, maxX: r, minY: -r, maxY: r };
 }
 
-/** Points along the main beam of each antenna, so that narrow beams are not missed. */
-function beamSeeds(p: Prepared, z: number | null): Point[] {
+/** Points along the main beam of each antenna, so that narrow beams are not missed. `z` is the height of the plane or ground. */
+function beamSeeds(p: Prepared, z: ((x: number, y: number) => number) | null): Point[] {
   const seeds: Point[] = p.sources.map((s) => [s.x, s.y]);
   for (const s of p.sources) {
     const reach = Math.sqrt(s.ratioCoef) * s.hMax * s.vMax;
@@ -29,7 +29,11 @@ function beamSeeds(p: Prepared, z: number | null): Point[] {
     const distances = [0.05, 0.1, 0.2, 0.35, 0.5, 0.7, 0.9, 0.99].map((k) => k * reach);
     if (z !== null)
       for (const e of s.peaksDeg) {
-        const d = (z - s.z) / Math.tan((e + s.tiltDeg) * DEG);
+        const slope = Math.tan((e + s.tiltDeg) * DEG);
+        let d = (z(s.x, s.y) - s.z) / slope;
+        // On uneven ground the beam meets it somewhere else.
+        for (let k = 0; k < 4 && d > 0 && d < reach; k++)
+          d = (z(s.x + d * sin, s.y + d * cos) - s.z) / slope;
         if (Number.isFinite(d) && d > 0 && d < reach) distances.push(d);
       }
     for (const d of distances) seeds.push([s.x + d * sin, s.y + d * cos]);
@@ -49,9 +53,19 @@ export function horizontalSection(
     (x, y) => ratioAt(p, x, y, heightM),
     square(b),
     accuracyM,
-    beamSeeds(p, heightM),
+    beamSeeds(p, () => heightM),
     onProgress,
   );
+}
+
+/** Height of the ground along the azimuth, as [distance, height]. */
+export function groundLine(p: Prepared, azimuthDeg: number, reachM: number): Point[] {
+  const sin = Math.sin(azimuthDeg * DEG);
+  const cos = Math.cos(azimuthDeg * DEG);
+  return Array.from({ length: 201 }, (_, i): Point => {
+    const d = reachM * (i / 100 - 1);
+    return [d, p.ground(d * sin, d * cos)];
+  });
 }
 
 /** X of the result is the distance along the azimuth (negative is behind), Y is the height. */
@@ -65,15 +79,17 @@ export function verticalSection(
   if (!b) return empty();
   const sin = Math.sin(azimuthDeg * DEG);
   const cos = Math.cos(azimuthDeg * DEG);
+  const ground = (d: number) => p.ground(d * sin, d * cos);
+  const lowest = Math.min(...groundLine(p, azimuthDeg, b.radiusM).map((q) => q[1]));
   const box = {
     minX: -b.radiusM,
     maxX: b.radiusM,
-    minY: Math.max(0, b.centreZ - b.radiusM),
+    minY: Math.max(lowest, b.centreZ - b.radiusM),
     maxY: b.centreZ + b.radiusM,
   };
   const seeds: Point[] = p.sources.map((s) => [s.x * sin + s.y * cos, s.z]);
   return outline(
-    (d, z) => (z < 0 ? 0 : ratioAt(p, d * sin, d * cos, z)),
+    (d, z) => (z < ground(d) ? 0 : ratioAt(p, d * sin, d * cos, z)),
     box,
     accuracyM,
     seeds,
@@ -87,7 +103,7 @@ export interface Zone {
   /** Farthest point of the zone from the centre of the site. */
   maxDistanceM: number;
   maxAzimuthDeg: number;
-  /** Height of the highest level at that point. */
+  /** Height of the highest level at that point, above the ground there. */
   maxHeightM: number;
   stepM: number;
 }
@@ -97,7 +113,7 @@ export interface ZonesResult {
   protectionZone: Zone;
   /** ZOZ: the limit is exceeded somewhere above 2 m. */
   restrictionZone: Zone;
-  /** Heights where the limit is exceeded, or null. */
+  /** Heights above the base of the site where the limit is exceeded, or null. */
   hazardHeights: { minM: number; maxM: number } | null;
   groundMax: { ratio: number; sUwPerCm2: number; eVPerM: number; x: number; y: number };
 }
@@ -181,19 +197,20 @@ export function columnMax(
 }
 
 export function calculateZones(p: Prepared, accuracyM: number, onProgress?: Progress): ZonesResult {
-  const ground = p.profile.groundLevelHeightM;
+  const level = p.profile.groundLevelHeightM;
+  const ground = (x: number, y: number) => p.ground(x, y) + level;
   const b = searchBounds(p);
   if (!b) {
     onProgress?.(1);
     return {
-      protectionZone: toZone(empty(), () => ground),
-      restrictionZone: toZone(empty(), () => ground),
+      protectionZone: toZone(empty(), () => level),
+      restrictionZone: toZone(empty(), () => level),
       hazardHeights: null,
       groundMax: { ratio: 0, sUwPerCm2: 0, eVPerM: 0, x: 0, y: 0 },
     };
   }
   const atGround = outline(
-    (x, y) => ratioAt(p, x, y, ground),
+    (x, y) => ratioAt(p, x, y, ground(x, y)),
     square(b),
     accuracyM,
     beamSeeds(p, ground),
@@ -201,16 +218,19 @@ export function calculateZones(p: Prepared, accuracyM: number, onProgress?: Prog
   );
   let low = Infinity;
   let high = -Infinity;
+  let lowest = 0;
   const above = outline(
     (x, y) => {
       const bound = columnBound(p.sources, x, y);
       if (bound < 1) return bound;
-      const best = columnMax(p, x, y, ground, true);
+      const best = columnMax(p, x, y, ground(x, y), true);
       if (best.ratio >= 1) {
         low = Math.min(low, best.z);
         high = Math.max(high, best.z);
-        while (low > 0 && ratioAt(p, x, y, Math.max(0, low - accuracyM)) >= 1)
-          low = Math.max(0, low - accuracyM);
+        const floor = p.ground(x, y);
+        lowest = Math.min(lowest, floor);
+        while (low > floor && ratioAt(p, x, y, Math.max(floor, low - accuracyM)) >= 1)
+          low = Math.max(floor, low - accuracyM);
         while (ratioAt(p, x, y, high + accuracyM) >= 1) high += accuracyM;
       }
       return best.ratio;
@@ -223,15 +243,15 @@ export function calculateZones(p: Prepared, accuracyM: number, onProgress?: Prog
   const [x, y] = atGround.maxAt;
   let e2 = 0;
   for (const s of p.sources) {
-    const f = ratioAt({ ...p, sources: [s] }, x, y, ground) / s.ratioCoef;
+    const f = ratioAt({ ...p, sources: [s] }, x, y, ground(x, y)) / s.ratioCoef;
     e2 += s.bandE2.reduce((a, c) => a + c, 0) * f;
   }
   return {
-    protectionZone: toZone(atGround, () => ground),
-    restrictionZone: toZone(above, (x, y) => columnMax(p, x, y, ground).z),
+    protectionZone: toZone(atGround, () => level),
+    restrictionZone: toZone(above, (x, y) => columnMax(p, x, y, ground(x, y)).z - p.ground(x, y)),
     // The edges are known to one accuracy step; they are reported on the safe side.
     hazardHeights:
-      high >= low ? { minM: Math.max(0, low - accuracyM), maxM: high + accuracyM } : null,
+      high >= low ? { minM: Math.max(lowest, low - accuracyM), maxM: high + accuracyM } : null,
     groundMax: { ratio: atGround.max, sUwPerCm2: e2 / 3.77, eVPerM: Math.sqrt(e2), x, y },
   };
 }

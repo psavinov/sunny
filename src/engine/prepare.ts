@@ -3,6 +3,7 @@ import { findBand, limitFor, type Limit, type NormProfile } from '../domain/norm
 import type { Installation } from '../domain/schema';
 import { EngineError } from './errors';
 import { averagingOf, powerBudget } from './power';
+import { FLAT, type Ground } from './terrain';
 
 /** S [uW/cm2] = E^2 / 3.77 for E in V/m. */
 export const E2_PER_S = 3.77;
@@ -36,6 +37,8 @@ export interface Source {
 export interface Prepared {
   sources: Source[];
   profile: NormProfile;
+  /** All heights in the calculation are measured from the base of the site, where the ground is 0. */
+  ground: Ground;
 }
 
 export function limitAsE2(limit: Limit, frequencyMHz: number): number {
@@ -81,7 +84,11 @@ function forwardPeaks(v: Float64Array): number[] {
   return peaks;
 }
 
-export function prepare(installations: readonly Installation[], profile: NormProfile): Prepared {
+export function prepare(
+  installations: readonly Installation[],
+  profile: NormProfile,
+  ground: Ground = FLAT,
+): Prepared {
   const sources: Source[] = [];
   for (const inst of installations) {
     if (!inst.enabled) continue;
@@ -137,5 +144,5 @@ export function prepare(installations: readonly Installation[], profile: NormPro
       bandRatio,
     });
   }
-  return { sources, profile };
+  return { sources, profile, ground };
 }

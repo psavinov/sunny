@@ -224,7 +224,7 @@ export function VerticalView({ project, result }: { project: Project; result: Ve
     () =>
       outlineDrawing({
         layers: [{ label: `${num(result.azimuthDeg)}°`, polygons: result.outline.polygons }],
-        ground: { levelM: level, label: `${num(level)} m` },
+        ground: { levelM: level, label: `${num(level)} m`, line: result.ground },
         xLabel: 'R, m',
         yLabel: 'H, m',
         format: (v) => num(v),
