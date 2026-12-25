@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { needsMap } from './webgl';
 
 const STYLE = {
   version: 8,
@@ -32,7 +33,11 @@ async function newProject(page: Page) {
   await page.getByLabel('Power, W: Channel 1').press('Enter');
 }
 
-test('from an empty browser to saved documents in both languages', async ({ page }) => {
+test('from an empty browser to saved documents in both languages', async ({
+  page,
+  browserName,
+}) => {
+  await needsMap(page, browserName);
   test.setTimeout(90_000);
   const errors = await offlineMap(page);
   await newProject(page);

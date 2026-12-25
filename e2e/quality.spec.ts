@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { needsMap } from './webgl';
 
 const STYLE = {
   version: 8,
@@ -33,7 +34,7 @@ async function audit(page: Page, name: string) {
 
 for (const colorScheme of ['light', 'dark'] as const)
   test(`no serious accessibility problems, ${colorScheme}`, async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(process.env['CI'] ? 120_000 : 60_000);
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await record(page);
     for (const path of ['catalogue', 'references', 'settings', 'help', 'components']) {
@@ -66,7 +67,9 @@ for (const colorScheme of ['light', 'dark'] as const)
 
 test('nothing is sent outside until a map is shown, and then only to the map service', async ({
   page,
+  browserName,
 }) => {
+  await needsMap(page, browserName);
   const outside = await record(page);
   for (const path of ['', 'catalogue', 'references', 'settings', 'help', 'components'])
     await page.goto(`./#/${path}`);

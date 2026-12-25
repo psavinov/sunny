@@ -27,7 +27,8 @@ jobs:
         with: { node-version: 24, cache: npm }
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run e2e
+      # Without a display, Firefox on Linux has no WebGL and shows no map.
+      - run: xvfb-run -a npm run e2e
       - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: traces, path: test-results, retention-days: 7 }

@@ -1,5 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { needsMap } from './webgl';
+
+test.beforeEach(({ page, browserName }) => needsMap(page, browserName));
 
 const STYLE = {
   version: 8,

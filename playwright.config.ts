@@ -5,7 +5,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env['CI']),
   retries: process.env['CI'] ? 1 : 0,
-  reporter: 'list',
+  // On GitHub, failures are also shown on the page of the run.
+  reporter: process.env['CI'] ? [['list'], ['github']] : 'list',
   use: {
     baseURL: 'http://localhost:4173/sunny/',
     trace: 'retain-on-failure',
