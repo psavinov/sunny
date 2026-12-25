@@ -24,6 +24,7 @@ Changes in the data:
 - The omnidirectional A6 UHF has the gain, height and beamwidth from the manufacturer page (9.65 dBi instead of 7.5, which was dBd).
 - The dish 24HP 71B-1-P could not be identified and is unchanged.
 - Own `.ant` files with the same damage get a warning.
+- 1122 dishes were added from the register of ISED Canada (Open Government Licence - Canada, `tools/antennas/convert.py`). Each value is the least loss of both sides, both polarizations and half a degree around. Models are left out when size, gain, beamwidth and band do not fit together. Panels and omnidirectional antennas are left out: the register has no vertical patterns, and an estimate from the gain was more than 1 dB too low somewhere for 25 % of 365 panels and 58 % of 88 omnidirectional antennas in manufacturer files.
 
 Changes in the method:
 

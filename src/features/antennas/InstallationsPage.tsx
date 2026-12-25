@@ -13,6 +13,8 @@ import {
 } from '@mantine/core';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { BUILT_IN_ANTENNAS } from '../../data/catalogue';
+import { showError } from '../../ui/toasts';
+import { useDishes } from '../../data/dishes';
 import { db } from '../../data/db';
 import { useLive } from '../../data/useLive';
 import { createInstallation } from '../../domain/factory';
@@ -48,6 +50,7 @@ export function AntennaPicker({
   onPick: (a: AntennaModel) => void;
 }) {
   const { t } = useT();
+  const dishes = useDishes(showError);
   const own = useLive(() => db.antennas.orderBy('name').toArray());
   return (
     <Modal
@@ -58,7 +61,7 @@ export function AntennaPicker({
       closeButtonProps={{ 'aria-label': t('common.close') }}
     >
       <AntennaTable
-        antennas={[...(own ?? []), ...BUILT_IN_ANTENNAS]}
+        antennas={[...(own ?? []), ...BUILT_IN_ANTENNAS, ...dishes]}
         actions={(a) => (
           <Button size="compact-sm" onClick={() => onPick(a)}>
             {t('common.add')}

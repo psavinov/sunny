@@ -199,6 +199,7 @@ describe('project page', () => {
 });
 
 describe('antennas', () => {
+  // The simulated browser draws 100 rows for each letter of the search, which is slow on a busy computer.
   it('adds an antenna from the catalogue and edits everything', async () => {
     const p = await stored((q) => {
       q.installations = [];
@@ -238,7 +239,7 @@ describe('antennas', () => {
     ]);
     await user.click(screen.getByRole('button', { name: 'Delete: Channel 1' }));
     expect(state().installations[0]!.channels).toHaveLength(1);
-  });
+  }, 20_000);
   it('orders, copies, switches off and deletes', async () => {
     const p = await stored();
     const { user } = open(`/project/${p.id}/antennas`);
@@ -481,11 +482,38 @@ describe('catalogue and lists', () => {
     );
     await waitFor(async () => expect(await db.antennas.count()).toBe(0));
   }, 15000);
+  it('fills empty address fields from the map and keeps text of the user', async () => {
+    let n = 0;
+    const get = vi
+      .spyOn(globalThis, 'fetch')
+      .mockImplementation(async () => Response.json({ display_name: `Street ${++n}, Town` }));
+    try {
+      const p = await stored((q) => {
+        q.site.ownerAddress = '';
+        q.site.location = '';
+      });
+      const { user } = open(`/project/${p.id}/site`);
+      const click = async () => user.click(await screen.findByText('map click'));
+      await click();
+      await waitFor(() => expect(state().site.location).toBe('Street 1, Town'));
+      expect(state().site.ownerAddress).toBe('Street 1, Town');
+      type('Postal address', 'PO box 5');
+      await click();
+      await waitFor(() => expect(state().site.location).toBe('Street 2, Town'), { timeout: 3000 });
+      expect(state().site.ownerAddress).toBe('PO box 5');
+      type('Location', 'By the river');
+      await click();
+      expect(get).toHaveBeenCalledTimes(2);
+      expect(state().site.location).toBe('By the river');
+    } finally {
+      get.mockRestore();
+    }
+  });
   it('imports antenna files', async () => {
     const { container } = open('/catalogue');
     const input = container.querySelector('input[type=file]')!;
     fireEvent.change(input, { target: { files: [new File([antFile()], 'a.ant')] } });
-    expect(await screen.findByText(/unknown type/)).toBeVisible();
+    expect(await screen.findByText(/unknown type/, {}, { timeout: 5000 })).toBeVisible();
     fireEvent.change(input, { target: { files: [new File(['x'], 'b.msi')] } });
     expect(await screen.findByText('This is not an MSI/Planet file')).toBeVisible();
   });

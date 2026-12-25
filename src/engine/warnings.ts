@@ -35,6 +35,10 @@ export function estimateDirectivityDbi(
   return 10 * Math.log10((4 * Math.PI * (maxH * maxV) ** 2) / (sum * DEG * DEG));
 }
 
+/** One value per degree is too coarse for the main lobe of a large dish, and the estimate is then too low. */
+export const canEstimateGain = (a: AntennaModel): boolean =>
+  !APERTURE.has(a.type) || Math.max(a.horizontalPattern[3]!, a.verticalPattern[3]!) > 0.7;
+
 export function collectWarnings(
   installations: readonly Installation[],
   controlPoints: readonly ControlPoint[],
@@ -50,7 +54,7 @@ export function collectWarnings(
       });
     const a = inst.antenna;
     const estimate = estimateDirectivityDbi(a);
-    if (Number.isFinite(estimate) && a.gainDbi - estimate > 4)
+    if (canEstimateGain(a) && Number.isFinite(estimate) && a.gainDbi - estimate > 4)
       add('gainMismatch', { gainDbi: a.gainDbi, estimateDbi: Math.round(estimate * 10) / 10 });
     // Some Delphi files have 0.001 everywhere but in the main direction. Levels beside the beam are then far too low.
     if (a.verticalPattern.filter((v) => v > 0.002).length <= 5) add('patternCollapsed');

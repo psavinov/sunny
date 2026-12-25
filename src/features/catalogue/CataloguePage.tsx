@@ -1,8 +1,9 @@
-import { Button, FileButton, Group, Stack, Text, Title } from '@mantine/core';
+import { Anchor, Button, FileButton, Group, Stack, Text, Title } from '@mantine/core';
 import { useState } from 'react';
 import { BUILT_IN_ANTENNAS, isBuiltIn } from '../../data/catalogue';
 import { db } from '../../data/db';
 import type { ImportIssue } from '../../data/importTypes';
+import { REGISTER_LICENCE, REGISTER_URL, useDishes } from '../../data/dishes';
 import { decodeCp1251 } from '../../data/ini';
 import { importAnt } from '../../data/legacyImport';
 import { importMsi } from '../../data/msi';
@@ -28,6 +29,7 @@ export async function readAntennaFile(
 
 export function CataloguePage() {
   const { t } = useT();
+  const dishes = useDishes(showError);
   const own = useLive(() => db.antennas.orderBy('name').toArray());
   const [editing, setEditing] = useState<AntennaModel | null>(null);
   const [issues, setIssues] = useState<ImportIssue[] | null>(null);
@@ -78,7 +80,7 @@ export function CataloguePage() {
         {t('cat.copyToEdit')}
       </Text>
       <AntennaTable
-        antennas={[...(own ?? []), ...BUILT_IN_ANTENNAS]}
+        antennas={[...(own ?? []), ...BUILT_IN_ANTENNAS, ...dishes]}
         actions={(a) => (
           <Group gap="xs" wrap="nowrap">
             <Button
@@ -112,6 +114,16 @@ export function CataloguePage() {
           </Group>
         )}
       />
+      <Text size="sm" c="dimmed">
+        {t('cat.register')}{' '}
+        <Anchor underline="always" href={REGISTER_URL} target="_blank" rel="noreferrer">
+          {t('cat.registerSource')}
+        </Anchor>
+        {'. '}
+        <Anchor underline="always" href={REGISTER_LICENCE} target="_blank" rel="noreferrer">
+          Open Government Licence - Canada
+        </Anchor>
+      </Text>
       {editing ? (
         <AntennaEditor
           key={editing.id}

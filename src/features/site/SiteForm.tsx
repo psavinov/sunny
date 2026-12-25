@@ -13,7 +13,7 @@ import { lazy, Suspense, useState } from 'react';
 import type { Project, Site } from '../../domain/schema';
 import { useT } from '../../i18n';
 import type { LatLon } from '../../map/geo';
-import { findAddress, type Place } from '../../map/geocode';
+import { addressAt, findAddress, type Place } from '../../map/geocode';
 import { projectStore } from '../../state/projectStore';
 import { NumericInput, TextField } from '../../ui/fields';
 import { useToasts } from '../../ui/toasts';
@@ -24,6 +24,35 @@ const SiteMap = lazy(() => import('../../map/SiteMap'));
 
 /** In two columns the map takes the rest of the window, so that the page does not scroll. */
 const MAP_HEIGHT = { base: 480, lg: 'clamp(240px, calc(100dvh - 590px), 600px)' };
+
+/** Addresses written by the application. They can be replaced, text of the user cannot. */
+const written = new Set<string>();
+let lookup = 0;
+
+/** Writes the address of a place chosen on the map into the two address fields. */
+async function fillAddress(projectId: string, p: LatLon, language: string): Promise<void> {
+  const mine = ++lookup;
+  const open = () => {
+    const { project } = projectStore.getState();
+    return mine === lookup && project?.id === projectId ? project : null;
+  };
+  const free = (text: string) => !text.trim() || written.has(text);
+  const before = open()?.site;
+  // Nothing to fill, so nothing is sent.
+  if (!before || !(free(before.ownerAddress) || free(before.location))) return;
+  try {
+    const address = await addressAt(p, language);
+    const site = open()?.site;
+    if (!address || !site) return;
+    written.add(address);
+    projectStore.getState().updateSite({
+      ...(free(site.ownerAddress) ? { ownerAddress: address } : {}),
+      ...(free(site.location) ? { location: address } : {}),
+    });
+  } catch {
+    if (open()) useToasts.getState().show('site.noAddress', {}, 'error');
+  }
+}
 
 function AddressSearch({ onPick }: { onPick: (p: LatLon) => void }) {
   const { t, language } = useT();
@@ -85,7 +114,7 @@ function AddressSearch({ onPick }: { onPick: (p: LatLon) => void }) {
 }
 
 export function SiteForm({ project }: { project: Project }) {
-  const { t } = useT();
+  const { t, language } = useT();
   const { site } = project;
   const { updateSite } = projectStore.getState();
   const owners = useNames('owner');
@@ -109,6 +138,10 @@ export function SiteForm({ project }: { project: Project }) {
         longitude: Math.round(p.longitude * 1e7) / 1e7,
       },
     });
+  const pickOnMap = (p: LatLon) => {
+    setPosition(p);
+    void fillAddress(project.id, p, language);
+  };
   return (
     <SimpleGrid cols={{ base: 1, lg: 2 }}>
       <Fieldset legend={t('site.details')}>
@@ -156,8 +189,8 @@ export function SiteForm({ project }: { project: Project }) {
               key={site.position ? `${site.position.latitude} ${site.position.longitude}` : 'none'}
               position={site.position}
               installations={project.installations}
-              onPick={setPosition}
-              onMoveCentre={setPosition}
+              onPick={pickOnMap}
+              onMoveCentre={pickOnMap}
               hint={t('map.clickMove')}
               height={MAP_HEIGHT}
             />

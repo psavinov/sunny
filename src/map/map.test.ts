@@ -22,7 +22,7 @@ import {
   toXY,
   zoomForScale,
 } from './geo';
-import { findAddress } from './geocode';
+import { addressAt, findAddress } from './geocode';
 import { directionCollection, zoneCollection } from './layers';
 
 const moscow = { latitude: 55.75, longitude: 37.62 };
@@ -109,9 +109,9 @@ describe('address search', () => {
     expect(get).toHaveBeenCalledTimes(2);
     expect([...(get.mock.calls[0]![0] as URL).searchParams.keys()]).toEqual([
       'q',
-      'format',
       'limit',
       'accept-language',
+      'format',
     ]);
     vi.useRealTimers();
   });
@@ -134,4 +134,17 @@ describe('pattern operations', () => {
     expect(beamwidthDeg(fromBeamwidth(65))).toBeCloseTo(65, 0);
     expect(fromBeamwidth(0)).toEqual(omni());
   });
+});
+
+it('finds the address of a place, or none at sea', async () => {
+  const urls: string[] = [];
+  const answer = (body: unknown) =>
+    (async (u: URL) => {
+      urls.push(String(u));
+      return Response.json(body);
+    }) as unknown as typeof fetch;
+  const p = { latitude: 55.75, longitude: 37.62 };
+  expect(await addressAt(p, 'ru', answer({ display_name: 'A 1' }))).toBe('A 1');
+  expect(await addressAt(p, 'ru', answer({ error: 'Unable to geocode' }))).toBeNull();
+  expect(urls[0]).toContain('/reverse?lat=55.750000&lon=37.620000');
 });

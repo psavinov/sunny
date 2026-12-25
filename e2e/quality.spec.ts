@@ -231,3 +231,33 @@ test('the first page opens within 2.5 s on fast 4G', async ({ page, browserName 
   console.log(`benchmark: first page ${time} ms`);
   expect(time).toBeLessThan(process.env['CI'] ? 5000 : 2500);
 });
+
+for (const [width, height] of [
+  [1440, 900],
+  [1920, 1080],
+] as const)
+  test(`the antenna editor fits a window of ${width}x${height} without scrolling`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await record(page);
+    await page.goto('./#/catalogue');
+    for (const language of ['Русский', 'English']) {
+      await page.getByText(language, { exact: true }).click();
+      await page.getByRole('button', { name: /^(Новая антенна|New antenna)$/ }).click();
+      const dialog = page.getByRole('dialog');
+      // The gain does not match the patterns, so the largest message is shown.
+      await dialog.getByLabel(/^(Усиление, дБи|Gain, dBi)$/).fill('17');
+      await dialog.getByLabel(/^(Усиление, дБи|Gain, dBi)$/).press('Enter');
+      await expect(dialog.getByRole('alert')).toBeVisible();
+      await expect
+        .poll(() => dialog.evaluate((e) => e.scrollHeight - e.clientHeight))
+        .toBeLessThanOrEqual(0);
+      await expect(dialog.getByRole('button', { name: /^(Сохранить|Save)$/ })).toBeInViewport({
+        ratio: 1,
+      });
+      if (process.env['SHOTS'])
+        await page.screenshot({ path: `${process.env['SHOTS']}/ed-${width}-${language}.png` });
+      await dialog.getByRole('button', { name: /^(Отмена|Cancel)$/ }).click();
+    }
+  });

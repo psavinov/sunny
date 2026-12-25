@@ -1,5 +1,6 @@
 import {
   Alert,
+  Box,
   Button,
   Group,
   Modal,
@@ -23,11 +24,15 @@ import {
   symmetric,
 } from '../../domain/patterns';
 import { antennaTypes, polarizations, type AntennaModel } from '../../domain/schema';
-import { estimateDirectivityDbi } from '../../engine';
+import { canEstimateGain, estimateDirectivityDbi } from '../../engine';
 import { useT, type UiKey } from '../../i18n';
 import { polarDrawing } from '../../report/drawing';
 import { DrawingView } from '../../ui/DrawingView';
 import { NumericInput, TextField } from '../../ui/fields';
+
+/** The drawing and the values take the rest of the window, so that the dialog does not scroll. */
+const DRAWING = 'clamp(180px, calc(96dvh - 530px), 448px)';
+const VALUES = 'clamp(100px, calc(96dvh - 606px), 372px)';
 
 type Plane = 'horizontalPattern' | 'verticalPattern';
 
@@ -90,14 +95,17 @@ function PatternEditor({
             { value: 'verticalPattern', label: t('pat.v') },
           ]}
         />
-        <DrawingView
-          label={t(plane === 'horizontalPattern' ? 'pat.h' : 'pat.v')}
-          drawing={polarDrawing(
-            pattern,
-            plane === 'horizontalPattern' ? 'horizontal' : 'vertical',
-            scale,
-          )}
-        />
+        <Box w="100%" maw={DRAWING} mx="auto">
+          <DrawingView
+            label={t(plane === 'horizontalPattern' ? 'pat.h' : 'pat.v')}
+            maxWidth="100%"
+            drawing={polarDrawing(
+              pattern,
+              plane === 'horizontalPattern' ? 'horizontal' : 'vertical',
+              scale,
+            )}
+          />
+        </Box>
         <SegmentedControl
           aria-label={t('calc.log')}
           value={scale}
@@ -126,7 +134,7 @@ function PatternEditor({
         </Group>
         <Textarea
           label={t('pat.values')}
-          rows={12}
+          styles={{ input: { height: VALUES } }}
           value={text ?? pattern.map((v) => num(v, 4)).join('\n')}
           onChange={(e) => setText(e.currentTarget.value)}
           error={parsed && !parsed.ok ? t('pat.count', { count: parsed.values.length }) : null}
@@ -156,12 +164,13 @@ export function AntennaEditor({
     <Modal
       opened
       onClose={onClose}
-      size="70rem"
+      size="80rem"
+      yOffset="2dvh"
       title={draft.name || t('cat.new')}
       closeButtonProps={{ 'aria-label': t('common.close') }}
     >
       <Stack>
-        <SimpleGrid cols={{ base: 1, sm: 3 }}>
+        <SimpleGrid cols={{ base: 1, sm: 3, md: 4 }}>
           <TextField
             label={t('common.name')}
             value={draft.name}
@@ -247,9 +256,11 @@ export function AntennaEditor({
             }
           />
         </SimpleGrid>
-        {Number.isFinite(estimate) ? (
+        {Number.isFinite(estimate) && canEstimateGain(draft) ? (
           Math.abs(draft.gainDbi - estimate) > 4 ? (
-            <Alert color="yellow">{t('cat.estimate', { value: num(estimate, 1) })}</Alert>
+            <Alert color="yellow" py="xs">
+              {t('cat.estimate', { value: num(estimate, 1) })}
+            </Alert>
           ) : (
             <Text size="sm">{t('cat.estimate', { value: num(estimate, 1) })}</Text>
           )

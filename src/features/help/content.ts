@@ -13,7 +13,7 @@ export const HELP: Record<Language, HelpSection[]> = {
       id: 'start',
       title: 'Порядок работы',
       text: [
-        'Создайте проект и заполните сведения об объекте. Задайте центр объекта на карте, по адресу или координатами.',
+        'Создайте проект и заполните сведения об объекте. Задайте центр объекта на карте, по адресу или координатами. При выборе на карте пустые поля адреса заполняются приблизительным адресом, проверьте его.',
         'Добавьте антенны из каталога, укажите высоту, азимут, угол места, фидер и каналы.',
         'Выполните расчёт на вкладке «Расчёт», затем подготовьте и сохраните документ в формате DOCX или PDF.',
       ],
@@ -43,6 +43,7 @@ export const HELP: Record<Language, HelpSection[]> = {
       text: [
         'Методика предназначена для частот 27-3000 МГц. Рядом с длинными антеннами применяется поправка для ближней зоны, если указан размер антенны. Для зеркальных антенн уровни в контрольных точках перед зеркалом считаются и по отдельной методике. Для остальных апертурных антенн результат приблизительный; программа предупреждает об этом.',
         'Встроенные антенны перенесены из программы Delphi и не подтверждены документами производителей. У трёх из них в Delphi были заглушка усиления 47 дБи, мощность вместо поля в горизонтальной диаграмме и испорченная вертикальная. Здесь усиление взято из файлов производителей, а вертикальная диаграмма - осторожная оценка. Для документа загрузите диаграммы производителя.',
+        'Параболические антенны взяты из открытого реестра антенн Канады. В нём есть только горизонтальная диаграмма, вертикальная принята такой же. Диапазон в названии - частоты, на которых модель используется в Канаде.',
         'Перед выпуском документа проверьте, что действуют указанные в нём нормы.',
       ],
     },
@@ -52,7 +53,7 @@ export const HELP: Record<Language, HelpSection[]> = {
       text: [
         'Сервера у программы нет: проекты, антенны и документы хранятся в этом браузере. Очистка данных браузера удалит их, поэтому сохраняйте проекты в файлы.',
         'Кнопка «Сохранить всё» записывает все данные браузера в один файл. Можно открыть этот файл, файлы .sunny.json, проекты Delphi .kmp, антенны .ant и MSI/Planet (.msi, .pln).',
-        'В интернет отправляются только запросы карты, текст поиска адреса после нажатия кнопки «Найти», а при загрузке зданий и рельефа - место объекта и радиус.',
+        'В интернет отправляются только запросы карты, текст поиска адреса после нажатия кнопки «Найти», координаты места, выбранного на карте объекта, если нужно заполнить адрес, а при загрузке зданий и рельефа - место объекта и радиус.',
       ],
     },
   ],
@@ -61,7 +62,7 @@ export const HELP: Record<Language, HelpSection[]> = {
       id: 'start',
       title: 'Getting started',
       text: [
-        'Create a project and fill in the facility details. Set the facility centre on the map, by address or by coordinates.',
+        'Create a project and fill in the facility details. Set the facility centre on the map, by address or by coordinates. When you choose it on the map, empty address fields get the approximate address; check it.',
         'Add antennas from the catalogue and enter the height, azimuth, tilt, feeder and channels.',
         'Run the calculation on the Calculation tab, then prepare the document and save it as DOCX or PDF.',
       ],
@@ -91,6 +92,7 @@ export const HELP: Record<Language, HelpSection[]> = {
       text: [
         'The method is intended for 27-3000 MHz. Close to long antennas a near zone correction is applied when the antenna size is given. For dishes, levels at control points in front of the dish are also calculated by a separate method. For other aperture antennas the result is approximate; the application warns about this.',
         'The built-in antennas come from the Delphi program and are not confirmed by manufacturer documents. In Delphi, three of them had a placeholder gain of 47 dBi, power instead of field in the horizontal pattern, and a damaged vertical pattern. Here the gain comes from manufacturer files and the vertical pattern is a cautious estimate. For a document, import the manufacturer patterns.',
+        'The dishes come from the open antenna register of Canada. It has only horizontal patterns, and the vertical one is taken to be the same. The band in the name is where the model is used in Canada.',
         'Before you issue a document, check that the limits it uses are in force.',
       ],
     },
@@ -100,7 +102,7 @@ export const HELP: Record<Language, HelpSection[]> = {
       text: [
         'The application has no server: projects, antennas and documents are stored in this browser. Clearing browser data deletes them, so save your projects to files.',
         'Save everything writes all data of the browser to one file. You can open that file, .sunny.json files, Delphi .kmp projects, .ant antennas and MSI/Planet files (.msi, .pln).',
-        'Only map requests, the address text after you press Find, and the place and radius when you load buildings or terrain are sent over the internet.',
+        'Only map requests, the address text after you press Find, the coordinates of a place chosen on the facility map when an address has to be filled in, and the place and radius when you load buildings or terrain are sent over the internet.',
       ],
     },
   ],

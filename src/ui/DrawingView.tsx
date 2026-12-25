@@ -9,7 +9,7 @@ export function DrawingView({
 }: {
   drawing: Drawing;
   label: string;
-  maxWidth?: number;
+  maxWidth?: number | string;
 }) {
   const src = useMemo(
     () => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(toSvg(drawing))}`,

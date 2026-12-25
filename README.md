@@ -27,3 +27,7 @@ Calculates radio frequency exposure around transmitting antennas and produces th
 | `src/features`, `src/app`, `src/ui` | Interface                                       |
 
 More: [engine](docs/engine.md), [differences from Delphi](docs/deviations.md), [parity list](docs/parity.md), [field mapping](docs/mapping.md), [glossary](docs/glossary.md), [deployment](docs/deployment.md).
+
+## Data sources
+
+Dishes in `src/data/seed/dishes.json`: contains information licensed under the [Open Government Licence - Canada](https://open.canada.ca/en/open-government-licence-canada), from the [Spectrum Management System](https://ised-isde.canada.ca/site/spectrum-management-system/en/download-sms-data).

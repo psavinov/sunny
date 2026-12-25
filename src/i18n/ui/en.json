@@ -124,7 +124,7 @@
   "site.notFound": "Nothing found",
   "map.label": "Facility map",
   "map.off": "The map is not available. Coordinates and calculations work without it.",
-  "map.clickMove": "Click the map to move the facility centre",
+  "map.clickMove": "Click the map to set the centre and the address",
   "map.clickPoint": "Click the map to add a control point",
   "map.antenna": "Antenna {{n}}",
   "map.point": "Control point {{n}}",
@@ -433,5 +433,8 @@
   "imp.gainMissing": "{{antenna}}: no gain is given. The estimate from the patterns, {{value}} dBi, is used; check it",
   "warn.patternCollapsed": "{{antenna}}: the vertical pattern is almost zero everywhere, so levels beside the beam are far too low. Import the manufacturer file",
   "common.components": "Interface controls",
-  "ref.sourceColumn": "Source"
+  "ref.sourceColumn": "Source",
+  "cat.register": "Dishes: model, gain, size and pattern from the Canadian antenna register; check them against manufacturer data.",
+  "cat.registerSource": "ISED register",
+  "site.noAddress": "The address of this place could not be found. Enter it by hand."
 }
