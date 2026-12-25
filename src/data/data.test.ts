@@ -187,6 +187,13 @@ describe('MSI', () => {
     expect(r.antenna.gainDbi).toBeCloseTo(gain, 9);
     expect(codes(r)).toEqual(issues);
   });
+  it('accepts VER_LOBE as the vertical section', () => {
+    const text = file('9 dBd');
+    expect(text).toMatch(/^VERTICAL/m);
+    expect(importMsi(text.replace(/^VERTICAL.*/m, 'VER_LOBE')).antenna.verticalPattern).toEqual(
+      importMsi(text).antenna.verticalPattern,
+    );
+  });
   it('does not take a missing gain for zero', () => {
     for (const line of ['GAIN', 'GAIN (dBi) 0', 'COMMENT x']) {
       const r = importMsi(file('1 dBi').replace(/GAIN.*/, line));

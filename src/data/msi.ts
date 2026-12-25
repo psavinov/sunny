@@ -56,7 +56,8 @@ export function importMsi(text: string): {
   for (const raw of text.split(/\r\n|\r|\n/)) {
     const line = raw.trim();
     if (!line) continue;
-    const plane = /^(HORIZONTAL|VERTICAL)\b/i.exec(line);
+    // Some old files write VER_LOBE for the second section.
+    const plane = /^(HORIZONTAL|VERTICAL)\b/i.exec(line.replace(/^VER_LOBE\b/i, 'VERTICAL'));
     if (plane) {
       current = planes[plane[1]!.toUpperCase()] = new Map();
       continue;
