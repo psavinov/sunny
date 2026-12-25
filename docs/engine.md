@@ -10,9 +10,33 @@
 - Zone heights are widened by one accuracy step, so that they err on the safe side.
 - Frequencies outside 30 kHz - 300 GHz are an error, not zero.
 
-Limits come from the profile in `src/domain/norms.ts`. The document reads the same profile.
+## Limits
 
-Not modelled: near zone, aperture method, terrain, reflection beyond `K`.
+Each file in `src/domain/profiles` is one set of limits, with its names in both languages, bands, reflection factors, allowed power reductions and cited documents. A new file is enough to add a set. The calculation, the screen and the document read the same data.
+
+| Limit in the file  | Meaning, f in MHz                                                          |
+| ------------------ | -------------------------------------------------------------------------- |
+| `E`, `H`, `S`      | Fixed value in V/m, A/m or µW/cm²                                          |
+| `EPower`, `SPower` | `a · f^b` in V/m or µW/cm²                                                 |
+| `Sum`              | Shares of an electric and a magnetic limit are added (ICNIRP below 30 MHz) |
+
+The duty cycle and the power reduction of a channel count only when the set allows them (`averaging`) and a basis is written. The document lists them with the zones at full power.
+
+## Near zone and dishes
+
+Closer than `D² / (0.32 λ)` the field of an antenna with known length D is multiplied by the correction of MUK 4.3.3830-22, Fig. 3 (`nearZone.ts`). It is used for the Russian limits. FCC OET 65 says that the far-field formula already over-predicts there.
+
+`dish.ts` calculates round dishes by MUK 4.3.1167-02 in front of the dish: `beam` (farther than two diameters, within a quarter of the distance from the axis) and `column` (closer, within the radius). The opening angle is not known, so the feeder gets the highest directivity of the guideline. The result is shown next to the general one and does not change the zones.
+
+## Terrain
+
+`Prepared.ground(x, y)` is the height of the ground above the base of the site. Antennas and horizontal sections are measured from the base, everything else from the ground at its place. The heights come from Mapterhorn tiles, zoom 12, and include roofs and trees, so the ground at the centre can be corrected by hand.
+
+## 3D
+
+The task `volume` cuts the space above the limit into about 24 horizontal slabs. Each slab is the horizontal section in its middle.
+
+Not modelled: rear side and edge of dishes, rectangular apertures and horns, shadowing by buildings or hills, reflection beyond `K`.
 
 ## Buildings
 

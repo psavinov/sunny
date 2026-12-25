@@ -1,6 +1,4 @@
 {
-  "source": "Eupen 50 Ohm catalogue, 08/2004",
-  "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf",
   "confirmed": [
     {
       "name": "EC1-50-HF",
@@ -125,7 +123,9 @@
           "frequencyMHz": 6000,
           "dbPer100M": 49.36
         }
-      ]
+      ],
+      "source": "Eupen 50 Ohm catalogue, 08/2004",
+      "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf"
     },
     {
       "name": "EC4-50-HF",
@@ -250,7 +250,9 @@
           "frequencyMHz": 6000,
           "dbPer100M": 31.21
         }
-      ]
+      ],
+      "source": "Eupen 50 Ohm catalogue, 08/2004",
+      "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf"
     },
     {
       "name": "EC5-50-HF",
@@ -371,7 +373,9 @@
           "frequencyMHz": 4000,
           "dbPer100M": 9.6
         }
-      ]
+      ],
+      "source": "Eupen 50 Ohm catalogue, 08/2004",
+      "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf"
     },
     {
       "name": "EC6-50-HF",
@@ -488,7 +492,9 @@
           "frequencyMHz": 3000,
           "dbPer100M": 5.98
         }
-      ]
+      ],
+      "source": "Eupen 50 Ohm catalogue, 08/2004",
+      "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf"
     },
     {
       "name": "EC1-50",
@@ -613,7 +619,9 @@
           "frequencyMHz": 6000,
           "dbPer100M": 39.25
         }
-      ]
+      ],
+      "source": "Eupen 50 Ohm catalogue, 08/2004",
+      "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf"
     },
     {
       "name": "EC2-50",
@@ -738,7 +746,9 @@
           "frequencyMHz": 6000,
           "dbPer100M": 28.04
         }
-      ]
+      ],
+      "source": "Eupen 50 Ohm catalogue, 08/2004",
+      "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf"
     },
     {
       "name": "EC4-50",
@@ -863,7 +873,9 @@
           "frequencyMHz": 6000,
           "dbPer100M": 20.06
         }
-      ]
+      ],
+      "source": "Eupen 50 Ohm catalogue, 08/2004",
+      "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf"
     },
     {
       "name": "EC5-50",
@@ -984,7 +996,9 @@
           "frequencyMHz": 4000,
           "dbPer100M": 8.74
         }
-      ]
+      ],
+      "source": "Eupen 50 Ohm catalogue, 08/2004",
+      "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf"
     },
     {
       "name": "EC6-50",
@@ -1101,7 +1115,9 @@
           "frequencyMHz": 3000,
           "dbPer100M": 5.42
         }
-      ]
+      ],
+      "source": "Eupen 50 Ohm catalogue, 08/2004",
+      "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf"
     },
     {
       "name": "EC7-50",
@@ -1214,7 +1230,9 @@
           "frequencyMHz": 2500,
           "dbPer100M": 4.26
         }
-      ]
+      ],
+      "source": "Eupen 50 Ohm catalogue, 08/2004",
+      "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf"
     },
     {
       "name": "EC12-50",
@@ -1315,7 +1333,239 @@
           "frequencyMHz": 2200,
           "dbPer100M": 3.59
         }
-      ]
+      ],
+      "source": "Eupen 50 Ohm catalogue, 08/2004",
+      "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf"
+    },
+    {
+      "name": "RFS LCF12-50J",
+      "points": [
+        {
+          "frequencyMHz": 100,
+          "dbPer100M": 2.16
+        },
+        {
+          "frequencyMHz": 200,
+          "dbPer100M": 3.08
+        },
+        {
+          "frequencyMHz": 450,
+          "dbPer100M": 4.71
+        },
+        {
+          "frequencyMHz": 900,
+          "dbPer100M": 6.8
+        },
+        {
+          "frequencyMHz": 960,
+          "dbPer100M": 7.04
+        },
+        {
+          "frequencyMHz": 1800,
+          "dbPer100M": 9.91
+        },
+        {
+          "frequencyMHz": 2000,
+          "dbPer100M": 10.5
+        },
+        {
+          "frequencyMHz": 2600,
+          "dbPer100M": 12.15
+        },
+        {
+          "frequencyMHz": 3500,
+          "dbPer100M": 14.37
+        },
+        {
+          "frequencyMHz": 6000,
+          "dbPer100M": 19.59
+        }
+      ],
+      "source": "RFS data sheet LCF12-50J, Rev A, 02 Nov 2026",
+      "url": "https://www.rfsworld.com/pim/product/pdf/LCF12-50J"
+    },
+    {
+      "name": "RFS LCF78-50JA",
+      "points": [
+        {
+          "frequencyMHz": 100,
+          "dbPer100M": 1.17
+        },
+        {
+          "frequencyMHz": 200,
+          "dbPer100M": 1.68
+        },
+        {
+          "frequencyMHz": 450,
+          "dbPer100M": 2.57
+        },
+        {
+          "frequencyMHz": 900,
+          "dbPer100M": 3.72
+        },
+        {
+          "frequencyMHz": 960,
+          "dbPer100M": 3.85
+        },
+        {
+          "frequencyMHz": 1800,
+          "dbPer100M": 5.45
+        },
+        {
+          "frequencyMHz": 2000,
+          "dbPer100M": 5.78
+        },
+        {
+          "frequencyMHz": 2600,
+          "dbPer100M": 6.7
+        },
+        {
+          "frequencyMHz": 3500,
+          "dbPer100M": 7.94
+        },
+        {
+          "frequencyMHz": 5000,
+          "dbPer100M": 9.78
+        }
+      ],
+      "source": "RFS data sheet LCF78-50JA, Rev A, 02 Dec 2026",
+      "url": "https://www.rfsworld.com/pim/product/pdf/LCF78-50JA"
+    },
+    {
+      "name": "RFS LCFS114-50JA",
+      "points": [
+        {
+          "frequencyMHz": 100,
+          "dbPer100M": 0.82
+        },
+        {
+          "frequencyMHz": 200,
+          "dbPer100M": 1.17
+        },
+        {
+          "frequencyMHz": 450,
+          "dbPer100M": 1.81
+        },
+        {
+          "frequencyMHz": 900,
+          "dbPer100M": 2.63
+        },
+        {
+          "frequencyMHz": 960,
+          "dbPer100M": 2.73
+        },
+        {
+          "frequencyMHz": 1800,
+          "dbPer100M": 3.88
+        },
+        {
+          "frequencyMHz": 2000,
+          "dbPer100M": 4.12
+        },
+        {
+          "frequencyMHz": 2600,
+          "dbPer100M": 4.8
+        },
+        {
+          "frequencyMHz": 3500,
+          "dbPer100M": 5.71
+        }
+      ],
+      "source": "RFS data sheet LCFS114-50JA, Rev A, 06 Jan 2026",
+      "url": "https://www.rfsworld.com/pim/product/pdf/LCFS114-50JA"
+    },
+    {
+      "name": "RFS LCF158-50JA",
+      "points": [
+        {
+          "frequencyMHz": 100,
+          "dbPer100M": 0.64
+        },
+        {
+          "frequencyMHz": 200,
+          "dbPer100M": 0.93
+        },
+        {
+          "frequencyMHz": 450,
+          "dbPer100M": 1.44
+        },
+        {
+          "frequencyMHz": 900,
+          "dbPer100M": 2.12
+        },
+        {
+          "frequencyMHz": 960,
+          "dbPer100M": 2.2
+        },
+        {
+          "frequencyMHz": 1800,
+          "dbPer100M": 3.16
+        },
+        {
+          "frequencyMHz": 2000,
+          "dbPer100M": 3.36
+        },
+        {
+          "frequencyMHz": 2600,
+          "dbPer100M": 3.93
+        },
+        {
+          "frequencyMHz": 2750,
+          "dbPer100M": 4.06
+        }
+      ],
+      "source": "RFS data sheet LCF158-50JA, Rev A, 09 Jan 2026",
+      "url": "https://www.rfsworld.com/pim/product/pdf/LCF158-50JA"
+    },
+    {
+      "name": "RG-213/U HUBER+SUHNER",
+      "points": [
+        {
+          "frequencyMHz": 100,
+          "dbPer100M": 5.89
+        },
+        {
+          "frequencyMHz": 450,
+          "dbPer100M": 13.9
+        },
+        {
+          "frequencyMHz": 900,
+          "dbPer100M": 21.19
+        },
+        {
+          "frequencyMHz": 1000,
+          "dbPer100M": 22.64
+        }
+      ],
+      "source": "HUBER+SUHNER data sheet DOC-0000177758 AR",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7138/3628_PdfFile_365831.pdf"
+    },
+    {
+      "name": "RG-214/U HUBER+SUHNER",
+      "points": [
+        {
+          "frequencyMHz": 450,
+          "dbPer100M": 16.39
+        },
+        {
+          "frequencyMHz": 900,
+          "dbPer100M": 24.83
+        },
+        {
+          "frequencyMHz": 1800,
+          "dbPer100M": 38.44
+        },
+        {
+          "frequencyMHz": 3000,
+          "dbPer100M": 53.89
+        },
+        {
+          "frequencyMHz": 6000,
+          "dbPer100M": 87.28
+        }
+      ],
+      "source": "HUBER+SUHNER data sheet DOC-0000177761 AW",
+      "url": "https://mm.digikey.com/Volume0/opasdata/d220001/medias/docus/7138/3628_PdfFile_119251.pdf"
     }
   ],
   "nameOnly": [

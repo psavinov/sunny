@@ -2,6 +2,7 @@ import { createTheme, Loader, MantineProvider } from '@mantine/core';
 import { lazy, Suspense, useEffect } from 'react';
 import { createHashRouter, Link, RouterProvider, type RouteObject } from 'react-router';
 import { CataloguePage } from '../features/catalogue/CataloguePage';
+import { ComponentsPage } from '../features/help/ComponentsPage';
 import { HelpPage } from '../features/help/HelpPage';
 import { ProjectList } from '../features/projects/ProjectList';
 import { ReferencesPage } from '../features/references/ReferencesPage';
@@ -40,6 +41,7 @@ export const routes: RouteObject[] = [
       { path: 'references', element: <ReferencesPage /> },
       { path: 'settings', element: <SettingsPage /> },
       { path: 'help/:topic?', element: <HelpPage /> },
+      { path: 'components', element: <ComponentsPage /> },
       { path: '*', element: <NotFound /> },
     ],
   },

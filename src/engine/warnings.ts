@@ -6,6 +6,7 @@ import { polarToXY } from '../domain/angles';
 
 export type WarningCode =
   | 'gainMismatch'
+  | 'patternCollapsed'
   | 'unconfirmedAntenna'
   | 'nearZonePoint'
   | 'frequencyOutsideMethod'
@@ -20,7 +21,9 @@ export interface EngineWarning {
 }
 
 /** Directivity from the product of the two pattern planes, front and back hemisphere. */
-export function estimateDirectivityDbi(a: AntennaModel): number {
+export function estimateDirectivityDbi(
+  a: Pick<AntennaModel, 'horizontalPattern' | 'verticalPattern'>,
+): number {
   let sum = 0;
   for (let el = -90; el <= 90; el++) {
     const v = a.verticalPattern[(el + 360) % 360]!;
@@ -49,6 +52,8 @@ export function collectWarnings(
     const estimate = estimateDirectivityDbi(a);
     if (Number.isFinite(estimate) && a.gainDbi - estimate > 4)
       add('gainMismatch', { gainDbi: a.gainDbi, estimateDbi: Math.round(estimate * 10) / 10 });
+    // Some Delphi files have 0.001 everywhere but in the main direction. Levels beside the beam are then far too low.
+    if (a.verticalPattern.filter((v) => v > 0.002).length <= 5) add('patternCollapsed');
     if (a.provenance.status === 'unconfirmed') add('unconfirmedAntenna');
     if (APERTURE.has(a.type)) add('apertureAntenna');
     const freqs = inst.channels.filter((c) => c.enabled).map((c) => c.frequencyMHz);

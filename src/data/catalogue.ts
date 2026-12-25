@@ -13,12 +13,14 @@ export const isBuiltIn = (id: string) => builtInIds.has(id);
 export interface FeederInfo {
   name: string;
   points: AttenuationPoint[];
+  source?: string;
+  url?: string;
 }
 export const FEEDERS: FeederInfo[] = [
   ...feeders.confirmed,
   ...feeders.nameOnly.map((name) => ({ name, points: [] })),
 ];
-export const FEEDER_SOURCE = feeders.source;
+export const feederSource = (name: string) => FEEDERS.find((f) => f.name === name);
 
 export function builtInReferences(kind: ReferenceItem['kind'], language: 'ru' | 'en'): string[] {
   if (kind === 'feeder') return FEEDERS.map((f) => f.name);

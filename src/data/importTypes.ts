@@ -11,7 +11,8 @@ export type ImportIssueCode =
   | 'antennaMissing'
   | 'tiltOutOfRange'
   | 'gainUnitAssumed'
-  | 'patternOffset';
+  | 'patternOffset'
+  | 'gainMissing';
 
 export interface ImportIssue {
   code: ImportIssueCode;

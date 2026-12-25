@@ -1,3 +1,6 @@
+import { createInstallation } from '../domain/factory';
+import { collectWarnings } from '../engine';
+import { BUILT_IN_ANTENNAS } from './catalogue';
 import { describe, expect, it } from 'vitest';
 import { antFile, kmpFile, sampleProject } from '../../tests/fixtures';
 import { SHIPPED_LEGACY_CONVENTION } from '../domain/angles';
@@ -172,8 +175,32 @@ describe('MSI', () => {
   });
   it('keeps dBi, notes an assumed unit and an offset, and fills a coarse step', () => {
     expect(importMsi(file('15 dBi')).antenna.gainDbi).toBe(15);
-    expect(codes(importMsi(file('15', 1, 2)))).toEqual(['gainUnitAssumed', 'patternOffset']);
+    expect(codes(importMsi(file('15', 1, 2)))).toEqual(['patternOffset', 'gainUnitAssumed']);
     expect(importMsi(file('15 dBi', 5)).antenna.horizontalPattern[62]).toBeCloseTo(10 ** -0.31, 9);
+  });
+  it.each([
+    ['GAIN (dBi) 9', 9, []],
+    ['GAIN\t9 dBd', 11.15, []],
+    ['GAIN 9.5dBi', 9.5, []],
+  ] as const)('understands %s', (line, gain, issues) => {
+    const r = importMsi(file('1 dBi').replace(/GAIN.*/, line));
+    expect(r.antenna.gainDbi).toBeCloseTo(gain, 9);
+    expect(codes(r)).toEqual(issues);
+  });
+  it('does not take a missing gain for zero', () => {
+    for (const line of ['GAIN', 'GAIN (dBi) 0', 'COMMENT x']) {
+      const r = importMsi(file('1 dBi').replace(/GAIN.*/, line));
+      expect(codes(r)).toEqual(['gainMissing']);
+      expect(r.antenna.gainDbi).toBeGreaterThan(5);
+    }
+  });
+  it('takes the name from a first line without a keyword, and the start of a frequency range', () => {
+    const text = file('9 dBi')
+      .replace(/NAME (.*)/, 'DB809T6-Y_948')
+      .replace(/FREQUENCY.*/, 'FREQUENCY 0.153-0.168 GHz');
+    const r = importMsi(text);
+    expect(r.antenna.name).toBe('DB809T6-Y_948');
+    expect(r.frequencyMHz).toBeCloseTo(153, 9);
   });
   it('rejects other files', () => expect(() => importMsi('NAME x')).toThrow('notMsiFile'));
   it('has no beamwidth for an omnidirectional pattern', () =>
@@ -263,6 +290,26 @@ describe('seed data', () => {
       expect(antennaModelSchema.safeParse(a).success).toBe(true);
       expect(a.provenance.status).toBe('unconfirmed');
     }
+  });
+  it('has gains and patterns that belong together, with nothing cut to zero beside the beam', () => {
+    for (const a of BUILT_IN_ANTENNAS.filter((x) => x.type !== 'parabolic')) {
+      const codesOf = collectWarnings(
+        [createInstallation({ antenna: a })],
+        [],
+        DEFAULT_PROFILE,
+      ).map((w) => w.code);
+      expect(codesOf, a.name).toEqual(['unconfirmedAntenna']);
+      expect(Math.min(...a.verticalPattern), a.name).toBeGreaterThan(0.1);
+    }
+    const damaged = {
+      ...BUILT_IN_ANTENNAS[1]!,
+      verticalPattern: [1, ...Array<number>(359).fill(0.001)],
+    };
+    expect(
+      collectWarnings([createInstallation({ antenna: damaged })], [], DEFAULT_PROFILE).map(
+        (w) => w.code,
+      ),
+    ).toContain('patternCollapsed');
   });
   it('fits published attenuation within 3 %', () => {
     for (const c of feeders.confirmed)

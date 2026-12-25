@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
@@ -35,7 +36,7 @@ for (const colorScheme of ['light', 'dark'] as const)
     test.setTimeout(60_000);
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await record(page);
-    for (const path of ['catalogue', 'references', 'settings', 'help']) {
+    for (const path of ['catalogue', 'references', 'settings', 'help', 'components']) {
       await page.goto(`./#/${path}`);
       await page.getByRole('heading', { level: 1 }).waitFor();
       await audit(page, path);
@@ -67,7 +68,7 @@ test('nothing is sent outside until a map is shown, and then only to the map ser
   page,
 }) => {
   const outside = await record(page);
-  for (const path of ['', 'catalogue', 'references', 'settings', 'help'])
+  for (const path of ['', 'catalogue', 'references', 'settings', 'help', 'components'])
     await page.goto(`./#/${path}`);
   await page.waitForTimeout(300);
   expect(outside).toEqual([]);
@@ -78,7 +79,12 @@ test('nothing is sent outside until a map is shown, and then only to the map ser
   expect([...new Set(outside)]).toEqual(['tiles.openfreemap.org']);
 });
 
-test('starts and calculates offline after the first visit', async ({ page, context }) => {
+test('starts and calculates offline after the first visit', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName === 'webkit', 'The service worker is blocked there, see the configuration');
   await page.goto('./');
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
@@ -110,4 +116,112 @@ test('every calculation mode has its own address', async ({ page }) => {
   await page.goto(`${base}/calculation/charts`);
   await page.reload();
   await expect(page.getByLabel('Logarithmic scale')).toBeAttached();
+});
+
+/** Project with many antennas and a bundle with a large catalogue, as files. */
+const flat = Array.from({ length: 360 }, () => 1);
+const antenna = (i: number) => ({
+  id: `a${i}`,
+  name: `Panel ${i}`,
+  manufacturer: `Maker ${i % 40}`,
+  type: 'panel',
+  gainDbi: 15,
+  horizontalBeamwidthDeg: 65,
+  verticalBeamwidthDeg: 7,
+  largestDimensionM: null,
+  vswr: 1,
+  polarization: 'vertical',
+  horizontalPattern: flat,
+  verticalPattern: flat,
+  provenance: { status: 'userEntered', source: '', url: '', revision: '', accessedOn: '' },
+});
+/** Time from typing to the new picture, measured in the page. */
+const responseTime = (page: Page, label: string, value: string) =>
+  page.getByLabel(label, { exact: true }).evaluate(async (input: HTMLInputElement, v) => {
+    const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    const from = performance.now();
+    set.call(input, v);
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
+    return performance.now() - from;
+  }, value);
+/** The target is 100 ms on an ordinary computer. A build server gets more. */
+const LIMIT_MS = process.env['CI'] ? 400 : 100;
+
+test('search in 5000 antennas and a table of 200 antennas respond at once', async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.route(/^https?:\/\/(?!localhost)/, (r) => r.abort());
+  await page.goto('./');
+  const bundle = {
+    format: 'sunny-bundle',
+    version: 1,
+    projects: [],
+    references: [],
+    documents: [],
+    antennas: Array.from({ length: 5000 }, (_, i) => antenna(i)),
+  };
+  await page
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles({
+      name: 'all.sunny-bundle.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(bundle)),
+    });
+  await page.getByRole('button', { name: 'Store in the browser' }).click({ timeout: 60_000 });
+  await page.getByRole('link', { name: 'Antennas' }).click();
+  await expect(page.getByText('Panel 0', { exact: true })).toBeVisible({ timeout: 30_000 });
+  const search = await responseTime(page, 'Search', 'panel 4321');
+  await expect(page.getByText('Panel 4321', { exact: true })).toBeVisible();
+
+  await page.goto('./#/');
+  await page.getByRole('button', { name: 'New project' }).click();
+  await page.getByRole('tab', { name: 'Antennas' }).click();
+  await page.getByRole('button', { name: 'Add an antenna' }).click();
+  await page.getByRole('dialog').getByLabel('Search').fill('A6 UHF');
+  await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click();
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Save to a file' }).click(),
+  ]);
+  const saved = JSON.parse(await readFile(await file.path(), 'utf8')) as {
+    project: { id: string; installations: { id: string }[] };
+  };
+  const [one] = saved.project.installations;
+  saved.project.id = 'many';
+  saved.project.installations = Array.from({ length: 200 }, (_, i) => ({ ...one!, id: `i${i}` }));
+  await page.goto('./#/');
+  await page
+    .locator('input[type=file]')
+    .first()
+    .setInputFiles({
+      name: 'many.sunny.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(saved)),
+    });
+  await page.getByRole('tab', { name: 'Antennas' }).click();
+  await page.getByRole('button', { name: /^Edit: 100\./ }).click();
+  await expect(page.getByLabel('Distance from the centre, m')).toBeVisible();
+  const edit = await responseTime(page, 'Distance from the centre, m', '7');
+  console.log(`benchmark: search ${search.toFixed(0)} ms, edit ${edit.toFixed(0)} ms`);
+  expect(search).toBeLessThan(LIMIT_MS);
+  expect(edit).toBeLessThan(LIMIT_MS);
+});
+
+test('the first page opens within 2.5 s on fast 4G', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium can slow the network down');
+  const session = await page.context().newCDPSession(page);
+  await session.send('Network.enable');
+  await session.send('Network.emulateNetworkConditions', {
+    offline: false,
+    latency: 60,
+    downloadThroughput: (9 * 1024 * 1024) / 8,
+    uploadThroughput: (1.5 * 1024 * 1024) / 8,
+  });
+  const from = Date.now();
+  await page.goto('./', { waitUntil: 'commit' });
+  await expect(page.getByRole('button', { name: 'New project' })).toBeVisible();
+  const time = Date.now() - from;
+  console.log(`benchmark: first page ${time} ms`);
+  expect(time).toBeLessThan(process.env['CI'] ? 5000 : 2500);
 });

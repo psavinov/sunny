@@ -208,7 +208,9 @@ describe('antennas', () => {
     const dialog = await screen.findByRole('dialog');
     await user.type(within(dialog).getByLabelText('Search'), 'kathrein');
     await user.click(within(dialog).getByRole('button', { name: 'Add' }));
-    expect(await screen.findByText(/gain of 47 dBi does not match/)).toBeVisible();
+    expect(
+      await screen.findByText(/Kathrein 742150X8.*not confirmed by a manufacturer/),
+    ).toBeVisible();
     type('Distance from the centre, m', '2.5');
     type('Feeder length, m', '40');
     type('Number of jumpers', '1.5');

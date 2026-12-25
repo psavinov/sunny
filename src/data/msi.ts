@@ -1,3 +1,4 @@
+import { estimateDirectivityDbi } from '../engine';
 import { newId } from '../domain/factory';
 import type { AntennaModel } from '../domain/schema';
 import { ImportError, type ImportIssue } from './importTypes';
@@ -37,6 +38,9 @@ function reducedLoss(rows: Map<number, number>): number[] {
   });
 }
 
+const KEYWORD =
+  /^(NAME|MAKE|FREQUENCY|GAIN|TILT|POLARIZATION|COMMENTS?|H_WIDTH|V_WIDTH|FRONT_TO_BACK|ANTENNATYPE|MASKING|DATE)\b/i;
+
 /** MSI/Planet: values are losses in dB; vertical 90 is down and 270 is up; gain is dBd by default. */
 export function importMsi(text: string): {
   antenna: AntennaModel;
@@ -46,6 +50,9 @@ export function importMsi(text: string): {
   const header = new Map<string, string>();
   const planes: Record<string, Map<number, number>> = {};
   let current: Map<number, number> | undefined;
+  /** Some files begin with the name alone. */
+  let title = '';
+  let first = true;
   for (const raw of text.split(/\r\n|\r|\n/)) {
     const line = raw.trim();
     if (!line) continue;
@@ -54,13 +61,15 @@ export function importMsi(text: string): {
       current = planes[plane[1]!.toUpperCase()] = new Map();
       continue;
     }
-    const [first = '', second = ''] = line.split(/[\s;]+/);
-    const angle = parseLegacyNumber(first);
+    const [left = '', second = ''] = line.split(/[\s;]+/);
+    const angle = parseLegacyNumber(left);
     const loss = parseLegacyNumber(second);
     if (current && angle !== null && loss !== null) {
       current.set(((Math.round(angle) % 360) + 360) % 360, loss);
       continue;
     }
+    if (first && !KEYWORD.test(line)) title = line;
+    first = false;
     const sp = line.search(/\s/);
     header.set(
       (sp < 0 ? line : line.slice(0, sp)).toUpperCase(),
@@ -71,11 +80,11 @@ export function importMsi(text: string): {
   const V = planes['VERTICAL'];
   if (!H?.size || !V?.size) throw new ImportError('notMsiFile');
   const issues: ImportIssue[] = [];
-  const name = header.get('NAME') || 'Antenna';
-  const gain = /^([+-]?[\d.,]+)\s*(dBd|dBi)?/i.exec(header.get('GAIN') ?? '');
-  const unit = gain?.[2]?.toLowerCase();
-  if (!unit) issues.push({ code: 'gainUnitAssumed', params: { antenna: name } });
-  const value = parseLegacyNumber(gain?.[1]) ?? 0;
+  const name = header.get('NAME') || header.get('ANTENNATYPE:') || title || 'Antenna';
+  // Both "GAIN 14.4 dBi" and "GAIN (dBi) 14.4" are in use.
+  const gainText = header.get('GAIN') ?? '';
+  const unit = /dB[di]/i.exec(gainText)?.[0].toLowerCase();
+  const value = parseLegacyNumber(/[+-]?\d[\d.,]*/.exec(gainText)?.[0]) ?? 0;
   const toField = (rows: Map<number, number>, plane: string) => {
     const loss = reducedLoss(rows);
     const min = Math.min(...loss);
@@ -91,7 +100,15 @@ export function importMsi(text: string): {
   const horizontalPattern = toField(H, 'H');
   const down = toField(V, 'V');
   const verticalPattern = down.map((_, i) => down[(360 - i) % 360]!);
-  const freq = /([\d.,]+)\s*(GHz)?/i.exec(header.get('FREQUENCY') ?? '');
+  const estimate = estimateDirectivityDbi({ horizontalPattern, verticalPattern });
+  let gainDbi = unit === 'dbi' ? value : value + 2.15;
+  // An empty field or a zero for a directional antenna would make every level far too low.
+  if (value === 0 && estimate > 3) {
+    gainDbi = Math.round(estimate * 10) / 10;
+    issues.push({ code: 'gainMissing', params: { antenna: name, value: gainDbi } });
+  } else if (!unit) issues.push({ code: 'gainUnitAssumed', params: { antenna: name } });
+  // "136-174" and "0.153-0.168 GHz" are ranges.
+  const freq = /([\d.,]+)(?:\s*-\s*[\d.,]+)?\s*(GHz)?/i.exec(header.get('FREQUENCY') ?? '');
   const f = parseLegacyNumber(freq?.[1]);
   const hb = beamwidthDeg(horizontalPattern);
   return {
@@ -100,7 +117,7 @@ export function importMsi(text: string): {
       name,
       manufacturer: header.get('MAKE') ?? '',
       type: hb === null ? 'omni' : 'panel',
-      gainDbi: unit === 'dbi' ? value : value + 2.15,
+      gainDbi,
       horizontalBeamwidthDeg: hb,
       verticalBeamwidthDeg: beamwidthDeg(verticalPattern),
       largestDimensionM: null,

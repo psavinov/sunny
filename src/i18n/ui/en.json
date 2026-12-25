@@ -237,7 +237,6 @@
   "ref.address": "Address",
   "ref.loss900": "dB/100 m at 900 MHz",
   "ref.noLoss": "no data",
-  "ref.source": "Source: {{source}}",
   "ref.empty": "No entries",
   "set.title": "Settings",
   "set.map": "Map",
@@ -430,5 +429,9 @@
   "dish.title": "Dishes by the method for aperture antennas",
   "dish.point": "Point",
   "dish.outside": "outside the scope of the method",
-  "dish.note": "Russian guideline MUK 4.3.1167-02, regions in front of the dish, with the reflection from the ground. The main calculation uses the general formula. It overstates the level close to the dish and does not describe its edge and rear side."
+  "dish.note": "Russian guideline MUK 4.3.1167-02, regions in front of the dish, with the reflection from the ground. The main calculation uses the general formula. It overstates the level close to the dish and does not describe its edge and rear side.",
+  "imp.gainMissing": "{{antenna}}: no gain is given. The estimate from the patterns, {{value}} dBi, is used; check it",
+  "warn.patternCollapsed": "{{antenna}}: the vertical pattern is almost zero everywhere, so levels beside the beam are far too low. Import the manufacturer file",
+  "common.components": "Interface controls",
+  "ref.sourceColumn": "Source"
 }

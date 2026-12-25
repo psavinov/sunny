@@ -1,16 +1,16 @@
 import {
   ActionIcon,
+  Anchor,
   Button,
   Group,
   Stack,
   Table,
   Tabs,
-  Text,
   TextInput,
   Title,
 } from '@mantine/core';
 import { useState } from 'react';
-import { builtInReferences, FEEDER_SOURCE, feederPoints } from '../../data/catalogue';
+import { builtInReferences, feederSource, feederPoints } from '../../data/catalogue';
 import { db, type ReferenceItem } from '../../data/db';
 import { feederLossDbPerM } from '../../data/feeders';
 import { useLive } from '../../data/useLive';
@@ -21,6 +21,15 @@ import { Empty, TextField } from '../../ui/fields';
 import { showError } from '../../ui/toasts';
 
 const KINDS = ['owner', 'ownership', 'transmitter', 'feeder'] as const;
+
+function FeederSource({ name }: { name: string }) {
+  const { source, url } = feederSource(name) ?? {};
+  return source ? (
+    <Anchor size="sm" href={url} target="_blank" rel="noreferrer">
+      {source}
+    </Anchor>
+  ) : null;
+}
 
 function ReferenceTable({ kind }: { kind: ReferenceItem['kind'] }) {
   const { t, language, num } = useT();
@@ -61,6 +70,7 @@ function ReferenceTable({ kind }: { kind: ReferenceItem['kind'] }) {
               {extra ? (
                 <Table.Th>{t(kind === 'owner' ? 'ref.address' : 'ref.loss900')}</Table.Th>
               ) : null}
+              {kind === 'feeder' ? <Table.Th>{t('ref.sourceColumn')}</Table.Th> : null}
               <Table.Th>{t('common.actions')}</Table.Th>
             </Table.Tr>
           </Table.Thead>
@@ -87,7 +97,12 @@ function ReferenceTable({ kind }: { kind: ReferenceItem['kind'] }) {
                     />
                   </Table.Td>
                 ) : null}
-                {kind === 'feeder' ? <Table.Td>{loss(r.name)}</Table.Td> : null}
+                {kind === 'feeder' ? (
+                  <>
+                    <Table.Td>{loss(r.name)}</Table.Td>
+                    <Table.Td />
+                  </>
+                ) : null}
                 <Table.Td>
                   <ActionIcon
                     color="red"
@@ -104,17 +119,17 @@ function ReferenceTable({ kind }: { kind: ReferenceItem['kind'] }) {
               <Table.Tr key={n}>
                 <Table.Td>{n}</Table.Td>
                 {extra ? <Table.Td>{loss(n)}</Table.Td> : null}
+                {kind === 'feeder' ? (
+                  <Table.Td>
+                    <FeederSource name={n} />
+                  </Table.Td>
+                ) : null}
                 <Table.Td>{t('cat.builtIn')}</Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
         </Table>
       )}
-      {kind === 'feeder' ? (
-        <Text size="sm" c="dimmed">
-          {t('ref.source', { source: FEEDER_SOURCE })}
-        </Text>
-      ) : null}
     </Stack>
   );
 }
