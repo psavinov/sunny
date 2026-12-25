@@ -1,0 +1,84 @@
+{
+  "about": "Worked examples printed in the guidelines and bulletins that the calculation follows. Levels in uW/cm2.",
+  "nearZone": {
+    "source": "MUK 4.3.1677-03, example 7",
+    "powerW": 100,
+    "frequencyMHz": 900,
+    "directivity": 27.1,
+    "largestDimensionM": 1.16,
+    "distanceM": 5,
+    "belowM": 3,
+    "fieldPattern": 0.05,
+    "groundFactor": 1.15,
+    "boundaryM": 12.622,
+    "alpha": 1.7,
+    "correction": 1.05,
+    "eVPerM": 2.96,
+    "sUwPerCm2": 2.32,
+    "remark": "The ground factor is not printed. Only 1.15 from the allowed range 1.15 to 1.3 gives the printed result."
+  },
+  "yagi": {
+    "source": "MUK 4.3.1677-03, example 5",
+    "powerW": 100,
+    "directivity": 11.3,
+    "distanceM": 11.178,
+    "patternV": 0.85,
+    "patternH": 0.81,
+    "groundFactor": 1.15,
+    "eVPerM": 13.0
+  },
+  "dishes": [
+    {
+      "source": "MUK 4.3.1167-02, appendix 2, example 2, point M",
+      "powerW": 3000,
+      "wavelengthM": 0.05,
+      "diameterM": 7,
+      "gainDb": 50,
+      "distanceM": 300,
+      "thetaDeg": 12,
+      "feederDb": 3,
+      "region": "beam",
+      "sUwPerCm2": 0.145,
+      "tolerance": 0.04
+    },
+    {
+      "source": "MUK 4.3.1167-02, appendix 2, example 3",
+      "powerW": 3000,
+      "wavelengthM": 0.05,
+      "diameterM": 7,
+      "gainDb": 50,
+      "distanceM": 3,
+      "thetaDeg": 10,
+      "feederDb": 3.2,
+      "region": "column",
+      "sUwPerCm2": 17174.72,
+      "tolerance": 0.03,
+      "remark": "Printed with 14.5 dB read from the graph; the formula gives 14.63 dB."
+    }
+  ],
+  "dishAxis": {
+    "source": "MUK 4.3.1167-02, appendix 2, example 1",
+    "x": 0.182,
+    "db": 13.22,
+    "u": 82.89,
+    "envelopeDb": -52.16
+  },
+  "fcc": [
+    {
+      "source": "OET Bulletin 65, page 21",
+      "erpW": 10000,
+      "frequencyMHz": 100,
+      "distanceM": 52,
+      "field": 1,
+      "sUwPerCm2": 124
+    },
+    {
+      "source": "OET Bulletin 65, page 23",
+      "erpW": 10000,
+      "frequencyMHz": 100,
+      "distanceM": 52,
+      "field": 0.5,
+      "sUwPerCm2": 31
+    }
+  ]
+}
