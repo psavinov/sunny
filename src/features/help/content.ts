@@ -1,6 +1,6 @@
 import type { Language } from '../../i18n/format';
 
-export type HelpTopic = 'start' | 'angles' | 'method' | 'limits' | 'files' | 'delphi';
+export type HelpTopic = 'start' | 'angles' | 'method' | 'limits' | 'files';
 export interface HelpSection {
   id: HelpTopic;
   title: string;
@@ -55,14 +55,6 @@ export const HELP: Record<Language, HelpSection[]> = {
         'В интернет отправляются только запросы карты, текст поиска адреса после нажатия кнопки «Найти», а при загрузке зданий и рельефа - место объекта и радиус.',
       ],
     },
-    {
-      id: 'delphi',
-      title: 'Отличия от программы Delphi',
-      text: [
-        'Без наклона антенн результаты совпадают с формулой Delphi. Исправлены ошибки: учёт отключённых каналов, наклон при отсчёте азимута по часовой стрелке, норма для телевидения, азимут контрольных точек. Для телевидения действует 3 В/м: исключение отменено в 2007 году.',
-        'Вместо растрового плана используется карта. КСВ меньше 1 при импорте заменяется на 1.',
-      ],
-    },
   ],
   en: [
     {
@@ -109,14 +101,6 @@ export const HELP: Record<Language, HelpSection[]> = {
         'The application has no server: projects, antennas and documents are stored in this browser. Clearing browser data deletes them, so save your projects to files.',
         'Save everything writes all data of the browser to one file. You can open that file, .sunny.json files, Delphi .kmp projects, .ant antennas and MSI/Planet files (.msi, .pln).',
         'Only map requests, the address text after you press Find, and the place and radius when you load buildings or terrain are sent over the internet.',
-      ],
-    },
-    {
-      id: 'delphi',
-      title: 'Differences from the Delphi program',
-      text: [
-        'Without antenna tilt the results are equal to the Delphi formula. These errors are corrected: disabled channels, tilt with clockwise azimuths, the television limit, and the azimuth of control points. The limit for television is 3 V/m: the exception was abolished in 2007.',
-        'A map is used instead of a bitmap plan. A VSWR below 1 is replaced by 1 on import.',
       ],
     },
   ],
