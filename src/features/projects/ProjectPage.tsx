@@ -35,6 +35,7 @@ function OpenProject({ id, tab }: { id: string; tab: string }) {
   const project = useStore(projectStore, (s) => s.project);
   const canUndo = useStore(projectStore, (s) => s.past.length > 0);
   const canRedo = useStore(projectStore, (s) => s.future.length > 0);
+  const dirty = useStore(projectStore, isDirty);
   const { undo, redo } = projectStore.getState();
 
   useEffect(() => {
@@ -53,9 +54,12 @@ function OpenProject({ id, tab }: { id: string; tab: string }) {
       void autosave.flush();
       e.preventDefault();
     };
+    const hide = () => { if (document.visibilityState === 'hidden') void autosave.flush(); };
+    document.addEventListener('visibilitychange', hide);
     window.addEventListener('beforeunload', leave);
     return () => {
       active = false;
+      document.removeEventListener('visibilitychange', hide);
       window.removeEventListener('beforeunload', leave);
       void autosave.flush().finally(() => {
         autosave.stop();
@@ -95,7 +99,7 @@ function OpenProject({ id, tab }: { id: string; tab: string }) {
       <Group justify="space-between">
         <Title order={1} size="h2">{project.site.name || t('projects.untitled')}</Title>
         <Group gap="xs">
-          {problem ? null : <Text size="sm" c="dimmed" aria-live="polite">{t(`save.${status}`)}</Text>}
+          {problem ? null : <Text size="sm" c="dimmed" aria-live="polite">{t(dirty ? 'save.saving' : 'save.saved')}</Text>}
           <Button size="compact-md" variant="default" disabled={!canUndo} onClick={undo}>{t('common.undo')}</Button>
           <Button size="compact-md" variant="default" disabled={!canRedo} onClick={redo}>{t('common.redo')}</Button>
           <Button size="compact-md" variant="default" onClick={() => exportProject(project, t('projects.untitled'))}>{t('projects.export')}</Button>
