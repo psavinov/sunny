@@ -11,6 +11,7 @@ import {
   Title,
 } from '@mantine/core';
 import { useState } from 'react';
+import { exportBundle, inspectBundle, type Bundle, type BundleItem } from '../../data/bundle';
 import { Link, useNavigate } from 'react-router';
 import { usePreferences } from '../../app/preferences';
 import { db } from '../../data/db';
@@ -28,8 +29,9 @@ import { saveFile } from '../../ui/files';
 import { ImportIssues } from '../../ui/ImportIssues';
 import { showError } from '../../ui/toasts';
 import { useConfirmDelete } from '../../ui/useConfirm';
+import { BundleDialog } from './BundleDialog';
 import { CompareProjects } from './CompareProjects';
-import { isDelphiProject, openDelphiProject, openProjectFile } from './openFile';
+import { isDelphiProject, openAnyFile, openDelphiProject } from './openFile';
 
 export const exportProject = (p: Project, fallback: string) =>
   saveFile(
@@ -94,6 +96,7 @@ export function ProjectList() {
   const projects = useLive(() => db.projects.orderBy('updatedAt').reverse().toArray());
   const [delphi, setDelphi] = useState<File | null>(null);
   const [report, setReport] = useState<{ issues: ImportIssue[]; id: string } | null>(null);
+  const [bundle, setBundle] = useState<{ bundle: Bundle; items: BundleItem[] } | null>(null);
   const [comparing, setComparing] = useState(false);
   const { ask, dialog } = useConfirmDelete();
   const go = (id: string) => void navigate(`/project/${id}/site`);
@@ -110,7 +113,12 @@ export function ProjectList() {
   const open = (file: File | null) => {
     if (!file) return;
     if (isDelphiProject(file.name)) setDelphi(file);
-    else guard(async () => go((await openProjectFile(file)).id));
+    else
+      guard(async () => {
+        const opened = await openAnyFile(file);
+        if ('project' in opened) go(opened.project.id);
+        else setBundle({ bundle: opened.bundle, items: await inspectBundle(opened.bundle, db) });
+      });
   };
   const importDelphi = () =>
     guard(async () => {
@@ -150,6 +158,21 @@ export function ProjectList() {
               {t('projects.compare')}
             </Button>
           ) : null}
+          <Button
+            variant="default"
+            title={t('bundle.exportHint')}
+            onClick={() =>
+              guard(async () =>
+                saveFile(
+                  await exportBundle(db),
+                  `sunny-${new Date().toISOString().slice(0, 10)}.sunny-bundle.json`,
+                  'application/json',
+                ),
+              )
+            }
+          >
+            {t('bundle.export')}
+          </Button>
           <FileButton
             onChange={open}
             accept=".json,.kmp"
@@ -228,6 +251,7 @@ export function ProjectList() {
       {comparing && projects ? (
         <CompareProjects projects={projects} onClose={() => setComparing(false)} />
       ) : null}
+      {bundle ? <BundleDialog {...bundle} onClose={() => setBundle(null)} /> : null}
       {dialog}
     </Stack>
   );

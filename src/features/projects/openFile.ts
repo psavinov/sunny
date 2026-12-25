@@ -1,3 +1,4 @@
+import { isBundle, parseBundle, type Bundle } from '../../data/bundle';
 import { BUILT_IN_ANTENNAS } from '../../data/catalogue';
 import { db } from '../../data/db';
 import type { ImportIssue } from '../../data/importTypes';
@@ -18,9 +19,13 @@ export async function storeOpened(project: Project): Promise<Project> {
   return p;
 }
 
-export async function openProjectFile(file: File): Promise<Project> {
+/** One project is stored at once. A bundle is only read, because the user has to choose what to keep. */
+export async function openAnyFile(file: File): Promise<{ project: Project } | { bundle: Bundle }> {
   assertSize(file.size);
-  return storeOpened(deserializeProject(await file.text()));
+  const text = await file.text();
+  return isBundle(text)
+    ? { bundle: parseBundle(text) }
+    : { project: await storeOpened(deserializeProject(text)) };
 }
 
 export async function openDelphiProject(
