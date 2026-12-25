@@ -1,6 +1,7 @@
 import type { NormProfile } from '../domain/norms';
 import type { ControlPoint, Installation } from '../domain/schema';
 import { searchBounds } from './bounds';
+import { buildingResult, type BuildingInput, type BuildingsResult } from './buildings';
 import type { Outline, Progress } from './contour';
 import type { PointResult } from './field';
 import { prepare } from './prepare';
@@ -20,6 +21,7 @@ export interface CalculationInput {
   controlPoints: ControlPoint[];
   profile: NormProfile;
   accuracyM: number;
+  buildings?: BuildingInput[];
 }
 
 export type Task =
@@ -29,6 +31,7 @@ export type Task =
   | { kind: 'charts'; azimuthDeg: number; heightsM: number[]; maxDistanceM: number | null }
   | { kind: 'table'; azimuthDeg: number; distancesM: number[]; heightsM: number[] }
   | { kind: 'points' }
+  | { kind: 'buildings' }
   | { kind: 'report' };
 
 export interface HorizontalResult {
@@ -50,6 +53,7 @@ export interface ReportAnalysis {
   charts: ChartResult[];
   tables: DistanceHeightTable[];
   points: PointResult[];
+  buildings: BuildingsResult;
 }
 
 export interface TaskResults {
@@ -59,6 +63,7 @@ export interface TaskResults {
   charts: ChartResult;
   table: DistanceHeightTable;
   points: PointResult[];
+  buildings: BuildingsResult;
   report: ReportAnalysis;
 }
 export type ResultOf<T extends Task> = TaskResults[T['kind']];
@@ -80,6 +85,17 @@ export function runTask(
   const reach = searchBounds(p)?.radiusM ?? 100;
   const accuracy = input.accuracyM;
   const done = (n: number, total: number) => onProgress?.(n / total);
+  const buildingsIn = (zones: ZonesResult, progress?: Progress): BuildingsResult => {
+    const all = input.buildings ?? [];
+    return {
+      zoneRadiusM: zones.restrictionZone.maxDistanceM,
+      items: all.map((b, i) => {
+        const result = buildingResult(p, b, accuracy);
+        progress?.((i + 1) / all.length);
+        return result;
+      }),
+    };
+  };
   switch (task.kind) {
     case 'zones':
       return calculateZones(p, accuracy, onProgress);
@@ -104,6 +120,11 @@ export function runTask(
       return distanceHeightTable(p, task.azimuthDeg, task.distancesM, task.heightsM);
     case 'points':
       return input.controlPoints.map((cp) => controlPointResult(p, cp));
+    case 'buildings':
+      return buildingsIn(
+        calculateZones(p, accuracy, (v) => onProgress?.(v / 2)),
+        (v) => onProgress?.(0.5 + v / 2),
+      );
     case 'report': {
       const active = input.installations.filter((i) => p.sources.some((s) => s.id === i.id));
       const unique = (v: number[]) => [...new Set(v)].sort((a, b) => a - b);
@@ -128,8 +149,9 @@ export function runTask(
       const rows = defaultHeights(active.map((i) => i.heightM));
       const tables = azimuths.map((a) => distanceHeightTable(p, a, DEFAULT_DISTANCES, rows));
       const points = input.controlPoints.map((cp) => controlPointResult(p, cp));
+      const buildings = buildingsIn(zones);
       onProgress?.(1);
-      return { zones, horizontal, vertical, charts, tables, points };
+      return { zones, horizontal, vertical, charts, tables, points, buildings };
     }
   }
 }

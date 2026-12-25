@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const STYLE = {
@@ -106,4 +107,42 @@ test('the raster map replaces an unavailable main map and says so', async ({ pag
   await expect(
     page.getByRole('region', { name: 'Facility map' }).getByText(/OpenStreetMap contributors/),
   ).toBeAttached();
+});
+
+test('buildings in the zone are loaded, checked and printed', async ({ page }) => {
+  await start(page);
+  await addAntenna(page);
+  await page.getByLabel('Power, W: Channel 1').fill('100');
+  await page.getByLabel('Power, W: Channel 1').press('Enter');
+  // A square of about 8 m, 12 m north of the centre.
+  const [lat, lon] = [55.750108, 37.62];
+  const geometry = [
+    { lat, lon },
+    { lat, lon: lon + 0.00013 },
+    { lat: lat + 0.00007, lon: lon + 0.00013 },
+    { lat: lat + 0.00007, lon },
+    { lat, lon },
+  ];
+  await page.route('https://overpass-api.de/**', (r) =>
+    r.fulfill({
+      json: {
+        elements: [
+          { type: 'way', id: 5, tags: { building: 'yes', name: 'School', height: '60' }, geometry },
+        ],
+      },
+    }),
+  );
+  await page.getByRole('tab', { name: 'Calculation' }).click();
+  await page.getByText('Buildings', { exact: true }).click();
+  await page.getByRole('button', { name: 'Load buildings from OpenStreetMap' }).click();
+  const row = page.getByRole('row', { name: /School/ });
+  await expect(row).toContainText('Above the limit');
+  const { violations } = await new AxeBuilder({ page }).exclude('.maplibregl-map').analyze();
+  const serious = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+  expect(serious.map((v) => `${v.id} ${v.nodes[0]?.target.join(' ')}`)).toEqual([]);
+  await page.getByRole('tab', { name: 'Document' }).click();
+  await page.getByRole('button', { name: 'Prepare the document' }).click();
+  await expect(page.getByRole('article')).toContainText('Buildings above the limit', {
+    timeout: 20_000,
+  });
 });

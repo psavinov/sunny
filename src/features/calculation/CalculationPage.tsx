@@ -21,10 +21,19 @@ import { useResult, useResults } from '../../state/results';
 import { NumericInput } from '../../ui/fields';
 import { showError } from '../../ui/toasts';
 import { Warnings } from '../antennas/InstallationsPage';
+import { BuildingsView } from './BuildingsView';
 import { PointsTable } from './PointsTable';
 import { ChartsView, HorizontalView, TableView, VerticalView, ZonesView } from './views';
 
-const MODES = ['zones', 'horizontal', 'vertical', 'charts', 'table', 'points'] as const;
+const MODES = [
+  'zones',
+  'horizontal',
+  'vertical',
+  'charts',
+  'table',
+  'points',
+  'buildings',
+] as const;
 type Mode = (typeof MODES)[number];
 
 export function parseList(text: string): number[] | null {
@@ -89,9 +98,10 @@ export function CalculationPage({ project }: { project: Project }) {
     charts: useResult(project, 'charts'),
     table: useResult(project, 'table'),
     points: useResult(project, 'points'),
+    buildings: useResult(project, 'buildings'),
   };
   const task: Task =
-    mode === 'zones' || mode === 'points'
+    mode === 'zones' || mode === 'points' || mode === 'buildings'
       ? { kind: mode }
       : mode === 'horizontal'
         ? { kind: mode, heightsM: list }
@@ -133,7 +143,10 @@ export function CalculationPage({ project }: { project: Project }) {
         data={MODES.map((m) => ({ value: m, label: t(`calc.${m}` as UiKey) }))}
       />
       <Group align="end">
-        {mode === 'zones' || mode === 'horizontal' || mode === 'vertical' ? (
+        {mode === 'zones' ||
+        mode === 'horizontal' ||
+        mode === 'vertical' ||
+        mode === 'buildings' ? (
           <NumericInput
             label={t('calc.accuracy')}
             min={0.1}
@@ -193,7 +206,7 @@ export function CalculationPage({ project }: { project: Project }) {
         />
       ) : null}
       {stale ? <Alert color="yellow">{t('calc.outdated')}</Alert> : null}
-      <div style={stale && mode !== 'points' ? { opacity: 0.5 } : {}}>
+      <div style={stale && mode !== 'points' && mode !== 'buildings' ? { opacity: 0.5 } : {}}>
         {mode === 'zones' && results.zones ? (
           <ZonesView project={project} zones={results.zones.entry.result} />
         ) : null}
@@ -208,6 +221,13 @@ export function CalculationPage({ project }: { project: Project }) {
         ) : null}
         {mode === 'table' && results.table ? (
           <TableView result={results.table.entry.result} />
+        ) : null}
+        {mode === 'buildings' ? (
+          <BuildingsView
+            project={project}
+            result={results.buildings?.entry.result ?? null}
+            outdated={results.buildings?.outdated ?? false}
+          />
         ) : null}
         {mode === 'points' ? (
           <PointsTable

@@ -3,10 +3,12 @@ import { create } from 'zustand';
 import { calculate, CancelledError, type Run } from '../calc/client';
 import { getProfile } from '../domain/norms';
 import type { Project } from '../domain/schema';
+import { toXY } from '../map/geo';
 import type { CalculationInput, ResultOf, Task, TaskResults } from '../engine';
 
 type Kind = Task['kind'];
-type Basis = Pick<Project, 'installations' | 'controlPoints' | 'calculation'>;
+type Basis = Pick<Project, 'installations' | 'controlPoints' | 'calculation' | 'buildings'> &
+  Pick<Project['site'], 'position'>;
 export interface Entry<K extends Kind> {
   task: Extract<Task, { kind: K }>;
   result: TaskResults[K];
@@ -20,7 +22,22 @@ interface State {
   run: <T extends Task>(project: Project, task: T) => Promise<ResultOf<T> | null>;
 }
 
+function buildingInput({ site: { position }, buildings }: Project) {
+  if (!position) return [];
+  return buildings.map(({ id, heightM, outlines }) => ({
+    id,
+    heightM,
+    outlines: outlines.map((ring) =>
+      ring.map((c): [number, number] => {
+        const { x, y } = toXY(position, c);
+        return [x, y];
+      }),
+    ),
+  }));
+}
+
 export const inputOf = (p: Project): CalculationInput => ({
+  buildings: buildingInput(p),
   installations: p.installations,
   controlPoints: p.controlPoints,
   profile: getProfile(p.calculation.normProfileId),
@@ -45,6 +62,8 @@ export const useResults = create<State>()((set, get) => ({
         installations: project.installations,
         controlPoints: project.controlPoints,
         calculation: project.calculation,
+        buildings: project.buildings,
+        position: project.site.position,
       };
       set((s) =>
         s.projectId === project.id
@@ -62,6 +81,7 @@ export const useResults = create<State>()((set, get) => ({
 }));
 
 const USES_POINTS: Kind[] = ['points', 'report'];
+const USES_BUILDINGS: Kind[] = ['buildings', 'report'];
 
 /** Stored result with a mark that says whether the source data has changed since. */
 export function useResult<K extends Kind>(
@@ -77,7 +97,9 @@ export function useResult<K extends Kind>(
     const outdated =
       b.installations !== project.installations ||
       b.calculation !== project.calculation ||
-      (USES_POINTS.includes(kind) && b.controlPoints !== project.controlPoints);
+      (USES_POINTS.includes(kind) && b.controlPoints !== project.controlPoints) ||
+      (USES_BUILDINGS.includes(kind) &&
+        (b.buildings !== project.buildings || b.position !== project.site.position));
     return { entry, outdated };
   }, [entry, project, kind]);
 }

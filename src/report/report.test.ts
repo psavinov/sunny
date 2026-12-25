@@ -3,9 +3,11 @@ import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { renderToBuffer } from '@react-pdf/renderer';
 import { describe, expect, it } from 'vitest';
+import { projectWithBuildings } from '../../tests/buildings';
 import { lobe, sampleProject } from '../../tests/fixtures';
 import { DEFAULT_PROFILE } from '../domain/norms';
 import type { Project } from '../domain/schema';
+import { inputOf } from '../state/results';
 import { runTask } from '../engine';
 import {
   formatAzimuth,
@@ -44,15 +46,7 @@ const make = (project: Project, language: Language, map = false) =>
     language,
     profile: DEFAULT_PROFILE,
     year: 2026,
-    analysis: runTask(
-      {
-        installations: project.installations,
-        controlPoints: project.controlPoints,
-        profile: DEFAULT_PROFILE,
-        accuracyM: 1,
-      },
-      { kind: 'report' },
-    ),
+    analysis: runTask(inputOf(project), { kind: 'report' }),
     map: map ? { png: PNG, widthMm: 160, heightMm: 120, scale: 1000, attribution: '© OSM' } : null,
   });
 const textOf = (blocks: Block[]) =>
@@ -172,6 +166,34 @@ describe('document model', () => {
     const { blocks } = make(q, 'en');
     expect(blocks.some((b) => b.t === 'figure' || b.t === 'map')).toBe(false);
     expect(textOf(blocks)).not.toMatch(/Fig\. |Table \d/);
+  });
+});
+
+describe('buildings in the document', () => {
+  it('lists buildings above the limit, and those of unknown height apart', () => {
+    const { blocks } = make(projectWithBuildings(), 'en');
+    const tables = blocks.filter((b) => b.t === 'table');
+    const above = tables.find((b) => b.caption.includes('above the limit'))!;
+    expect(above.rows.map((r) => [r[1], r[2]])).toEqual([['Tower', '≈ 31']]);
+    const unknown = tables.find((b) => b.caption.includes('unknown height'))!;
+    expect(unknown.rows.map((r) => r[1])).toEqual(['Mystery']);
+    const text = textOf(blocks);
+    expect(text).toContain(
+      'Buildings checked within 300 m: 4. Above the limit: 1. In the zone, height unknown: 1. In the zone, within the limit: 1.',
+    );
+    expect(text).toContain('openstreetmap.org/copyright');
+    expect(text).not.toContain('Attention');
+  });
+  it('warns when the buildings do not cover the zone', () => {
+    const p = projectWithBuildings();
+    p.buildingSearch!.radiusM = 20;
+    expect(textOf(make(p, 'ru').blocks)).toContain('здания проверены не во всей зоне');
+  });
+  it('is left out when buildings were never loaded or the section is off', () => {
+    expect(textOf(make(sampleProject(), 'ru').blocks)).not.toContain('ЗДАНИЯ В ЗОНЕ');
+    const p = projectWithBuildings();
+    p.report.sections.buildings = false;
+    expect(textOf(make(p, 'ru').blocks)).not.toContain('ЗДАНИЯ В ЗОНЕ');
   });
 });
 

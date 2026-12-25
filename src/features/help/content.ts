@@ -51,7 +51,7 @@ export const HELP: Record<Language, HelpSection[]> = {
       text: [
         'Сервера у программы нет: проекты, антенны и документы хранятся в этом браузере. Очистка данных браузера удалит их, поэтому сохраняйте проекты в файлы.',
         'Можно открыть файлы .sunny.json, проекты Delphi .kmp, антенны .ant и MSI/Planet (.msi, .pln).',
-        'В интернет отправляются только запросы карты и текст поиска адреса после нажатия кнопки «Найти».',
+        'В интернет отправляются только запросы карты, текст поиска адреса после нажатия кнопки «Найти», а при загрузке зданий - координаты центра и радиус зоны.',
       ],
     },
     {
@@ -106,7 +106,7 @@ export const HELP: Record<Language, HelpSection[]> = {
       text: [
         'The application has no server: projects, antennas and documents are stored in this browser. Clearing browser data deletes them, so save your projects to files.',
         'You can open .sunny.json files, Delphi .kmp projects, .ant antennas and MSI/Planet files (.msi, .pln).',
-        'Only map requests, and the address text after you press Find, are sent over the internet.',
+        'Only map requests, the address text after you press Find, and the centre coordinates and zone radius when you load buildings are sent over the internet.',
       ],
     },
     {

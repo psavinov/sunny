@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const PROJECT_SCHEMA_VERSION = 1;
+export const PROJECT_SCHEMA_VERSION = 2;
 
 const finite = z.number().finite();
 const nonNegative = finite.min(0);
@@ -120,6 +120,26 @@ export const controlPointSchema = z.object({
 });
 export type ControlPoint = z.infer<typeof controlPointSchema>;
 
+export const buildingSchema = z.object({
+  id: z.string().min(1),
+  name: z.string(),
+  /** Outer outlines as [longitude, latitude], without the closing point. Courtyards are ignored. */
+  outlines: z.array(z.array(z.tuple([finite, finite])).min(3)).min(1),
+  heightM: positive.nullable(),
+  /** From the map, estimated from the number of storeys, or entered by the user. */
+  heightSource: z.enum(['osm', 'levels', 'user']),
+});
+export type Building = z.infer<typeof buildingSchema>;
+
+/** Where buildings were looked for. */
+export const buildingSearchSchema = z.object({
+  latitude: finite.min(-85).max(85),
+  longitude: finite.min(-180).max(180),
+  radiusM: positive,
+  loadedOn: z.string(),
+});
+export type BuildingSearch = z.infer<typeof buildingSearchSchema>;
+
 export const siteSchema = z.object({
   name: z.string(),
   owner: z.string(),
@@ -155,6 +175,7 @@ export const reportSettingsSchema = z.object({
     charts: z.boolean(),
     tables: z.boolean(),
     controlPoints: z.boolean(),
+    buildings: z.boolean(),
     sitePlan: z.boolean(),
   }),
 });
@@ -171,6 +192,8 @@ export const projectSchema = z.object({
   site: siteSchema,
   installations: z.array(installationSchema).refine(uniqueIds, 'duplicate id'),
   controlPoints: z.array(controlPointSchema).refine(uniqueIds, 'duplicate id'),
+  buildings: z.array(buildingSchema).refine(uniqueIds, 'duplicate id'),
+  buildingSearch: buildingSearchSchema.nullable(),
   calculation: calculationSettingsSchema,
   report: reportSettingsSchema,
 });

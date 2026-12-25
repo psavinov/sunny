@@ -136,7 +136,11 @@ export function PointsTable({
                       {r ? (
                         <Group gap="xs" wrap="nowrap">
                           {sig(r.ratio)}
-                          <Badge color={r.ratio > 1 ? 'red' : 'green'} variant="light">
+                          <Badge
+                            color={r.ratio > 1 ? 'red' : 'green'}
+                            variant="light"
+                            miw="max-content"
+                          >
                             {t(r.ratio > 1 ? 'calc.exceeds' : 'calc.within')}
                           </Badge>
                         </Group>

@@ -5,11 +5,18 @@ export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const FORMAT = 'sunny-project';
 
 type Json = Record<string, unknown>;
-/** migrations[n] converts version n to n + 1. */
-export const migrations: Record<number, (p: Json) => Json> = {};
-
 const isObject = (v: unknown): v is Json =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
+const part = (v: unknown): Json => (isObject(v) ? v : {});
+
+/** migrations[n] converts version n to n + 1. */
+export const migrations: Record<number, (p: Json) => Json> = {
+  1: (p) => {
+    const report = part(p['report']);
+    const sections = { ...part(report['sections']), buildings: true };
+    return { ...p, buildings: [], buildingSearch: null, report: { ...report, sections } };
+  },
+};
 
 export function migrate(
   data: unknown,

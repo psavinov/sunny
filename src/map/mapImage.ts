@@ -2,7 +2,8 @@ import type { FeatureCollection } from 'geojson';
 import { Map as MapLibre } from 'maplibre-gl';
 import type { MapImage } from '../report/model';
 import { chooseScale, zoomForScale, type LatLon } from './geo';
-import { OSM_ATTRIBUTION, VECTOR_STYLE } from './layers';
+import { OSM_ATTRIBUTION } from './attribution';
+import { VECTOR_STYLE } from './layers';
 import './worker';
 
 const WIDTH_MM = 160;

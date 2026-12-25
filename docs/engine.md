@@ -13,3 +13,11 @@
 Limits come from the profile in `src/domain/norms.ts`. The document reads the same profile.
 
 Not modelled: near zone, aperture method, terrain, reflection beyond `K`.
+
+## Buildings
+
+Outlines and heights come from OpenStreetMap through the public Overpass server, only when the user asks. A missing height is estimated as 3 m per storey, or stays unknown. Courtyards count as part of the building.
+
+For each building under the restriction zone the engine finds the highest criterion from the ground to the roof, the highest one up to 2 m above the roof, and the lowest height where the limit is exceeded, less one accuracy step. Attenuation by walls is ignored, which errs on the safe side. Buildings of unknown height are listed separately.
+
+The project stores where buildings were searched. If the zone later grows or the centre moves beyond that area, the screen and the document say that the check is incomplete.

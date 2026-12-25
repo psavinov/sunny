@@ -168,6 +168,11 @@ describe('MSI', () => {
     expect(beamwidthDeg(new Array(360).fill(1))).toBeNull());
 });
 
+const sampleProjectLike = (
+  id: string,
+  installations: ReturnType<typeof sampleProject>['installations'],
+) => ({ ...sampleProject(), id, installations });
+
 describe('project file', () => {
   it('round-trips', () => {
     const p = sampleProject();
@@ -190,6 +195,14 @@ describe('project file', () => {
     } catch (e) {
       expect(e).toMatchObject({ params: { path: 'installations.0.heightM' } });
     }
+  });
+  it('opens a file of version 1, saved before buildings were added', () => {
+    const { buildings: _b, buildingSearch: _s, ...old } = sampleProject();
+    const { buildings: _c, ...sections } = old.report.sections;
+    const project = { ...old, schemaVersion: 1, report: { ...old.report, sections } };
+    expect(deserializeProject(JSON.stringify({ format: 'sunny-project', project }))).toEqual(
+      sampleProjectLike(old.id, old.installations),
+    );
   });
   it('migrates step by step', () => {
     expect(

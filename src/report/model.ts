@@ -1,7 +1,9 @@
 import { polarToXY } from '../domain/angles';
 import type { NormProfile } from '../domain/norms';
 import type { Project } from '../domain/schema';
-import { powerBudget, prepare, searchBounds, type ReportAnalysis } from '../engine';
+import { coversZone } from '../map/buildings';
+import { OSM_ATTRIBUTION } from '../map/attribution';
+import { buildingStatus, powerBudget, prepare, searchBounds, type ReportAnalysis } from '../engine';
 import {
   formatAzimuth,
   formatFrequencyRange,
@@ -516,6 +518,57 @@ export function buildReport({
         }),
       },
     );
+
+  const search = project.buildingSearch;
+  if (on.buildings && search && site.position) {
+    const byId = new Map(project.buildings.map((b) => [b.id, b]));
+    const found = analysis.buildings.items.map((r) => ({
+      r,
+      b: byId.get(r.id)!,
+      status: buildingStatus(r),
+    }));
+    const above = found.filter((x) => x.status === 'exceeds');
+    const unknown = found.filter((x) => x.status === 'unknown');
+    const within = found.filter((x) => x.status === 'within').length;
+    add(
+      { t: 'heading', level: 2, text: t('bld.title'), align: 'center' },
+      {
+        t: 'text',
+        text: t('bld.summary', {
+          radius: num(search.radiusM, 0),
+          total: found.length,
+          above: above.length,
+          unknown: unknown.length,
+          within,
+        }),
+      },
+    );
+    if (!coversZone(search, site.position, analysis.buildings.zoneRadiusM))
+      add({ t: 'text', text: t('bld.incomplete') });
+    const name = (b: { name: string; id: string }) => b.name || `OSM ${b.id}`;
+    if (above.length > 0)
+      add({
+        t: 'table',
+        caption: t('bld.above', { n: ++table }),
+        head: ['№', t('bld.name'), t('bld.h'), t('bld.inside'), t('bld.roof'), t('bld.from')],
+        rows: above.map(({ b, r }, k) => [
+          String(k + 1),
+          name(b),
+          `${b.heightSource === 'levels' ? '≈ ' : ''}${num(b.heightM!, 1)}`,
+          sig(r.inside!),
+          sig(r.roof!),
+          num(r.exceedsFromM!, 1),
+        ]),
+      });
+    if (unknown.length > 0)
+      add({
+        t: 'table',
+        caption: t('bld.unknown', { n: ++table }),
+        head: ['№', t('bld.name'), t('bld.from')],
+        rows: unknown.map(({ b, r }, k) => [String(k + 1), name(b), num(r.exceedsFromM!, 1)]),
+      });
+    add({ t: 'text', text: `${t('bld.note')} ${OSM_ATTRIBUTION}` });
+  }
 
   if (on.sitePlan) {
     add(

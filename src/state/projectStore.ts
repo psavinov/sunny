@@ -2,6 +2,8 @@ import { createStore } from 'zustand/vanilla';
 import { newId } from '../domain/factory';
 import {
   projectSchema,
+  type Building,
+  type BuildingSearch,
   type ControlPoint,
   type Installation,
   type Project,
@@ -30,6 +32,9 @@ export interface ProjectState {
   addControlPoint: (p: Omit<ControlPoint, 'id'>) => void;
   updateControlPoint: (id: string, patch: Partial<ControlPoint>) => void;
   removeControlPoint: (id: string) => void;
+  /** Replaces the buildings; heights entered by the user are kept. */
+  setBuildings: (found: Building[], search: BuildingSearch) => void;
+  setBuildingHeight: (id: string, heightM: number | null) => void;
   updateCalculation: (patch: Partial<Project['calculation']>) => void;
   updateReport: (patch: Partial<Project['report']>) => void;
 }
@@ -107,6 +112,22 @@ export const createProjectStore = () =>
         change((p) => ({ ...p, controlPoints: patchById(p.controlPoints, id, patch) })),
       removeControlPoint: (id) =>
         change((p) => ({ ...p, controlPoints: p.controlPoints.filter((c) => c.id !== id) })),
+      setBuildings: (found, buildingSearch) =>
+        change((p) => {
+          const own = new Map(
+            p.buildings.filter((b) => b.heightSource === 'user').map((b) => [b.id, b]),
+          );
+          const buildings = found.map((b) => {
+            const old = own.get(b.id);
+            return old ? { ...b, heightM: old.heightM, heightSource: old.heightSource } : b;
+          });
+          return { ...p, buildings, buildingSearch };
+        }),
+      setBuildingHeight: (id, heightM) =>
+        change((p) => ({
+          ...p,
+          buildings: patchById(p.buildings, id, { heightM, heightSource: 'user' }),
+        })),
       updateCalculation: (patch) =>
         change((p) => ({ ...p, calculation: { ...p.calculation, ...patch } })),
       updateReport: (patch) => change((p) => ({ ...p, report: { ...p.report, ...patch } })),

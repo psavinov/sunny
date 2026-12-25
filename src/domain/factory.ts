@@ -29,6 +29,8 @@ export function createProject(name = '', now = new Date()): Project {
     },
     installations: [],
     controlPoints: [],
+    buildings: [],
+    buildingSearch: null,
     calculation: { normProfileId: DEFAULT_PROFILE.id, accuracyM: 1 },
     report: {
       company: '',
@@ -45,6 +47,7 @@ export function createProject(name = '', now = new Date()): Project {
         charts: true,
         tables: true,
         controlPoints: true,
+        buildings: true,
         sitePlan: true,
       },
     },

@@ -1,13 +1,11 @@
 import type { FeatureCollection } from 'geojson';
 import type { StyleSpecification } from 'maplibre-gl';
-import type { ControlPoint, Installation } from '../domain/schema';
+import type { Building, ControlPoint, Installation } from '../domain/schema';
 import type { ZonesResult } from '../engine';
 import { ZONE_COLORS } from '../report/drawing';
 import { collection, polarToLonLat, polygonFeature, type LatLon } from './geo';
 
 export const VECTOR_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
-export const OSM_ATTRIBUTION =
-  '© OpenStreetMap contributors, https://www.openstreetmap.org/copyright';
 export const RASTER_STYLE: StyleSpecification = {
   version: 8,
   sources: {
@@ -36,6 +34,15 @@ export function zoneCollection(origin: LatLon, zones: ZonesResult): FeatureColle
     }),
   ]);
 }
+
+export const buildingCollection = (items: { b: Building; color: string }[]): FeatureCollection =>
+  collection(
+    items.map(({ b, color }) => ({
+      type: 'Feature',
+      properties: { color, name: b.name },
+      geometry: { type: 'MultiPolygon', coordinates: b.outlines.map((r) => [[...r, r[0]!]]) },
+    })),
+  );
 
 /** A short line that shows where every enabled antenna radiates. */
 export function directionCollection(

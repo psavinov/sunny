@@ -9,7 +9,7 @@ export const POLICY = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${MAPS}`,
   "font-src 'self' data:",
-  `connect-src 'self' data: blob: ${MAPS} https://nominatim.openstreetmap.org`,
+  `connect-src 'self' data: blob: ${MAPS} https://nominatim.openstreetmap.org https://overpass-api.de`,
   "worker-src 'self' blob:",
   "manifest-src 'self'",
   "base-uri 'none'",

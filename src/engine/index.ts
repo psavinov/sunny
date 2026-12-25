@@ -1,4 +1,5 @@
 export * from './bounds';
+export * from './buildings';
 export * from './contour';
 export * from './errors';
 export * from './field';

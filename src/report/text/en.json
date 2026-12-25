@@ -117,5 +117,16 @@
   "item13.r4low": "4) The maximum extent of the restricted development zone is {distance} m, in the direction of {azimuth} degrees.",
   "item11.unconfirmed": "Note. The data of these antennas is not confirmed by manufacturer documents: {names}.",
   "cp.measured": "Measured, µW/cm²",
-  "cp.difference": "Measured / calculated"
+  "cp.difference": "Measured / calculated",
+  "bld.title": "BUILDINGS IN THE RESTRICTED DEVELOPMENT ZONE",
+  "bld.summary": "Buildings checked within {radius} m: {total}. Above the limit: {above}. In the zone, height unknown: {unknown}. In the zone, within the limit: {within}.",
+  "bld.incomplete": "Attention: buildings were not checked in the whole restricted development zone.",
+  "bld.above": "Table {n}. Buildings above the limit",
+  "bld.unknown": "Table {n}. Buildings of unknown height",
+  "bld.name": "Building",
+  "bld.h": "Height, m",
+  "bld.inside": "Ratio to the limit up to the roof",
+  "bld.roof": "Ratio to the limit on the roof",
+  "bld.from": "Above the limit from a height of, m",
+  "bld.note": "Levels do not include attenuation by walls. The sign ≈ marks a height estimated from the number of storeys. Building data:"
 }
