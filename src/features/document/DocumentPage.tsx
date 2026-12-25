@@ -49,7 +49,10 @@ export function hasCyrillic(p: Project): boolean {
   const texts = [
     ...Object.values(signatories),
     ...Object.values(site),
-    ...p.controlPoints.map((c) => c.description),
+    ...p.controlPoints.flatMap((c) => [c.description, c.instrument]),
+    ...(p.report.sections.comparison && p.baseline
+      ? [p.baseline.name, ...p.baseline.installations.map((i) => i.antenna.name)]
+      : []),
     ...(p.report.sections.buildings ? p.buildings.map((b) => b.name) : []),
     ...p.installations.flatMap((i) => [
       i.antenna.name,

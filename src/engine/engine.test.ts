@@ -519,6 +519,9 @@ describe('series and tables', () => {
       azimuthDeg: 120,
       heightM: 30,
       measuredUwPerCm2: null,
+      instrument: '',
+      measuredOn: '',
+      uncertaintyPercent: null,
     });
     expect(t.rows[0]![0]!.ratio).toBeCloseTo(cp.ratio, 12);
     expect(cp.ratio).toBeGreaterThan(
@@ -530,6 +533,9 @@ describe('series and tables', () => {
           azimuthDeg: 240,
           heightM: 30,
           measuredUwPerCm2: null,
+          instrument: '',
+          measuredOn: '',
+          uncertaintyPercent: null,
         }).ratio,
     );
   });
@@ -562,6 +568,9 @@ describe('warnings', () => {
           azimuthDeg: 0,
           heightM: 30,
           measuredUwPerCm2: null,
+          instrument: '',
+          measuredOn: '',
+          uncertaintyPercent: null,
         },
         {
           id: '2',
@@ -570,6 +579,9 @@ describe('warnings', () => {
           azimuthDeg: 0,
           heightM: 30,
           measuredUwPerCm2: null,
+          instrument: '',
+          measuredOn: '',
+          uncertaintyPercent: null,
         },
       ],
     ).map((w) => w.code);

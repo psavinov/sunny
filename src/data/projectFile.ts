@@ -8,6 +8,7 @@ type Json = Record<string, unknown>;
 const isObject = (v: unknown): v is Json =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const part = (v: unknown): Json => (isObject(v) ? v : {});
+const list = (v: unknown): Json[] => (Array.isArray(v) ? v.map(part) : []);
 
 /** migrations[n] converts version n to n + 1. */
 export const migrations: Record<number, (p: Json) => Json> = {
@@ -15,6 +16,31 @@ export const migrations: Record<number, (p: Json) => Json> = {
     const report = part(p['report']);
     const sections = { ...part(report['sections']), buildings: true };
     return { ...p, buildings: [], buildingSearch: null, report: { ...report, sections } };
+  },
+  2: (p) => {
+    const report = part(p['report']);
+    const sections = { ...part(report['sections']), comparison: true };
+    return {
+      ...p,
+      baseline: null,
+      terrain: null,
+      report: { ...report, sections },
+      controlPoints: list(p['controlPoints']).map((c) => ({
+        measuredUwPerCm2: null,
+        ...c,
+        instrument: '',
+        measuredOn: '',
+        uncertaintyPercent: null,
+      })),
+      installations: list(p['installations']).map((i) => ({
+        ...i,
+        channels: list(i['channels']).map((c) => ({
+          ...c,
+          averagingFactor: 1,
+          averagingBasis: '',
+        })),
+      })),
+    };
   },
 };
 

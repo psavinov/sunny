@@ -2,6 +2,7 @@ import { createStore } from 'zustand/vanilla';
 import { newId } from '../domain/factory';
 import {
   projectSchema,
+  type Baseline,
   type Building,
   type BuildingSearch,
   type ControlPoint,
@@ -35,6 +36,11 @@ export interface ProjectState {
   /** Replaces the buildings; heights entered by the user are kept. */
   setBuildings: (found: Building[], search: BuildingSearch) => void;
   setBuildingHeight: (id: string, heightM: number | null) => void;
+  updateBaseline: (b: Baseline | null) => void;
+  /** Keeps a copy of the current antennas for comparison. */
+  rememberBaseline: (defaultName: string) => void;
+  /** The remembered antennas become the current ones and the other way round. */
+  swapBaseline: () => void;
   updateCalculation: (patch: Partial<Project['calculation']>) => void;
   updateReport: (patch: Partial<Project['report']>) => void;
 }
@@ -128,6 +134,22 @@ export const createProjectStore = () =>
           ...p,
           buildings: patchById(p.buildings, id, { heightM, heightSource: 'user' }),
         })),
+      updateBaseline: (baseline) => change((p) => ({ ...p, baseline })),
+      rememberBaseline: (defaultName) =>
+        change((p) => ({
+          ...p,
+          baseline: { name: p.baseline?.name ?? defaultName, installations: p.installations },
+        })),
+      swapBaseline: () =>
+        change((p) =>
+          p.baseline
+            ? {
+                ...p,
+                installations: p.baseline.installations,
+                baseline: { ...p.baseline, installations: p.installations },
+              }
+            : p,
+        ),
       updateCalculation: (patch) =>
         change((p) => ({ ...p, calculation: { ...p.calculation, ...patch } })),
       updateReport: (patch) => change((p) => ({ ...p, report: { ...p.report, ...patch } })),

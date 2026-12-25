@@ -1,7 +1,8 @@
 import { Button, Checkbox, Modal, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 import { xyToPolar } from '../../domain/angles';
-import type { ControlPoint, Project } from '../../domain/schema';
+import { createControlPoint } from '../../domain/factory';
+import type { Project } from '../../domain/schema';
 import { buildingStatus, type BuildingsResult, type ZonesResult } from '../../engine';
 import { useT, type UiKey } from '../../i18n';
 import { roundPolar } from '../../map/geo';
@@ -98,10 +99,7 @@ export function SuggestPoints({ project }: { project: Project }) {
         const { key: _k, name: _n, ...p } = s;
         projectStore
           .getState()
-          .addControlPoint({ ...p, description: text(s), measuredUwPerCm2: null } satisfies Omit<
-            ControlPoint,
-            'id'
-          >);
+          .addControlPoint({ ...createControlPoint(), ...p, description: text(s) });
       }
     setItems(null);
   };

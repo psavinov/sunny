@@ -77,6 +77,7 @@ interface TextProps {
   multiline?: boolean;
   hideLabel?: boolean;
   suggestions?: string[];
+  type?: 'text' | 'date';
 }
 
 /** Stored when the field is left, so that one edit is one undo step. */
@@ -87,6 +88,7 @@ export function TextField({
   multiline,
   hideLabel,
   suggestions,
+  type = 'text',
 }: TextProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const list = useId();
@@ -112,6 +114,7 @@ export function TextField({
     <>
       <TextInput
         {...common}
+        type={type}
         {...(suggestions ? { list } : {})}
         onChange={(e) => setDraft(e.currentTarget.value)}
         onKeyDown={(e) => e.key === 'Enter' && commit()}

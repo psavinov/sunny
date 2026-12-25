@@ -25,7 +25,8 @@ describe('translations', () => {
     for (const list of Object.values(CHANGES)) expect(list[0]!.version).toBe(version);
   });
   it('every key is used', () => {
-    const dynamic = /^(err|warn|imp|save|tab|calc|bld|type|pol|prov|signal|map|sec|ref)\./;
+    const dynamic =
+      /^(err|warn|imp|save|tab|calc|bld|cmp|bundle|type|pol|prov|signal|map|sec|ref)\./;
     expect(Object.keys(ru).filter((k) => !dynamic.test(k) && !code.includes(`'${k}'`))).toEqual([]);
   });
   it('components contain no Russian text of their own', () => {

@@ -1,12 +1,14 @@
 import { z } from 'zod';
 
-export const PROJECT_SCHEMA_VERSION = 2;
+export const PROJECT_SCHEMA_VERSION = 3;
 
 const finite = z.number().finite();
 const nonNegative = finite.min(0);
 const positive = finite.positive();
 /** Azimuth in degrees, clockwise from true north. */
 const azimuthDeg = finite.min(0).lt(360);
+const uniqueIds = (items: { id: string }[]) =>
+  new Set(items.map((i) => i.id)).size === items.length;
 
 export const signalTypes = [
   'generic',
@@ -84,6 +86,10 @@ export const channelSchema = z.object({
   powerW: nonNegative,
   signalType: signalTypeSchema,
   modulation: z.string().default(''),
+  /** Mean power divided by full power, for time-division and beam-steering equipment. 1 is full power. */
+  averagingFactor: positive.max(1),
+  /** Document that allows the factor. */
+  averagingBasis: z.string(),
 });
 export type Channel = z.infer<typeof channelSchema>;
 
@@ -116,7 +122,11 @@ export const controlPointSchema = z.object({
   distanceM: nonNegative,
   azimuthDeg,
   heightM: nonNegative,
-  measuredUwPerCm2: nonNegative.nullable().default(null),
+  measuredUwPerCm2: nonNegative.nullable(),
+  instrument: z.string(),
+  /** ISO date or empty. */
+  measuredOn: z.string(),
+  uncertaintyPercent: nonNegative.nullable(),
 });
 export type ControlPoint = z.infer<typeof controlPointSchema>;
 
@@ -155,6 +165,28 @@ export const siteSchema = z.object({
 });
 export type Site = z.infer<typeof siteSchema>;
 
+/** A remembered set of antennas, compared with the current one. */
+export const baselineSchema = z.object({
+  name: z.string(),
+  installations: z.array(installationSchema).refine(uniqueIds, 'duplicate id'),
+});
+export type Baseline = z.infer<typeof baselineSchema>;
+
+/** Ground heights on a square grid around the centre, rows from south to north, west to east. */
+export const terrainSchema = z
+  .object({
+    latitude: finite.min(-85).max(85),
+    longitude: finite.min(-180).max(180),
+    spacingM: positive,
+    /** Points along one side, odd, so that the centre is a point of the grid. */
+    size: z.number().int().min(3).max(401),
+    heightsM: z.array(finite),
+    source: z.string(),
+    loadedOn: z.string(),
+  })
+  .refine((g) => g.heightsM.length === g.size ** 2 && g.size % 2 === 1, 'wrong grid size');
+export type Terrain = z.infer<typeof terrainSchema>;
+
 export const calculationSettingsSchema = z.object({
   normProfileId: z.string().min(1),
   accuracyM: finite.min(0.1).max(50),
@@ -176,13 +208,11 @@ export const reportSettingsSchema = z.object({
     tables: z.boolean(),
     controlPoints: z.boolean(),
     buildings: z.boolean(),
+    comparison: z.boolean(),
     sitePlan: z.boolean(),
   }),
 });
 export type ReportSettings = z.infer<typeof reportSettingsSchema>;
-
-const uniqueIds = (items: { id: string }[]) =>
-  new Set(items.map((i) => i.id)).size === items.length;
 
 export const projectSchema = z.object({
   schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),
@@ -194,6 +224,8 @@ export const projectSchema = z.object({
   controlPoints: z.array(controlPointSchema).refine(uniqueIds, 'duplicate id'),
   buildings: z.array(buildingSchema).refine(uniqueIds, 'duplicate id'),
   buildingSearch: buildingSearchSchema.nullable(),
+  baseline: baselineSchema.nullable(),
+  terrain: terrainSchema.nullable(),
   calculation: calculationSettingsSchema,
   report: reportSettingsSchema,
 });

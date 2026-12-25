@@ -103,6 +103,25 @@ describe('project list', () => {
     await screen.findByLabelText('Facility name');
     expect(state().installations[0]!.radiationAzimuthDeg).toBe(180);
   });
+  it('saves everything to one file and asks about differences when it is opened', async () => {
+    const p = await stored();
+    const { user } = open('/');
+    await user.click(await screen.findByRole('button', { name: 'Save everything' }));
+    await waitFor(() => expect(saved).toHaveLength(1));
+    expect(saved[0]!.name).toMatch(/\.sunny-bundle\.json$/);
+    const text = await saved[0]!.blob.text();
+    await db.projects.put({ ...p, site: { ...p.site, name: 'Changed here' } });
+    await user.upload(
+      screen.getByLabelText('Open a file'),
+      new File([text], 'a.sunny-bundle.json', { type: 'application/json' }),
+    );
+    const dialog = await screen.findByRole('dialog', { name: 'Open a bundle' });
+    expect(within(dialog).getByText('Different')).toBeVisible();
+    await user.click(within(dialog).getByRole('button', { name: 'Store in the browser' }));
+    expect(await screen.findByText('The bundle is stored')).toBeVisible();
+    expect(await screen.findByText('Test site')).toBeVisible();
+    expect(screen.getByText('Changed here')).toBeVisible();
+  });
   it('compares two projects', async () => {
     await stored();
     await stored((p) => {
@@ -347,6 +366,43 @@ describe('calculation', () => {
     });
     await user.click(load);
     expect(await screen.findByText(/no buildings are needed/)).toBeVisible();
+  });
+  it('compares the antennas with a remembered variant', async () => {
+    const p = await stored();
+    const { user } = open(`/project/${p.id}/calculation/comparison`);
+    await user.click(await screen.findByRole('button', { name: 'Remember the current antennas' }));
+    act(() =>
+      projectStore.getState().updateInstallation(p.installations[1]!.id, { enabled: false }),
+    );
+    type('Name of the variant', 'With the whip');
+    await user.click(screen.getByRole('button', { name: 'Calculate' }));
+    const report = await screen.findByRole('article');
+    expect(report).toHaveTextContent('With the whip');
+    expect(within(report).getByRole('row', { name: '2. Whip State on off' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Swap the variants' }));
+    expect(state().installations[1]!.enabled).toBe(true);
+    expect(state().baseline!.installations[1]!.enabled).toBe(false);
+    await user.click(screen.getByRole('button', { name: 'Remove the variant' }));
+    expect(state().baseline).toBeNull();
+    expect(screen.queryByRole('article')).toBeNull();
+  });
+  it('keeps instrument, date and uncertainty of a measurement', async () => {
+    const p = await stored();
+    const { user } = open(`/project/${p.id}/calculation/points`);
+    await user.click(await screen.findByRole('button', { name: 'Calculate' }));
+    expect(screen.queryByText('Measurements')).toBeNull();
+    type('Measured, µW/cm²: Point 1', '0.5');
+    type('Instrument: Point 1', 'NBM-550');
+    type('Date: Point 1', '2026-03-05');
+    type('Uncertainty, %: Point 1', '30');
+    expect(state().controlPoints[0]).toMatchObject({
+      measuredUwPerCm2: 0.5,
+      instrument: 'NBM-550',
+      measuredOn: '2026-03-05',
+      uncertaintyPercent: 30,
+    });
+    type('Uncertainty, %: Point 1', '');
+    expect(state().controlPoints[0]!.uncertaintyPercent).toBeNull();
   });
   it('explains errors and missing sources', async () => {
     const p = await stored((q) => {

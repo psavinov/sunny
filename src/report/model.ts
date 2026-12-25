@@ -6,17 +6,17 @@ import { OSM_ATTRIBUTION } from '../map/attribution';
 import { buildingStatus, powerBudget, prepare, searchBounds, type ReportAnalysis } from '../engine';
 import {
   formatAzimuth,
+  formatDate,
   formatFrequencyRange,
   formatNumber,
   formatSignificant,
   type Language,
 } from '../i18n/format';
 import { chartDrawing, outlineDrawing, polarDrawing, ZONE_COLORS, type Drawing } from './drawing';
-import en from './text/en.json';
-import ru from './text/ru.json';
+import { comparisonBlocks } from './comparison';
+import { translate, type TextKey } from './text';
 
-export type TextKey = keyof typeof ru;
-const TEXT: Record<Language, Record<TextKey, string>> = { ru, en };
+export { translate, type TextKey };
 
 export type Block =
   | { t: 'heading'; text: string; level: 0 | 1 | 2; align?: 'center' | 'right' }
@@ -48,18 +48,6 @@ export interface ReportInput {
   language: Language;
   year: number;
   map: MapImage | null;
-}
-
-export function translate(
-  language: Language,
-  key: TextKey,
-  params: Record<string, string | number> = {},
-): string {
-  return TEXT[language][key].replace(/\{(\w+)\}/g, (_, name: string) => {
-    const v = params[name];
-    if (v === undefined) throw new Error(`Missing value "${name}" for "${key}"`);
-    return String(v);
-  });
 }
 
 export function buildReport({
@@ -519,6 +507,31 @@ export function buildReport({
       },
     );
 
+  const records = project.controlPoints
+    .map((c, k) => ({ c, k }))
+    .filter(({ c }) => c.measuredUwPerCm2 !== null);
+  if (on.controlPoints && records.length > 0)
+    add(
+      {
+        t: 'table',
+        caption: t('ms.table', { n: ++table }),
+        head: ['№', t('cp.desc'), t('ms.instrument'), t('ms.date'), t('ms.value'), t('ms.change')],
+        rows: records.map(({ c, k }) => {
+          const s = analysis.points[k]!.sUwPerCm2;
+          const change = s > 0 ? (c.measuredUwPerCm2! / s - 1) * 100 : null;
+          const spread = c.uncertaintyPercent === null ? '' : ` ± ${num(c.uncertaintyPercent)} %`;
+          return [
+            String(k + 1),
+            c.description || '-',
+            c.instrument || '-',
+            c.measuredOn ? formatDate(c.measuredOn, language) : '-',
+            `${sig(c.measuredUwPerCm2!)}${spread}`,
+            change === null ? '-' : `${change > 0 ? '+' : ''}${num(change, 0)} %`,
+          ];
+        }),
+      },
+      { t: 'text', text: t('ms.note') },
+    );
   const search = project.buildingSearch;
   if (on.buildings && search && site.position) {
     const byId = new Map(project.buildings.map((b) => [b.id, b]));
@@ -569,6 +582,14 @@ export function buildReport({
       });
     add({ t: 'text', text: `${t('bld.note')} ${OSM_ATTRIBUTION}` });
   }
+
+  if (on.comparison && analysis.baseline)
+    add(
+      ...comparisonBlocks(project, analysis.zones, analysis.baseline, language, {
+        table: () => ++table,
+        figure: () => ++figure,
+      }),
+    );
 
   if (on.sitePlan) {
     add(

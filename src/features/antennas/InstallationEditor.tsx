@@ -140,6 +140,7 @@ export function InstallationEditor({ installation: i }: { installation: Installa
   const [changing, setChanging] = useState(false);
   const feeders = useNames('feeder');
   const transmitters = useNames('transmitter');
+  const [original] = useState(i);
   const set = (patch: Partial<Installation>) =>
     projectStore.getState().updateInstallation(i.id, patch);
   const budget = powerBudget(i);
@@ -173,9 +174,14 @@ export function InstallationEditor({ installation: i }: { installation: Installa
           <Title order={3} size="h4">
             {i.antenna.name}
           </Title>
-          <Button variant="default" onClick={() => setChanging(true)}>
-            {t('ant.change')}
-          </Button>
+          <Group gap="xs">
+            <Button variant="default" disabled={i === original} onClick={() => set(original)}>
+              {t('ant.revert')}
+            </Button>
+            <Button variant="default" onClick={() => setChanging(true)}>
+              {t('ant.change')}
+            </Button>
+          </Group>
         </Group>
         <SimpleGrid cols={{ base: 1, md: 2 }}>
           <Fieldset legend={t('ant.place')}>

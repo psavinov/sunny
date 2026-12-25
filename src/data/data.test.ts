@@ -122,6 +122,18 @@ describe('Delphi project', () => {
     expect(codes(r)).toContain('tiltOutOfRange');
     expect(parseProject(r.project).ok).toBe(true);
   });
+  it('knows radio broadcasting from television', () => {
+    const type = (m: string) =>
+      importKmp(kmpFile().replace('Modulation=#TV', `Modulation=${m}`), SHIPPED_LEGACY_CONVENTION)
+        .project.installations[0]!.channels[1]!.signalType;
+    expect(['#FM', '#ЧМ', '#TV', '#', 'GMSK'].map(type)).toEqual([
+      'fm',
+      'fm',
+      'tvAnalog',
+      'tvAnalog',
+      'gsm',
+    ]);
+  });
   it('skips channels without a frequency', () =>
     expect(
       importKmp(kmpFile().replace('Frequency=800', 'Frequency=zz'), SHIPPED_LEGACY_CONVENTION)

@@ -58,6 +58,9 @@ export function sampleProject(): Project {
       azimuthDeg: 120,
       heightM: 12,
       measuredUwPerCm2: null,
+      instrument: '',
+      measuredOn: '',
+      uncertaintyPercent: null,
     },
   ];
   return p;

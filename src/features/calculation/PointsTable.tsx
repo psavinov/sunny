@@ -1,10 +1,12 @@
 import { ActionIcon, Badge, Button, Group, Stack, Table } from '@mantine/core';
+import { createControlPoint } from '../../domain/factory';
 import type { Project } from '../../domain/schema';
 import type { PointResult } from '../../engine';
 import { useT } from '../../i18n';
 import { projectStore } from '../../state/projectStore';
 import { Empty, NumericInput, TextField } from '../../ui/fields';
 import { saveFile, toCsv } from '../../ui/files';
+import { Measurements } from './Measurements';
 import { SuggestPoints } from './SuggestPoints';
 
 /** Results are shown only when they belong to the current points. */
@@ -49,11 +51,9 @@ export function PointsTable({
         <Button
           onClick={() =>
             s.addControlPoint({
+              ...createControlPoint(),
               description: t('cp.new', { n: points.length + 1 }),
               distanceM: 50,
-              azimuthDeg: 0,
-              heightM: 2,
-              measuredUwPerCm2: null,
             })
           }
         >
@@ -183,6 +183,7 @@ export function PointsTable({
           </Table>
         </Table.ScrollContainer>
       )}
+      <Measurements project={project} results={results} />
     </Stack>
   );
 }

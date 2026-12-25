@@ -22,6 +22,8 @@ export interface CalculationInput {
   profile: NormProfile;
   accuracyM: number;
   buildings?: BuildingInput[];
+  /** Remembered antennas to compare with. */
+  baseline?: Installation[];
 }
 
 export type Task =
@@ -32,6 +34,7 @@ export type Task =
   | { kind: 'table'; azimuthDeg: number; distancesM: number[]; heightsM: number[] }
   | { kind: 'points' }
   | { kind: 'buildings' }
+  | { kind: 'comparison' }
   | { kind: 'report' };
 
 export interface HorizontalResult {
@@ -46,6 +49,10 @@ export interface ChartResult {
   azimuthDeg: number;
   series: Series[];
 }
+export interface ComparisonResult {
+  current: ZonesResult;
+  baseline: ZonesResult | null;
+}
 export interface ReportAnalysis {
   zones: ZonesResult;
   horizontal: HorizontalResult[];
@@ -54,6 +61,7 @@ export interface ReportAnalysis {
   tables: DistanceHeightTable[];
   points: PointResult[];
   buildings: BuildingsResult;
+  baseline: ZonesResult | null;
 }
 
 export interface TaskResults {
@@ -64,6 +72,7 @@ export interface TaskResults {
   table: DistanceHeightTable;
   points: PointResult[];
   buildings: BuildingsResult;
+  comparison: ComparisonResult;
   report: ReportAnalysis;
 }
 export type ResultOf<T extends Task> = TaskResults[T['kind']];
@@ -96,6 +105,10 @@ export function runTask(
       }),
     };
   };
+  const baselineZones = (progress?: Progress) =>
+    input.baseline
+      ? calculateZones(prepare(input.baseline, input.profile), accuracy, progress)
+      : null;
   switch (task.kind) {
     case 'zones':
       return calculateZones(p, accuracy, onProgress);
@@ -125,6 +138,11 @@ export function runTask(
         calculateZones(p, accuracy, (v) => onProgress?.(v / 2)),
         (v) => onProgress?.(0.5 + v / 2),
       );
+    case 'comparison':
+      return {
+        current: calculateZones(p, accuracy, (v) => onProgress?.(v / 2)),
+        baseline: baselineZones((v) => onProgress?.(0.5 + v / 2)),
+      };
     case 'report': {
       const active = input.installations.filter((i) => p.sources.some((s) => s.id === i.id));
       const unique = (v: number[]) => [...new Set(v)].sort((a, b) => a - b);
@@ -150,8 +168,9 @@ export function runTask(
       const tables = azimuths.map((a) => distanceHeightTable(p, a, DEFAULT_DISTANCES, rows));
       const points = input.controlPoints.map((cp) => controlPointResult(p, cp));
       const buildings = buildingsIn(zones);
+      const baseline = baselineZones();
       onProgress?.(1);
-      return { zones, horizontal, vertical, charts, tables, points, buildings };
+      return { zones, horizontal, vertical, charts, tables, points, buildings, baseline };
     }
   }
 }

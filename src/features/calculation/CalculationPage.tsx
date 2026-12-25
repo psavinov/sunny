@@ -22,6 +22,7 @@ import { NumericInput } from '../../ui/fields';
 import { showError } from '../../ui/toasts';
 import { Warnings } from '../antennas/InstallationsPage';
 import { BuildingsView } from './BuildingsView';
+import { ComparisonView } from './ComparisonView';
 import { PointsTable } from './PointsTable';
 import { ChartsView, HorizontalView, TableView, VerticalView, ZonesView } from './views';
 
@@ -33,6 +34,7 @@ const MODES = [
   'table',
   'points',
   'buildings',
+  'comparison',
 ] as const;
 type Mode = (typeof MODES)[number];
 
@@ -99,9 +101,10 @@ export function CalculationPage({ project }: { project: Project }) {
     table: useResult(project, 'table'),
     points: useResult(project, 'points'),
     buildings: useResult(project, 'buildings'),
+    comparison: useResult(project, 'comparison'),
   };
   const task: Task =
-    mode === 'zones' || mode === 'points' || mode === 'buildings'
+    mode === 'zones' || mode === 'points' || mode === 'buildings' || mode === 'comparison'
       ? { kind: mode }
       : mode === 'horizontal'
         ? { kind: mode, heightsM: list }
@@ -146,7 +149,8 @@ export function CalculationPage({ project }: { project: Project }) {
         {mode === 'zones' ||
         mode === 'horizontal' ||
         mode === 'vertical' ||
-        mode === 'buildings' ? (
+        mode === 'buildings' ||
+        mode === 'comparison' ? (
           <NumericInput
             label={t('calc.accuracy')}
             min={0.1}
@@ -228,6 +232,9 @@ export function CalculationPage({ project }: { project: Project }) {
             result={results.buildings?.entry.result ?? null}
             outdated={results.buildings?.outdated ?? false}
           />
+        ) : null}
+        {mode === 'comparison' ? (
+          <ComparisonView project={project} result={results.comparison?.entry.result ?? null} />
         ) : null}
         {mode === 'points' ? (
           <PointsTable

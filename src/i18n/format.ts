@@ -27,6 +27,12 @@ export function formatSignificant(value: number, language: Language, digits = 3)
   }).format(value);
 }
 
+/** Date without time; it has no time zone. */
+export const formatDate = (iso: string, language: Language): string =>
+  new Intl.DateTimeFormat(LOCALE[language], { dateStyle: 'medium', timeZone: 'UTC' }).format(
+    new Date(iso),
+  );
+
 export const formatDateTime = (iso: string, language: Language): string =>
   new Intl.DateTimeFormat(LOCALE[language], { dateStyle: 'medium', timeStyle: 'short' }).format(
     new Date(iso),

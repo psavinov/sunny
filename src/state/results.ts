@@ -7,7 +7,10 @@ import { toXY } from '../map/geo';
 import type { CalculationInput, ResultOf, Task, TaskResults } from '../engine';
 
 type Kind = Task['kind'];
-type Basis = Pick<Project, 'installations' | 'controlPoints' | 'calculation' | 'buildings'> &
+type Basis = Pick<
+  Project,
+  'installations' | 'controlPoints' | 'calculation' | 'buildings' | 'baseline'
+> &
   Pick<Project['site'], 'position'>;
 export interface Entry<K extends Kind> {
   task: Extract<Task, { kind: K }>;
@@ -38,6 +41,7 @@ function buildingInput({ site: { position }, buildings }: Project) {
 
 export const inputOf = (p: Project): CalculationInput => ({
   buildings: buildingInput(p),
+  ...(p.baseline ? { baseline: p.baseline.installations } : {}),
   installations: p.installations,
   controlPoints: p.controlPoints,
   profile: getProfile(p.calculation.normProfileId),
@@ -63,6 +67,7 @@ export const useResults = create<State>()((set, get) => ({
         controlPoints: project.controlPoints,
         calculation: project.calculation,
         buildings: project.buildings,
+        baseline: project.baseline,
         position: project.site.position,
       };
       set((s) =>
@@ -82,6 +87,7 @@ export const useResults = create<State>()((set, get) => ({
 
 const USES_POINTS: Kind[] = ['points', 'report'];
 const USES_BUILDINGS: Kind[] = ['buildings', 'report'];
+const USES_BASELINE: Kind[] = ['comparison', 'report'];
 
 /** Stored result with a mark that says whether the source data has changed since. */
 export function useResult<K extends Kind>(
@@ -98,6 +104,8 @@ export function useResult<K extends Kind>(
       b.installations !== project.installations ||
       b.calculation !== project.calculation ||
       (USES_POINTS.includes(kind) && b.controlPoints !== project.controlPoints) ||
+      (USES_BASELINE.includes(kind) &&
+        b.baseline?.installations !== project.baseline?.installations) ||
       (USES_BUILDINGS.includes(kind) &&
         (b.buildings !== project.buildings || b.position !== project.site.position));
     return { entry, outdated };

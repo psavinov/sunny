@@ -3,6 +3,7 @@ import {
   PROJECT_SCHEMA_VERSION,
   type AntennaModel,
   type Channel,
+  type ControlPoint,
   type Installation,
   type Project,
 } from './schema';
@@ -31,6 +32,8 @@ export function createProject(name = '', now = new Date()): Project {
     controlPoints: [],
     buildings: [],
     buildingSearch: null,
+    baseline: null,
+    terrain: null,
     calculation: { normProfileId: DEFAULT_PROFILE.id, accuracyM: 1 },
     report: {
       company: '',
@@ -48,6 +51,7 @@ export function createProject(name = '', now = new Date()): Project {
         tables: true,
         controlPoints: true,
         buildings: true,
+        comparison: true,
         sitePlan: true,
       },
     },
@@ -81,6 +85,23 @@ export function createChannel(patch: Partial<Channel> = {}): Channel {
     powerW: 10,
     signalType: 'generic',
     modulation: '',
+    averagingFactor: 1,
+    averagingBasis: '',
+    ...patch,
+  };
+}
+
+export function createControlPoint(patch: Partial<ControlPoint> = {}): ControlPoint {
+  return {
+    id: newId(),
+    description: '',
+    distanceM: 0,
+    azimuthDeg: 0,
+    heightM: 2,
+    measuredUwPerCm2: null,
+    instrument: '',
+    measuredOn: '',
+    uncertaintyPercent: null,
     ...patch,
   };
 }

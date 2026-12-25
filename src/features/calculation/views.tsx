@@ -1,6 +1,7 @@
 import { Button, Card, Group, Loader, Select, SimpleGrid, Stack, Table, Text } from '@mantine/core';
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { polarToXY } from '../../domain/angles';
+import { createControlPoint } from '../../domain/factory';
 import { getProfile } from '../../domain/norms';
 import type { Project } from '../../domain/schema';
 import type {
@@ -130,9 +131,8 @@ export function ZonesView({ project, zones }: { project: Project; zones: ZonesRe
             hint={t('map.clickPoint')}
             onPick={(p) =>
               projectStore.getState().addControlPoint({
+                ...createControlPoint(),
                 ...roundPolar(lonLatToPolar(position, [p.longitude, p.latitude])),
-                heightM: 2,
-                measuredUwPerCm2: null,
                 description: t('cp.new', { n: project.controlPoints.length + 1 }),
               })
             }
