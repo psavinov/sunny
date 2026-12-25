@@ -1,0 +1,105 @@
+import type { NormProfile } from '../domain/norms';
+import type { ControlPoint, Installation } from '../domain/schema';
+import { searchBounds } from './bounds';
+import type { Outline, Progress } from './contour';
+import type { PointResult } from './field';
+import { prepare } from './prepare';
+import { calculateZones, horizontalSection, verticalSection, type ZonesResult } from './sections';
+import {
+  controlPointResult, defaultHeights, DEFAULT_DISTANCES, distanceHeightTable, intensitySeries,
+  type DistanceHeightTable, type Series,
+} from './series';
+
+export interface CalculationInput {
+  installations: Installation[];
+  controlPoints: ControlPoint[];
+  profile: NormProfile;
+  accuracyM: number;
+}
+
+export type Task =
+  | { kind: 'zones' }
+  | { kind: 'horizontal'; heightsM: number[] }
+  | { kind: 'vertical'; azimuthDeg: number }
+  | { kind: 'charts'; azimuthDeg: number; heightsM: number[]; maxDistanceM: number | null }
+  | { kind: 'table'; azimuthDeg: number; distancesM: number[]; heightsM: number[] }
+  | { kind: 'points' }
+  | { kind: 'report' };
+
+export interface HorizontalResult { heightM: number; outline: Outline }
+export interface VerticalResult { azimuthDeg: number; outline: Outline }
+export interface ChartResult { azimuthDeg: number; series: Series[] }
+export interface ReportAnalysis {
+  zones: ZonesResult;
+  horizontal: HorizontalResult[];
+  vertical: VerticalResult[];
+  charts: ChartResult[];
+  tables: DistanceHeightTable[];
+  points: PointResult[];
+}
+
+export interface TaskResults {
+  zones: ZonesResult;
+  horizontal: HorizontalResult[];
+  vertical: VerticalResult;
+  charts: ChartResult;
+  table: DistanceHeightTable;
+  points: PointResult[];
+  report: ReportAnalysis;
+}
+export type ResultOf<T extends Task> = TaskResults[T['kind']];
+
+/** Heights of planned buildings used by the Delphi report: 2, 5, 10 ... 45 m. */
+export const CHART_HEIGHTS = [2, 5, 10, 15, 20, 25, 30, 35, 40, 45];
+
+export function runTask<T extends Task>(input: CalculationInput, task: T, onProgress?: Progress): ResultOf<T>;
+export function runTask(input: CalculationInput, task: Task, onProgress?: Progress): TaskResults[Task['kind']] {
+  const p = prepare(input.installations, input.profile);
+  const reach = searchBounds(p)?.radiusM ?? 100;
+  const accuracy = input.accuracyM;
+  const done = (n: number, total: number) => onProgress?.(n / total);
+  switch (task.kind) {
+    case 'zones':
+      return calculateZones(p, accuracy, onProgress);
+    case 'horizontal':
+      return task.heightsM.map((heightM, i) => {
+        const outline = horizontalSection(p, heightM, accuracy, (v) => done(i + v, task.heightsM.length));
+        return { heightM, outline };
+      });
+    case 'vertical':
+      return { azimuthDeg: task.azimuthDeg, outline: verticalSection(p, task.azimuthDeg, accuracy, onProgress) };
+    case 'charts':
+      return {
+        azimuthDeg: task.azimuthDeg,
+        series: intensitySeries(p, task.azimuthDeg, task.heightsM, task.maxDistanceM ?? reach),
+      };
+    case 'table':
+      return distanceHeightTable(p, task.azimuthDeg, task.distancesM, task.heightsM);
+    case 'points':
+      return input.controlPoints.map((cp) => controlPointResult(p, cp));
+    case 'report': {
+      const active = input.installations.filter((i) => p.sources.some((s) => s.id === i.id));
+      const unique = (v: number[]) => [...new Set(v)].sort((a, b) => a - b);
+      const heights = unique(active.map((i) => i.heightM));
+      const azimuths = unique(active.map((i) => i.radiationAzimuthDeg));
+      const total = 3 + heights.length + azimuths.length * 2;
+      const zones = calculateZones(p, accuracy, (v) => done(v * 3, total));
+      const horizontal = heights.map((heightM, i) => ({
+        heightM, outline: horizontalSection(p, heightM, accuracy, (v) => done(3 + i + v, total)),
+      }));
+      const base = 3 + heights.length;
+      const vertical = azimuths.map((azimuthDeg, i) => ({
+        azimuthDeg, outline: verticalSection(p, azimuthDeg, accuracy, (v) => done(base + i + v, total)),
+      }));
+      const limit = Math.max(50, zones.restrictionZone.maxDistanceM * 1.5);
+      const charts = azimuths.map((azimuthDeg) => ({
+        azimuthDeg, series: intensitySeries(p, azimuthDeg, CHART_HEIGHTS, limit),
+      }));
+      const rows = defaultHeights(active.map((i) => i.heightM));
+      const tables = azimuths.map((a) => distanceHeightTable(p, a, DEFAULT_DISTANCES, rows));
+      const points = input.controlPoints.map((cp) => controlPointResult(p, cp));
+      onProgress?.(1);
+      return { zones, horizontal, vertical, charts, tables, points };
+    }
+  }
+}
