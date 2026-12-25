@@ -18,7 +18,7 @@ async function start(page: Page, vector = true) {
       return r.fulfill({ body: PIXEL, contentType: 'image/png' });
     return r.abort();
   });
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('button', { name: 'New project' }).click();
   await page.getByLabel('Latitude, °').fill('55.75');
   await page.getByLabel('Longitude, °').fill('37.62');

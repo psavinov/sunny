@@ -119,3 +119,9 @@ export const HELP: Record<Language, HelpSection[]> = {
     },
   ],
 };
+
+/** Newest first. Add an entry when the version in package.json changes. */
+export const CHANGES: Record<Language, { version: string; text: string }[]> = {
+  ru: [{ version: '0.1.0', text: 'Первая версия в браузере.' }],
+  en: [{ version: '0.1.0', text: 'First browser version.' }],
+};

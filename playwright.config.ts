@@ -6,10 +6,10 @@ export default defineConfig({
   forbidOnly: Boolean(process.env['CI']),
   retries: process.env['CI'] ? 1 : 0,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:4173', trace: 'retain-on-failure', locale: 'en-US' },
+  use: { baseURL: 'http://localhost:4173/sunny/', trace: 'retain-on-failure', locale: 'en-US' },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    ...(process.env['CI'] ? [{ name: 'firefox', use: { ...devices['Desktop Firefox'] } }] : []),
+    ...(process.env['CI'] || process.env['ALL_BROWSERS'] ? [{ name: 'firefox', use: { ...devices['Desktop Firefox'] } }] : []),
   ],
-  webServer: { command: 'npm run build && npm run preview -- --port 4173 --strictPort', url: 'http://localhost:4173', reuseExistingServer: false },
+  webServer: { command: 'npm run build && npm run preview -- --base /sunny/ --port 4173 --strictPort', url: 'http://localhost:4173/sunny/', reuseExistingServer: false },
 });

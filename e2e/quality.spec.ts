@@ -36,11 +36,11 @@ for (const colorScheme of ['light', 'dark'] as const)
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await record(page);
     for (const path of ['catalogue', 'references', 'settings', 'help']) {
-      await page.goto(`/#/${path}`);
+      await page.goto(`./#/${path}`);
       await page.getByRole('heading', { level: 1 }).waitFor();
       await audit(page, path);
     }
-    await page.goto('/#/');
+    await page.goto('./#/');
     await page.getByRole('button', { name: 'New project' }).click();
     await page.getByLabel('Facility name').waitFor();
     await audit(page, 'site');
@@ -68,10 +68,10 @@ test('nothing is sent outside until a map is shown, and then only to the map ser
 }) => {
   const outside = await record(page);
   for (const path of ['', 'catalogue', 'references', 'settings', 'help'])
-    await page.goto(`/#/${path}`);
+    await page.goto(`./#/${path}`);
   await page.waitForTimeout(300);
   expect(outside).toEqual([]);
-  await page.goto('/#/');
+  await page.goto('./#/');
   await page.getByRole('button', { name: 'New project' }).click();
   await page.getByLabel('Address', { exact: true }).fill('Secret street 1');
   await page.waitForTimeout(700);
@@ -79,7 +79,7 @@ test('nothing is sent outside until a map is shown, and then only to the map ser
 });
 
 test('starts and calculates offline after the first visit', async ({ page, context }) => {
-  await page.goto('/');
+  await page.goto('./');
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -102,7 +102,7 @@ test('starts and calculates offline after the first visit', async ({ page, conte
 
 test('every calculation mode has its own address', async ({ page }) => {
   await record(page);
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('button', { name: 'New project' }).click();
   await page.getByLabel('Facility name').waitFor();
   const base = page.url().replace(/\/site$/, '');

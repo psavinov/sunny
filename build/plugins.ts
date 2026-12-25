@@ -61,7 +61,7 @@ export function offline(): Plugin {
         fileName: 'sw.js',
         source: `const CACHE = 'sunny-${hash.digest('hex').slice(0, 12)}';
 const FILES = ${list};
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))));
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) =>
   Promise.all(keys.filter((k) => k.startsWith('sunny-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {

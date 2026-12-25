@@ -2,7 +2,7 @@ import { Anchor, Stack, Text, Title } from '@mantine/core';
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router';
 import { useT } from '../../i18n';
-import { HELP, type HelpTopic } from './content';
+import { CHANGES, HELP, type HelpTopic } from './content';
 
 export function HelpLink({ topic }: { topic: HelpTopic }) {
   const { t } = useT();
@@ -41,6 +41,19 @@ export function HelpPage() {
           ))}
         </section>
       ))}
+      <section>
+        <Title order={2} size="h4">
+          {t('help.changes')}
+        </Title>
+        {CHANGES[language].map((c) => (
+          <Text key={c.version} mt="xs">
+            <b>{c.version}</b>: {c.text}
+          </Text>
+        ))}
+        <Text mt="xs" size="sm" c="dimmed">
+          {t('help.version', { version: [__APP_VERSION__, __APP_COMMIT__].join(' ').trim() })}
+        </Text>
+      </section>
     </Stack>
   );
 }

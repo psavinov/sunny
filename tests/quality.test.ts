@@ -1,6 +1,6 @@
 import { globSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { HELP } from '../src/features/help/content';
+import { CHANGES, HELP } from '../src/features/help/content';
 import en from '../src/i18n/ui/en.json';
 import ru from '../src/i18n/ui/ru.json';
 
@@ -19,6 +19,10 @@ describe('translations', () => {
     expect(HELP.en.map((s) => [s.id, s.text.length])).toEqual(
       HELP.ru.map((s) => [s.id, s.text.length]),
     );
+  });
+  it('the newest change is the released version', () => {
+    const { version } = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+    for (const list of Object.values(CHANGES)) expect(list[0]!.version).toBe(version);
   });
   it('every key is used', () => {
     const dynamic = /^(err|warn|imp|save|tab|calc|type|pol|prov|signal|map|sec|ref)\./;

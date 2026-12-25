@@ -18,7 +18,7 @@ async function offlineMap(page: Page, works = true) {
 }
 
 async function newProject(page: Page) {
-  await page.goto('/');
+  await page.goto('./');
   await page.getByRole('button', { name: 'New project' }).click();
   await page.getByLabel('Facility name').fill('Tower 5');
   await page.getByLabel('Latitude, °').fill('55.75');
@@ -89,7 +89,7 @@ test('work survives a reload and the project moves between browsers as a file', 
   ]);
   const other = await (await browser.newContext({ locale: 'ru-RU' })).newPage();
   await offlineMap(other);
-  await other.goto('/');
+  await other.goto('./');
   await expect(other.getByRole('heading', { name: 'Проекты' })).toBeVisible();
   await other.locator('input[type=file]').setInputFiles({
     name: 'x.sunny.json',

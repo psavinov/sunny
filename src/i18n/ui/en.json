@@ -332,6 +332,8 @@
   "map.measureStop": "Stop measuring",
   "map.measured": "Length: {{distance}} m",
   "map.dragAntenna": "Drag an antenna to change its position",
+  "help.changes": "Changes",
+  "help.version": "Version {{version}}",
   "help.link": "Help for this screen",
   "cat.more": "The first {{shown}} of {{total}} are shown. Narrow the search.",
   "doc.cyrillic": "The project data contains Russian text. It will stay untranslated in the English document.",
