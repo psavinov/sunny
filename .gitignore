@@ -1,0 +1,15 @@
+# Ignore plans
+plans/
+
+# Claude-related
+.claude
+CLAUDE.md
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
