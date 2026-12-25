@@ -6,7 +6,21 @@ export default defineConfig({
   forbidOnly: Boolean(process.env['CI']),
   retries: process.env['CI'] ? 1 : 0,
   reporter: 'list',
-  use: { baseURL: 'http://localhost:4173/sunny/', trace: 'retain-on-failure', locale: 'en-US' },
+  use: {
+    baseURL: 'http://localhost:4173/sunny/',
+    trace: 'retain-on-failure',
+    locale: 'en-US',
+    // The application starts in Russian. The scenarios are written for the English interface.
+    storageState: {
+      cookies: [],
+      origins: [
+        {
+          origin: 'http://localhost:4173',
+          localStorage: [{ name: 'sunny.preferences', value: '{"language":"en"}' }],
+        },
+      ],
+    },
+  },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     ...(process.env['CI'] || process.env['ALL_BROWSERS']

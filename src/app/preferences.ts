@@ -4,11 +4,9 @@ import { SHIPPED_LEGACY_CONVENTION } from '../domain/angles';
 
 const quarter = z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
 const flag = z.union([z.literal(0), z.literal(1)]);
-const browserLanguage = () =>
-  (navigator.language.toLowerCase().startsWith('ru') ? 'ru' : 'en') as 'ru' | 'en';
 
 const schema = z.object({
-  language: z.enum(['ru', 'en']).catch(browserLanguage),
+  language: z.enum(['ru', 'en']).catch('ru'),
   map: z.enum(['vector', 'raster', 'none']).catch('vector'),
   legacyAngles: z
     .object({

@@ -5,7 +5,7 @@ import { db } from '../src/data/db';
 import { deserializeProject, serializeProject } from '../src/data/projectFile';
 import { parsePattern } from '../src/features/catalogue/AntennaEditor';
 import { parseList } from '../src/features/calculation/CalculationPage';
-import { usePreferences } from '../src/app/preferences';
+import { readPreferences, usePreferences } from '../src/app/preferences';
 import { projectStore } from '../src/state/projectStore';
 import { toCsv } from '../src/ui/files';
 import { overpassAnswer, projectWithBuildings } from './buildings';
@@ -510,6 +510,12 @@ describe('catalogue and lists', () => {
 });
 
 describe('language, settings, help', () => {
+  it('starts in Russian unless a language was chosen', () => {
+    localStorage.clear();
+    expect(readPreferences().language).toBe('ru');
+    localStorage.setItem('sunny.preferences', '{"language":"en"}');
+    expect(readPreferences().language).toBe('en');
+  });
   it('switches the whole interface and remembers the choice', async () => {
     const { user } = open('/settings');
     type('Company', 'ACME');

@@ -1,1 +1,1 @@
-{ "name": "Sunny: RF exposure", "short_name": "Sunny", "start_url": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#1864ab", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+{ "name": "Sunny: расчёт ЭМП", "lang": "ru", "short_name": "Sunny", "start_url": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#1864ab", "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

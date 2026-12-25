@@ -87,9 +87,12 @@ test('work survives a reload and the project moves between browsers as a file', 
     page.waitForEvent('download'),
     page.getByRole('button', { name: 'Save to a file' }).click(),
   ]);
-  const other = await (await browser.newContext({ locale: 'ru-RU' })).newPage();
+  const other = await (
+    await browser.newContext({ storageState: { cookies: [], origins: [] } })
+  ).newPage();
   await offlineMap(other);
   await other.goto('./');
+  // A new visitor gets Russian, also in an English browser.
   await expect(other.getByRole('heading', { name: 'Проекты' })).toBeVisible();
   await other.locator('input[type=file]').setInputFiles({
     name: 'x.sunny.json',

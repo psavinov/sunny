@@ -9,7 +9,7 @@ export type Params = Record<string, string | number>;
 
 void i18next.use(initReactI18next).init({
   resources: { ru: { translation: ru }, en: { translation: en } },
-  lng: 'en',
+  lng: 'ru',
   fallbackLng: false,
   keySeparator: false,
   nsSeparator: false,
