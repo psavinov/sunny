@@ -1,14 +1,31 @@
 export type ImportIssueCode =
-  | 'vswrBelowOne' | 'placeholderGain' | 'missingAngles' | 'patternClamped' | 'invalidNumber'
-  | 'unknownAntennaType' | 'implausibleLength' | 'planNotImported' | 'positionNeeded'
-  | 'antennaMissing' | 'tiltOutOfRange' | 'gainUnitAssumed' | 'patternOffset';
+  | 'vswrBelowOne'
+  | 'placeholderGain'
+  | 'missingAngles'
+  | 'patternClamped'
+  | 'invalidNumber'
+  | 'unknownAntennaType'
+  | 'implausibleLength'
+  | 'planNotImported'
+  | 'positionNeeded'
+  | 'antennaMissing'
+  | 'tiltOutOfRange'
+  | 'gainUnitAssumed'
+  | 'patternOffset';
 
 export interface ImportIssue {
   code: ImportIssueCode;
   params: Record<string, string | number>;
 }
 
-export type ImportErrorCode = 'notAntennaFile' | 'notProjectFile' | 'notMsiFile' | 'fileTooLarge' | 'invalidJson' | 'invalidProject' | 'newerVersion';
+export type ImportErrorCode =
+  | 'notAntennaFile'
+  | 'notProjectFile'
+  | 'notMsiFile'
+  | 'fileTooLarge'
+  | 'invalidJson'
+  | 'invalidProject'
+  | 'newerVersion';
 
 export class ImportError extends Error {
   constructor(

@@ -1,6 +1,13 @@
 import { DEG, polarToXY, xyToPolar } from '../domain/angles';
 import { searchBounds, type Bounds } from './bounds';
-import { outline, type Box, type Outline, type Point, type Polygon, type Progress } from './contour';
+import {
+  outline,
+  type Box,
+  type Outline,
+  type Point,
+  type Polygon,
+  type Progress,
+} from './contour';
 import { ratioAt } from './field';
 import type { Prepared, Source } from './prepare';
 
@@ -31,30 +38,46 @@ function beamSeeds(p: Prepared, z: number | null): Point[] {
 }
 
 export function horizontalSection(
-  p: Prepared, heightM: number, accuracyM: number, onProgress?: Progress,
+  p: Prepared,
+  heightM: number,
+  accuracyM: number,
+  onProgress?: Progress,
 ): Outline {
   const b = searchBounds(p);
   if (!b) return empty();
   return outline(
-    (x, y) => ratioAt(p, x, y, heightM), square(b), accuracyM, beamSeeds(p, heightM), onProgress,
+    (x, y) => ratioAt(p, x, y, heightM),
+    square(b),
+    accuracyM,
+    beamSeeds(p, heightM),
+    onProgress,
   );
 }
 
 /** X of the result is the distance along the azimuth (negative is behind), Y is the height. */
 export function verticalSection(
-  p: Prepared, azimuthDeg: number, accuracyM: number, onProgress?: Progress,
+  p: Prepared,
+  azimuthDeg: number,
+  accuracyM: number,
+  onProgress?: Progress,
 ): Outline {
   const b = searchBounds(p);
   if (!b) return empty();
   const sin = Math.sin(azimuthDeg * DEG);
   const cos = Math.cos(azimuthDeg * DEG);
   const box = {
-    minX: -b.radiusM, maxX: b.radiusM,
-    minY: Math.max(0, b.centreZ - b.radiusM), maxY: b.centreZ + b.radiusM,
+    minX: -b.radiusM,
+    maxX: b.radiusM,
+    minY: Math.max(0, b.centreZ - b.radiusM),
+    maxY: b.centreZ + b.radiusM,
   };
   const seeds: Point[] = p.sources.map((s) => [s.x * sin + s.y * cos, s.z]);
   return outline(
-    (d, z) => (z < 0 ? 0 : ratioAt(p, d * sin, d * cos, z)), box, accuracyM, seeds, onProgress,
+    (d, z) => (z < 0 ? 0 : ratioAt(p, d * sin, d * cos, z)),
+    box,
+    accuracyM,
+    seeds,
+    onProgress,
   );
 }
 
@@ -88,8 +111,12 @@ function toZone(o: Outline, heightAt: (x: number, y: number) => number): Zone {
     }
   const at = polarToXY(best.distanceM, best.azimuthDeg);
   return {
-    exists: o.max >= 1, polygons: o.polygons,
-    maxDistanceM: best.distanceM, maxAzimuthDeg: best.azimuthDeg, maxHeightM: heightAt(at.x, at.y), stepM: o.stepM,
+    exists: o.max >= 1,
+    polygons: o.polygons,
+    maxDistanceM: best.distanceM,
+    maxAzimuthDeg: best.azimuthDeg,
+    maxHeightM: heightAt(at.x, at.y),
+    stepM: o.stepM,
   };
 }
 
@@ -103,7 +130,11 @@ function columnBound(sources: Source[], x: number, y: number): number {
 
 /** Highest ratio over all heights above `zMin`, with the height where it occurs. */
 export function columnMax(
-  p: Prepared, x: number, y: number, zMin: number, stopAtLimit = false,
+  p: Prepared,
+  x: number,
+  y: number,
+  zMin: number,
+  stopAtLimit = false,
 ): { ratio: number; z: number } {
   let ratio = 0;
   let z = zMin;
@@ -133,7 +164,11 @@ export function columnMax(
       if (stopAtLimit && ratio >= 1) return { ratio, z };
     }
   }
-  for (let step = Math.max(0.5, nearest * 0.04); step > Math.max(0.05, nearest * 0.002); step /= 2) {
+  for (
+    let step = Math.max(0.5, nearest * 0.04);
+    step > Math.max(0.05, nearest * 0.002);
+    step /= 2
+  ) {
     for (let k = 0; k < 8; k++) {
       const before = z;
       test(z + step);
@@ -151,12 +186,17 @@ export function calculateZones(p: Prepared, accuracyM: number, onProgress?: Prog
   if (!b) {
     onProgress?.(1);
     return {
-      protectionZone: toZone(empty(), () => ground), restrictionZone: toZone(empty(), () => ground), hazardHeights: null,
+      protectionZone: toZone(empty(), () => ground),
+      restrictionZone: toZone(empty(), () => ground),
+      hazardHeights: null,
       groundMax: { ratio: 0, sUwPerCm2: 0, eVPerM: 0, x: 0, y: 0 },
     };
   }
   const atGround = outline(
-    (x, y) => ratioAt(p, x, y, ground), square(b), accuracyM, beamSeeds(p, ground),
+    (x, y) => ratioAt(p, x, y, ground),
+    square(b),
+    accuracyM,
+    beamSeeds(p, ground),
     (v) => onProgress?.(v * 0.3),
   );
   let low = Infinity;
@@ -175,7 +215,10 @@ export function calculateZones(p: Prepared, accuracyM: number, onProgress?: Prog
       }
       return best.ratio;
     },
-    square(b), accuracyM, beamSeeds(p, null), (v) => onProgress?.(0.3 + v * 0.7),
+    square(b),
+    accuracyM,
+    beamSeeds(p, null),
+    (v) => onProgress?.(0.3 + v * 0.7),
   );
   const [x, y] = atGround.maxAt;
   let e2 = 0;
@@ -187,7 +230,8 @@ export function calculateZones(p: Prepared, accuracyM: number, onProgress?: Prog
     protectionZone: toZone(atGround, () => ground),
     restrictionZone: toZone(above, (x, y) => columnMax(p, x, y, ground).z),
     // The edges are known to one accuracy step; they are reported on the safe side.
-    hazardHeights: high >= low ? { minM: Math.max(0, low - accuracyM), maxM: high + accuracyM } : null,
+    hazardHeights:
+      high >= low ? { minM: Math.max(0, low - accuracyM), maxM: high + accuracyM } : null,
     groundMax: { ratio: atGround.max, sUwPerCm2: e2 / 3.77, eVPerM: Math.sqrt(e2), x, y },
   };
 }

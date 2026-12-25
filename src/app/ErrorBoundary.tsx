@@ -8,7 +8,9 @@ function Failure({ detail }: { detail: string }) {
     <Alert color="red" title={t('err.title')} m="md">
       <Stack align="start">
         <Text>{t('err.crash')}</Text>
-        <Text size="sm" c="dimmed">{detail}</Text>
+        <Text size="sm" c="dimmed">
+          {detail}
+        </Text>
         <Button onClick={() => window.location.reload()}>{t('common.reload')}</Button>
       </Stack>
     </Alert>

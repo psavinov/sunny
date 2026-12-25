@@ -68,7 +68,10 @@ export function evaluatePoint(p: Prepared, x: number, y: number, z: number): Poi
     eVPerM: Math.sqrt(total),
     sUwPerCm2: total / E2_PER_S,
     bands: p.profile.bands.map((b, i) => ({
-      bandId: b.id, eVPerM: Math.sqrt(e2[i]!), sUwPerCm2: e2[i]! / E2_PER_S, ratio: ratios[i]!,
+      bandId: b.id,
+      eVPerM: Math.sqrt(e2[i]!),
+      sUwPerCm2: e2[i]! / E2_PER_S,
+      ratio: ratios[i]!,
     })),
     contributions: contributions.sort((a, b) => b.ratio - a.ratio),
   };

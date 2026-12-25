@@ -1,7 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 
-const STYLE = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef' } }] };
+const STYLE = {
+  version: 8,
+  sources: {},
+  layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef' } }],
+};
 
 async function record(page: Page) {
   const outside: string[] = [];
@@ -15,7 +19,15 @@ async function record(page: Page) {
 async function audit(page: Page, name: string) {
   const { violations } = await new AxeBuilder({ page }).exclude('.maplibregl-map').analyze();
   const serious = violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
-  expect.soft(serious.flatMap((v) => v.nodes.slice(0, 6).map((n) => `${name}: ${v.id} ${n.target.join(' ')} ${n.any[0]?.message ?? ''}`))).toEqual([]);
+  expect
+    .soft(
+      serious.flatMap((v) =>
+        v.nodes
+          .slice(0, 6)
+          .map((n) => `${name}: ${v.id} ${n.target.join(' ')} ${n.any[0]?.message ?? ''}`),
+      ),
+    )
+    .toEqual([]);
 }
 
 for (const colorScheme of ['light', 'dark'] as const)
@@ -51,9 +63,12 @@ for (const colorScheme of ['light', 'dark'] as const)
     await audit(page, 'document');
   });
 
-test('nothing is sent outside until a map is shown, and then only to the map service', async ({ page }) => {
+test('nothing is sent outside until a map is shown, and then only to the map service', async ({
+  page,
+}) => {
   const outside = await record(page);
-  for (const path of ['', 'catalogue', 'references', 'settings', 'help']) await page.goto(`/#/${path}`);
+  for (const path of ['', 'catalogue', 'references', 'settings', 'help'])
+    await page.goto(`/#/${path}`);
   await page.waitForTimeout(300);
   expect(outside).toEqual([]);
   await page.goto('/#/');
@@ -65,8 +80,14 @@ test('nothing is sent outside until a map is shown, and then only to the map ser
 
 test('starts and calculates offline after the first visit', async ({ page, context }) => {
   await page.goto('/');
-  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
-  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state)).toBe('activated');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.state),
+    )
+    .toBe('activated');
   await page.reload();
   await context.setOffline(true);
   await page.reload();

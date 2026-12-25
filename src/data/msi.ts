@@ -38,7 +38,11 @@ function reducedLoss(rows: Map<number, number>): number[] {
 }
 
 /** MSI/Planet: values are losses in dB; vertical 90 is down and 270 is up; gain is dBd by default. */
-export function importMsi(text: string): { antenna: AntennaModel; frequencyMHz: number | null; issues: ImportIssue[] } {
+export function importMsi(text: string): {
+  antenna: AntennaModel;
+  frequencyMHz: number | null;
+  issues: ImportIssue[];
+} {
   const header = new Map<string, string>();
   const planes: Record<string, Map<number, number>> = {};
   let current: Map<number, number> | undefined;
@@ -58,7 +62,10 @@ export function importMsi(text: string): { antenna: AntennaModel; frequencyMHz: 
       continue;
     }
     const sp = line.search(/\s/);
-    header.set((sp < 0 ? line : line.slice(0, sp)).toUpperCase(), sp < 0 ? '' : line.slice(sp).trim());
+    header.set(
+      (sp < 0 ? line : line.slice(0, sp)).toUpperCase(),
+      sp < 0 ? '' : line.slice(sp).trim(),
+    );
   }
   const H = planes['HORIZONTAL'];
   const V = planes['VERTICAL'];
@@ -72,8 +79,13 @@ export function importMsi(text: string): { antenna: AntennaModel; frequencyMHz: 
   const toField = (rows: Map<number, number>, plane: string) => {
     const loss = reducedLoss(rows);
     const min = Math.min(...loss);
-    if (min > 0.5) issues.push({ code: 'patternOffset', params: { antenna: name, plane, value: min } });
-    if (min < 0) issues.push({ code: 'patternClamped', params: { antenna: name, plane, count: loss.filter((l) => l < 0).length } });
+    if (min > 0.5)
+      issues.push({ code: 'patternOffset', params: { antenna: name, plane, value: min } });
+    if (min < 0)
+      issues.push({
+        code: 'patternClamped',
+        params: { antenna: name, plane, count: loss.filter((l) => l < 0).length },
+      });
     return loss.map((l) => Math.min(1, 10 ** (-l / 20)));
   };
   const horizontalPattern = toField(H, 'H');
@@ -84,14 +96,29 @@ export function importMsi(text: string): { antenna: AntennaModel; frequencyMHz: 
   const hb = beamwidthDeg(horizontalPattern);
   return {
     antenna: {
-      id: newId(), name, manufacturer: header.get('MAKE') ?? '', type: hb === null ? 'omni' : 'panel',
+      id: newId(),
+      name,
+      manufacturer: header.get('MAKE') ?? '',
+      type: hb === null ? 'omni' : 'panel',
       gainDbi: unit === 'dbi' ? value : value + 2.15,
-      horizontalBeamwidthDeg: hb, verticalBeamwidthDeg: beamwidthDeg(verticalPattern),
-      largestDimensionM: null, vswr: 1,
-      polarization: /horiz/i.test(header.get('POLARIZATION') ?? '') ? 'horizontal'
-        : /45/.test(header.get('POLARIZATION') ?? '') ? 'linearPlus45' : 'vertical',
-      horizontalPattern, verticalPattern,
-      provenance: { status: 'userEntered', source: 'MSI', url: '', revision: header.get('DATE') ?? '', accessedOn: '' },
+      horizontalBeamwidthDeg: hb,
+      verticalBeamwidthDeg: beamwidthDeg(verticalPattern),
+      largestDimensionM: null,
+      vswr: 1,
+      polarization: /horiz/i.test(header.get('POLARIZATION') ?? '')
+        ? 'horizontal'
+        : /45/.test(header.get('POLARIZATION') ?? '')
+          ? 'linearPlus45'
+          : 'vertical',
+      horizontalPattern,
+      verticalPattern,
+      provenance: {
+        status: 'userEntered',
+        source: 'MSI',
+        url: '',
+        revision: header.get('DATE') ?? '',
+        accessedOn: '',
+      },
     },
     frequencyMHz: f === null ? null : freq?.[2] ? f * 1000 : f,
     issues,

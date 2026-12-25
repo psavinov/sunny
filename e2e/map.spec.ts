@@ -1,13 +1,21 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
-const STYLE = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef' } }] };
-const PIXEL = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+const STYLE = {
+  version: 8,
+  sources: {},
+  layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef' } }],
+};
+const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
 
 async function start(page: Page, vector = true) {
   await page.route(/^https?:\/\/(?!localhost)/, (r) => {
     const url = r.request().url();
     if (vector && url.includes('/styles/liberty')) return r.fulfill({ json: STYLE });
-    if (url.includes('tile.openstreetmap.org')) return r.fulfill({ body: PIXEL, contentType: 'image/png' });
+    if (url.includes('tile.openstreetmap.org'))
+      return r.fulfill({ body: PIXEL, contentType: 'image/png' });
     return r.abort();
   });
   await page.goto('/');
@@ -40,7 +48,9 @@ test('dragging an antenna east changes its place in the form', async ({ page }) 
   const map = page.getByRole('region', { name: 'Facility map' });
   await expect(map.locator('canvas')).toBeVisible();
   await drag(page, map.getByTitle(/^Antenna 1/), 100, 0);
-  await expect.poll(() => number(page.getByLabel('Distance from the centre, m'))).toBeGreaterThan(5);
+  await expect
+    .poll(() => number(page.getByLabel('Distance from the centre, m')))
+    .toBeGreaterThan(5);
   expect(Math.abs((await number(page.getByLabel('Position azimuth, °'))) - 90)).toBeLessThan(3);
 });
 
@@ -75,7 +85,9 @@ test('measuring agrees with the control point, and points can be suggested', asy
   await canvas.click({ position: { x: middle.x + 150, y: middle.y } });
   await expect(map.getByTitle(/^Control point 1/)).toBeVisible();
   await page.getByText('Control points', { exact: true }).click();
-  expect(Math.abs((await number(page.getByLabel('Distance, m: Point 1'))) / measured - 1)).toBeLessThan(0.02);
+  expect(
+    Math.abs((await number(page.getByLabel('Distance, m: Point 1'))) / measured - 1),
+  ).toBeLessThan(0.02);
   await page.getByRole('button', { name: 'Suggest points' }).click();
   await expect(page.getByRole('dialog').getByRole('checkbox')).toHaveCount(2);
   await page.getByRole('dialog').getByRole('button', { name: 'Add' }).click();
@@ -91,5 +103,7 @@ test('measuring agrees with the control point, and points can be suggested', asy
 test('the raster map replaces an unavailable main map and says so', async ({ page }) => {
   await start(page, false);
   await expect(page.getByText(/fallback map \(OpenStreetMap\) is shown/)).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Facility map' }).getByText(/OpenStreetMap contributors/)).toBeAttached();
+  await expect(
+    page.getByRole('region', { name: 'Facility map' }).getByText(/OpenStreetMap contributors/),
+  ).toBeAttached();
 });

@@ -8,11 +8,26 @@ export function useConfirmDelete() {
   const [pending, setPending] = useState<{ name: string; action: () => void } | null>(null);
   const close = () => setPending(null);
   const dialog = (
-    <Modal opened={pending !== null} onClose={close} title={t('common.delete')} closeButtonProps={{ 'aria-label': t('common.close') }}>
+    <Modal
+      opened={pending !== null}
+      onClose={close}
+      title={t('common.delete')}
+      closeButtonProps={{ 'aria-label': t('common.close') }}
+    >
       <Text>{t('common.confirmDelete', { name: pending?.name ?? '' })}</Text>
       <Group mt="md" justify="flex-end">
-        <Button variant="default" onClick={close}>{t('common.cancel')}</Button>
-        <Button color="red" onClick={() => { pending?.action(); close(); }}>{t('common.delete')}</Button>
+        <Button variant="default" onClick={close}>
+          {t('common.cancel')}
+        </Button>
+        <Button
+          color="red"
+          onClick={() => {
+            pending?.action();
+            close();
+          }}
+        >
+          {t('common.delete')}
+        </Button>
       </Group>
     </Modal>
   );

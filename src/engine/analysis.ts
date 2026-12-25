@@ -6,8 +6,13 @@ import type { PointResult } from './field';
 import { prepare } from './prepare';
 import { calculateZones, horizontalSection, verticalSection, type ZonesResult } from './sections';
 import {
-  controlPointResult, defaultHeights, DEFAULT_DISTANCES, distanceHeightTable, intensitySeries,
-  type DistanceHeightTable, type Series,
+  controlPointResult,
+  defaultHeights,
+  DEFAULT_DISTANCES,
+  distanceHeightTable,
+  intensitySeries,
+  type DistanceHeightTable,
+  type Series,
 } from './series';
 
 export interface CalculationInput {
@@ -26,9 +31,18 @@ export type Task =
   | { kind: 'points' }
   | { kind: 'report' };
 
-export interface HorizontalResult { heightM: number; outline: Outline }
-export interface VerticalResult { azimuthDeg: number; outline: Outline }
-export interface ChartResult { azimuthDeg: number; series: Series[] }
+export interface HorizontalResult {
+  heightM: number;
+  outline: Outline;
+}
+export interface VerticalResult {
+  azimuthDeg: number;
+  outline: Outline;
+}
+export interface ChartResult {
+  azimuthDeg: number;
+  series: Series[];
+}
 export interface ReportAnalysis {
   zones: ZonesResult;
   horizontal: HorizontalResult[];
@@ -52,8 +66,16 @@ export type ResultOf<T extends Task> = TaskResults[T['kind']];
 /** Heights of planned buildings used by the Delphi report: 2, 5, 10 ... 45 m. */
 export const CHART_HEIGHTS = [2, 5, 10, 15, 20, 25, 30, 35, 40, 45];
 
-export function runTask<T extends Task>(input: CalculationInput, task: T, onProgress?: Progress): ResultOf<T>;
-export function runTask(input: CalculationInput, task: Task, onProgress?: Progress): TaskResults[Task['kind']] {
+export function runTask<T extends Task>(
+  input: CalculationInput,
+  task: T,
+  onProgress?: Progress,
+): ResultOf<T>;
+export function runTask(
+  input: CalculationInput,
+  task: Task,
+  onProgress?: Progress,
+): TaskResults[Task['kind']] {
   const p = prepare(input.installations, input.profile);
   const reach = searchBounds(p)?.radiusM ?? 100;
   const accuracy = input.accuracyM;
@@ -63,11 +85,16 @@ export function runTask(input: CalculationInput, task: Task, onProgress?: Progre
       return calculateZones(p, accuracy, onProgress);
     case 'horizontal':
       return task.heightsM.map((heightM, i) => {
-        const outline = horizontalSection(p, heightM, accuracy, (v) => done(i + v, task.heightsM.length));
+        const outline = horizontalSection(p, heightM, accuracy, (v) =>
+          done(i + v, task.heightsM.length),
+        );
         return { heightM, outline };
       });
     case 'vertical':
-      return { azimuthDeg: task.azimuthDeg, outline: verticalSection(p, task.azimuthDeg, accuracy, onProgress) };
+      return {
+        azimuthDeg: task.azimuthDeg,
+        outline: verticalSection(p, task.azimuthDeg, accuracy, onProgress),
+      };
     case 'charts':
       return {
         azimuthDeg: task.azimuthDeg,
@@ -85,15 +112,18 @@ export function runTask(input: CalculationInput, task: Task, onProgress?: Progre
       const total = 3 + heights.length + azimuths.length * 2;
       const zones = calculateZones(p, accuracy, (v) => done(v * 3, total));
       const horizontal = heights.map((heightM, i) => ({
-        heightM, outline: horizontalSection(p, heightM, accuracy, (v) => done(3 + i + v, total)),
+        heightM,
+        outline: horizontalSection(p, heightM, accuracy, (v) => done(3 + i + v, total)),
       }));
       const base = 3 + heights.length;
       const vertical = azimuths.map((azimuthDeg, i) => ({
-        azimuthDeg, outline: verticalSection(p, azimuthDeg, accuracy, (v) => done(base + i + v, total)),
+        azimuthDeg,
+        outline: verticalSection(p, azimuthDeg, accuracy, (v) => done(base + i + v, total)),
       }));
       const limit = Math.max(50, zones.restrictionZone.maxDistanceM * 1.5);
       const charts = azimuths.map((azimuthDeg) => ({
-        azimuthDeg, series: intensitySeries(p, azimuthDeg, CHART_HEIGHTS, limit),
+        azimuthDeg,
+        series: intensitySeries(p, azimuthDeg, CHART_HEIGHTS, limit),
       }));
       const rows = defaultHeights(active.map((i) => i.heightM));
       const tables = azimuths.map((a) => distanceHeightTable(p, a, DEFAULT_DISTANCES, rows));

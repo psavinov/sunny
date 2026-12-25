@@ -16,20 +16,34 @@ describe('translations', () => {
       expect(holes(en[k]), k).toEqual(holes(ru[k]));
       expect(en[k], k).not.toMatch(/\p{Script=Cyrillic}/u);
     }
-    expect(HELP.en.map((s) => [s.id, s.text.length])).toEqual(HELP.ru.map((s) => [s.id, s.text.length]));
+    expect(HELP.en.map((s) => [s.id, s.text.length])).toEqual(
+      HELP.ru.map((s) => [s.id, s.text.length]),
+    );
   });
   it('every key is used', () => {
     const dynamic = /^(err|warn|imp|save|tab|calc|type|pol|prov|signal|map|sec|ref)\./;
     expect(Object.keys(ru).filter((k) => !dynamic.test(k) && !code.includes(`'${k}'`))).toEqual([]);
   });
   it('components contain no Russian text of their own', () => {
-    const found = sources.filter((f) => f.endsWith('.tsx')).flatMap((f) =>
-      readFileSync(f, 'utf8').split('\n').filter((l) => /\p{Script=Cyrillic}/u.test(l.replace("'Русский'", '').replaceAll(/'(ЗОЗ|СЗЗ|м)'/g, ''))).map((l) => `${f}: ${l.trim()}`));
+    const found = sources
+      .filter((f) => f.endsWith('.tsx'))
+      .flatMap((f) =>
+        readFileSync(f, 'utf8')
+          .split('\n')
+          .filter((l) =>
+            /\p{Script=Cyrillic}/u.test(
+              l.replace("'Русский'", '').replaceAll(/'(ЗОЗ|СЗЗ|м)'/g, ''),
+            ),
+          )
+          .map((l) => `${f}: ${l.trim()}`),
+      );
     expect(found).toEqual([]);
   });
 });
 
 it('the engine and the domain import nothing from the interface', () => {
   for (const f of sources.filter((s) => /src[\\/](engine|domain)[\\/]/.test(s)))
-    expect(readFileSync(f, 'utf8'), f).not.toMatch(/from '(react|zustand|dexie|\.\.\/(app|ui|i18n|features|map|report|state|data))/);
+    expect(readFileSync(f, 'utf8'), f).not.toMatch(
+      /from '(react|zustand|dexie|\.\.\/(app|ui|i18n|features|map|report|state|data))/,
+    );
 });

@@ -1,4 +1,8 @@
-export function saveFile(data: Blob | string, name: string, type = 'application/octet-stream'): void {
+export function saveFile(
+  data: Blob | string,
+  name: string,
+  type = 'application/octet-stream',
+): void {
   const url = URL.createObjectURL(typeof data === 'string' ? new Blob([data], { type }) : data);
   const a = document.createElement('a');
   a.href = url;

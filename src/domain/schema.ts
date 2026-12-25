@@ -8,14 +8,40 @@ const positive = finite.positive();
 /** Azimuth in degrees, clockwise from true north. */
 const azimuthDeg = finite.min(0).lt(360);
 
-export const signalTypes = ['generic', 'gsm', 'umts', 'lte', 'nr', 'fm', 'tvAnalog', 'tvDigital'] as const;
+export const signalTypes = [
+  'generic',
+  'gsm',
+  'umts',
+  'lte',
+  'nr',
+  'fm',
+  'tvAnalog',
+  'tvDigital',
+] as const;
 export const signalTypeSchema = z.enum(signalTypes);
 export type SignalType = z.infer<typeof signalTypeSchema>;
 
-export const polarizations = ['vertical', 'horizontal', 'elliptical', 'linearPlus45', 'linearMinus45'] as const;
+export const polarizations = [
+  'vertical',
+  'horizontal',
+  'elliptical',
+  'linearPlus45',
+  'linearMinus45',
+] as const;
 export const antennaTypes = [
-  'panel', 'sector', 'omni', 'yagi', 'dipole', 'collinear', 'biconical',
-  'parabolic', 'offsetReflector', 'horn', 'hornParabolic', 'periscopic', 'other',
+  'panel',
+  'sector',
+  'omni',
+  'yagi',
+  'dipole',
+  'collinear',
+  'biconical',
+  'parabolic',
+  'offsetReflector',
+  'horn',
+  'hornParabolic',
+  'periscopic',
+  'other',
 ] as const;
 
 export const provenanceSchema = z.object({
@@ -134,7 +160,8 @@ export const reportSettingsSchema = z.object({
 });
 export type ReportSettings = z.infer<typeof reportSettingsSchema>;
 
-const uniqueIds = (items: { id: string }[]) => new Set(items.map((i) => i.id)).size === items.length;
+const uniqueIds = (items: { id: string }[]) =>
+  new Set(items.map((i) => i.id)).size === items.length;
 
 export const projectSchema = z.object({
   schemaVersion: z.literal(PROJECT_SCHEMA_VERSION),

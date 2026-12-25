@@ -2,7 +2,11 @@ import { EngineError, runTask } from '../engine';
 import type { Request, Response } from './protocol';
 
 /** Body of the worker, separate from the worker globals so that it can be tested. */
-export function handleRequest({ input, task }: Request, post: (r: Response) => void, now = () => performance.now()): void {
+export function handleRequest(
+  { input, task }: Request,
+  post: (r: Response) => void,
+  now = () => performance.now(),
+): void {
   let last = -Infinity;
   try {
     const result = runTask(input, task, (value) => {

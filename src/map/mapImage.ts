@@ -12,7 +12,10 @@ const CSS_HEIGHT = (CSS_WIDTH * HEIGHT_MM) / WIDTH_MM;
 const PIXEL_RATIO = 2;
 const TIMEOUT_MS = 20_000;
 
-export interface MapLabel { position: [number, number]; text: string }
+export interface MapLabel {
+  position: [number, number];
+  text: string;
+}
 
 /** Length of the scale bar: a round number of metres, at most a quarter of the picture. */
 export function scaleBar(scale: number): { metres: number; mm: number } {
@@ -22,7 +25,12 @@ export function scaleBar(scale: number): { metres: number; mm: number } {
   return { metres, mm: (metres * 1000) / scale };
 }
 
-function annotate(ctx: CanvasRenderingContext2D, scale: number, labels: { x: number; y: number; text: string }[], unit: string) {
+function annotate(
+  ctx: CanvasRenderingContext2D,
+  scale: number,
+  labels: { x: number; y: number; text: string }[],
+  unit: string,
+) {
   const { width: w, height: h } = ctx.canvas;
   const mm = w / WIDTH_MM;
   const text = (s: string, x: number, y: number, size: number, align: CanvasTextAlign) => {
@@ -58,30 +66,67 @@ function annotate(ctx: CanvasRenderingContext2D, scale: number, labels: { x: num
 }
 
 /** Draws the site plan at a standard scale, with north up, a scale bar and the required attribution. */
-export async function renderMapImage(origin: LatLon, zones: FeatureCollection, radiusM: number, labels: MapLabel[], unit: string): Promise<MapImage> {
+export async function renderMapImage(
+  origin: LatLon,
+  zones: FeatureCollection,
+  radiusM: number,
+  labels: MapLabel[],
+  unit: string,
+): Promise<MapImage> {
   const scale = chooseScale(Math.max(radiusM, 20), HEIGHT_MM);
   const container = document.createElement('div');
-  Object.assign(container.style, { position: 'fixed', left: '-10000px', top: '0', width: `${CSS_WIDTH}px`, height: `${CSS_HEIGHT}px` });
+  Object.assign(container.style, {
+    position: 'fixed',
+    left: '-10000px',
+    top: '0',
+    width: `${CSS_WIDTH}px`,
+    height: `${CSS_HEIGHT}px`,
+  });
   document.body.append(container);
   const metresPerPixel = (scale * WIDTH_MM) / 1000 / CSS_WIDTH;
   let map: MapLibre | undefined;
   try {
     map = new MapLibre({
-      container, style: VECTOR_STYLE, center: [origin.longitude, origin.latitude], zoom: zoomForScale(metresPerPixel, origin.latitude),
-      maxZoom: 24, interactive: false, attributionControl: false, fadeDuration: 0, pixelRatio: PIXEL_RATIO,
+      container,
+      style: VECTOR_STYLE,
+      center: [origin.longitude, origin.latitude],
+      zoom: zoomForScale(metresPerPixel, origin.latitude),
+      maxZoom: 24,
+      interactive: false,
+      attributionControl: false,
+      fadeDuration: 0,
+      pixelRatio: PIXEL_RATIO,
       canvasContextAttributes: { preserveDrawingBuffer: true },
     });
     const m = map;
     await new Promise<void>((resolve, reject) => {
       const timer = setTimeout(() => reject(new Error('map timeout')), TIMEOUT_MS);
       let ready = false;
-      m.on('error', (e) => { if (!ready) { clearTimeout(timer); reject(e.error); } });
+      m.on('error', (e) => {
+        if (!ready) {
+          clearTimeout(timer);
+          reject(e.error);
+        }
+      });
       m.once('load', () => {
         ready = true;
         m.addSource('zones', { type: 'geojson', data: zones });
-        m.addLayer({ id: 'zones-fill', type: 'fill', source: 'zones', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.12 } });
-        m.addLayer({ id: 'zones-line', type: 'line', source: 'zones', paint: { 'line-color': ['get', 'color'], 'line-width': 3 } });
-        m.once('idle', () => { clearTimeout(timer); resolve(); });
+        m.addLayer({
+          id: 'zones-fill',
+          type: 'fill',
+          source: 'zones',
+          paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.12 },
+        });
+        m.addLayer({
+          id: 'zones-line',
+          type: 'line',
+          source: 'zones',
+          paint: { 'line-color': ['get', 'color'], 'line-width': 3 },
+        });
+        m.once('idle', () => {
+          clearTimeout(timer);
+          resolve();
+        });
       });
     });
     const canvas = document.createElement('canvas');
@@ -90,10 +135,24 @@ export async function renderMapImage(origin: LatLon, zones: FeatureCollection, r
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Canvas is not available');
     ctx.drawImage(m.getCanvas(), 0, 0, canvas.width, canvas.height);
-    annotate(ctx, scale, labels.map((l) => { const p = m.project(l.position); return { x: p.x * PIXEL_RATIO, y: p.y * PIXEL_RATIO, text: l.text }; }), unit);
+    annotate(
+      ctx,
+      scale,
+      labels.map((l) => {
+        const p = m.project(l.position);
+        return { x: p.x * PIXEL_RATIO, y: p.y * PIXEL_RATIO, text: l.text };
+      }),
+      unit,
+    );
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('The picture could not be created');
-    return { png: new Uint8Array(await blob.arrayBuffer()), widthMm: WIDTH_MM, heightMm: HEIGHT_MM, scale, attribution: `OpenFreeMap © OpenMapTiles, ${OSM_ATTRIBUTION}` };
+    return {
+      png: new Uint8Array(await blob.arrayBuffer()),
+      widthMm: WIDTH_MM,
+      heightMm: HEIGHT_MM,
+      scale,
+      attribution: `OpenFreeMap © OpenMapTiles, ${OSM_ATTRIBUTION}`,
+    };
   } finally {
     map?.remove();
     container.remove();

@@ -11,17 +11,33 @@ import { toCsv } from '../src/ui/files';
 import { antFile, kmpFile, sampleProject } from './fixtures';
 import { open, saved, setupUi } from './ui';
 
-interface MapProps { onPick?: (p: { latitude: number; longitude: number }) => void; onMovePoint?: (id: string, p: { latitude: number; longitude: number }) => void }
+interface MapProps {
+  onPick?: (p: { latitude: number; longitude: number }) => void;
+  onMovePoint?: (id: string, p: { latitude: number; longitude: number }) => void;
+}
 vi.mock('../src/map/SiteMap', () => ({
   default: ({ onPick, onMovePoint }: MapProps) => (
     <div>
-      <button type="button" onClick={() => onPick?.({ latitude: 55.751, longitude: 37.62 })}>map click</button>
-      <button type="button" onClick={() => onMovePoint?.('cp1', { latitude: 55.75, longitude: 37.621 })}>map drag</button>
+      <button type="button" onClick={() => onPick?.({ latitude: 55.751, longitude: 37.62 })}>
+        map click
+      </button>
+      <button
+        type="button"
+        onClick={() => onMovePoint?.('cp1', { latitude: 55.75, longitude: 37.621 })}
+      >
+        map drag
+      </button>
     </div>
   ),
 }));
-vi.mock('../src/map/mapImage', () => ({ renderMapImage: async () => { throw new Error('offline'); } }));
-vi.mock('../src/features/document/save', () => ({ writeDocument: async (_m: unknown, f: string) => new Blob([f]) }));
+vi.mock('../src/map/mapImage', () => ({
+  renderMapImage: async () => {
+    throw new Error('offline');
+  },
+}));
+vi.mock('../src/features/document/save', () => ({
+  writeDocument: async (_m: unknown, f: string) => new Blob([f]),
+}));
 setupUi();
 
 const stored = async (patch?: (p: ReturnType<typeof sampleProject>) => void) => {
@@ -68,13 +84,18 @@ describe('project list', () => {
     const input = container.querySelector<HTMLInputElement>('input[type=file]')!;
     await user.upload(input, new File(['{'], 'bad.sunny.json', { type: 'application/json' }));
     expect(await screen.findByText(/damaged or has another format/)).toBeVisible();
-    await user.upload(input, new File([serializeProject(sampleProject())], 'a.sunny.json', { type: 'application/json' }));
+    await user.upload(
+      input,
+      new File([serializeProject(sampleProject())], 'a.sunny.json', { type: 'application/json' }),
+    );
     expect(await screen.findByLabelText('Facility name')).toHaveValue('Test site');
   });
   it('imports a Delphi project with the chosen angles', async () => {
     const { user, container } = open('/');
     await screen.findByText(/No projects yet/);
-    fireEvent.change(container.querySelector('input[type=file]')!, { target: { files: [new File([kmpFile()], 'old.kmp')] } });
+    fireEvent.change(container.querySelector('input[type=file]')!, {
+      target: { files: [new File([kmpFile()], 'old.kmp')] },
+    });
     await user.click(await screen.findByRole('button', { name: 'Import' }));
     expect(await screen.findByText(/VSWR 0.9 is impossible/)).toBeVisible();
     await user.click(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
@@ -83,7 +104,10 @@ describe('project list', () => {
   });
   it('compares two projects', async () => {
     await stored();
-    await stored((p) => { p.installations = []; p.site.name = 'Empty'; });
+    await stored((p) => {
+      p.installations = [];
+      p.site.name = 'Empty';
+    });
     const { user } = open('/');
     await user.click(await screen.findByRole('button', { name: 'Compare' }));
     const dialog = await screen.findByRole('dialog');
@@ -117,7 +141,9 @@ describe('project page', () => {
     expect(saved.at(-1)!.name).toBe('B.sunny.json');
   });
   it('sets the position by map, number and address', async () => {
-    const p = await stored((q) => { q.site.position = null; });
+    const p = await stored((q) => {
+      q.site.position = null;
+    });
     const { user } = open(`/project/${p.id}/site`);
     await user.click(await screen.findByRole('button', { name: 'map click' }));
     expect(state().site.position).toEqual({ latitude: 55.751, longitude: 37.62 });
@@ -125,7 +151,12 @@ describe('project page', () => {
     expect(screen.getByText(/between -85 and 85/)).toBeVisible();
     type('Latitude, °', '59,93');
     expect(state().site.position!.latitude).toBe(59.93);
-    const answer = vi.fn(async () => new Response(JSON.stringify([{ display_name: 'Red Square', lat: '55.7539', lon: '37.6208' }])));
+    const answer = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify([{ display_name: 'Red Square', lat: '55.7539', lon: '37.6208' }]),
+        ),
+    );
     vi.stubGlobal('fetch', answer);
     await user.type(screen.getByLabelText('Address'), 'Red Square');
     expect(answer).not.toHaveBeenCalled();
@@ -136,16 +167,22 @@ describe('project page', () => {
   it('reports a failed address search', async () => {
     const p = await stored();
     const { user } = open(`/project/${p.id}/site`);
-    vi.stubGlobal('fetch', async () => { throw new TypeError('offline'); });
+    vi.stubGlobal('fetch', async () => {
+      throw new TypeError('offline');
+    });
     await user.type(await screen.findByLabelText('Address'), 'Nowhere');
     await user.click(screen.getByRole('button', { name: 'Find' }));
-    expect(await screen.findByText(/map service cannot be reached/, {}, { timeout: 3000 })).toBeVisible();
+    expect(
+      await screen.findByText(/map service cannot be reached/, {}, { timeout: 3000 }),
+    ).toBeVisible();
   });
 });
 
 describe('antennas', () => {
   it('adds an antenna from the catalogue and edits everything', async () => {
-    const p = await stored((q) => { q.installations = []; });
+    const p = await stored((q) => {
+      q.installations = [];
+    });
     const { user } = open(`/project/${p.id}/antennas`);
     await user.click(await screen.findByRole('button', { name: 'Add an antenna' }));
     const dialog = await screen.findByRole('dialog');
@@ -160,13 +197,23 @@ describe('antennas', () => {
     type('Feeder', 'EC5-50');
     await user.click(screen.getByRole('button', { name: /Use the catalogue value/ }));
     const i = state().installations[0]!;
-    expect(i).toMatchObject({ distanceM: 2.5, feederLengthM: 40, jumperCount: 2, feederName: 'EC5-50' });
+    expect(i).toMatchObject({
+      distanceM: 2.5,
+      feederLengthM: 40,
+      jumperCount: 2,
+      feederName: 'EC5-50',
+    });
     expect(i.feederLossDbPerM).toBeCloseTo(0.037, 2);
     await user.click(screen.getByRole('button', { name: 'Add a channel' }));
     type('Frequency, MHz: Channel 2', '1800');
     type('Power, W: Channel 2', '5');
     await user.click(screen.getByLabelText('Enabled: Channel 1'));
-    expect(state().installations[0]!.channels.map((c) => [c.enabled, c.frequencyMHz, c.powerW])).toEqual([[false, 900, 10], [true, 1800, 5]]);
+    expect(
+      state().installations[0]!.channels.map((c) => [c.enabled, c.frequencyMHz, c.powerW]),
+    ).toEqual([
+      [false, 900, 10],
+      [true, 1800, 5],
+    ]);
     await user.click(screen.getByRole('button', { name: 'Delete: Channel 1' }));
     expect(state().installations[0]!.channels).toHaveLength(1);
   });
@@ -193,7 +240,11 @@ describe('calculation', () => {
     await user.click(await screen.findByRole('button', { name: 'map drag' }));
     expect(state().controlPoints[0]!.azimuthDeg).toBeCloseTo(90, 0);
     await user.click(screen.getByRole('button', { name: 'map click' }));
-    expect(state().controlPoints[1]).toMatchObject({ azimuthDeg: 0, heightM: 2, description: 'Point 2' });
+    expect(state().controlPoints[1]).toMatchObject({
+      azimuthDeg: 0,
+      heightM: 2,
+      description: 'Point 2',
+    });
     expect(state().controlPoints[1]!.distanceM).toBeCloseTo(111.35, 1);
     expect(screen.queryByText(/source data has changed/)).toBeNull();
     await user.click(screen.getByRole('button', { name: 'Save GeoJSON' }));
@@ -205,7 +256,10 @@ describe('calculation', () => {
   it('calculates every other mode', async () => {
     const p = await stored();
     const { user } = open(`/project/${p.id}/calculation`);
-    const go = async (mode: string) => { await user.click(await screen.findByText(mode, { selector: 'label *' })); await user.click(screen.getByRole('button', { name: 'Calculate' })); };
+    const go = async (mode: string) => {
+      await user.click(await screen.findByText(mode, { selector: 'label *' }));
+      await user.click(screen.getByRole('button', { name: 'Calculate' }));
+    };
     await go('Horizontal section');
     expect(await screen.findByRole('img', { name: 'Horizontal section' })).toBeVisible();
     await go('Vertical section');
@@ -230,11 +284,15 @@ describe('calculation', () => {
     expect(state().controlPoints.map((c) => c.heightM)).toEqual([3]);
   });
   it('explains errors and missing sources', async () => {
-    const p = await stored((q) => { q.installations[0]!.channels[0]!.frequencyMHz = 1e6; });
+    const p = await stored((q) => {
+      q.installations[0]!.channels[0]!.frequencyMHz = 1e6;
+    });
     const { user } = open(`/project/${p.id}/calculation`);
     await user.click(await screen.findByRole('button', { name: 'Calculate' }));
     expect(await screen.findByText(/1000000 MHz is outside the limits/)).toBeVisible();
-    act(() => { for (const i of state().installations) projectStore.getState().removeInstallation(i.id); });
+    act(() => {
+      for (const i of state().installations) projectStore.getState().removeInstallation(i.id);
+    });
     expect(screen.getByText(/No antennas with channels/)).toBeVisible();
   });
 });
@@ -267,17 +325,37 @@ describe('catalogue and lists', () => {
     const dialog = await screen.findByRole('dialog');
     type('Name', 'Mine');
     type('Gain, dBi', '40');
-    for (const name of ['Normalize', 'Mirror', 'Rotate by 1°', 'Make symmetric', 'Smooth', 'Build from the beamwidth', 'Omnidirectional']) await user.click(within(dialog).getByRole('button', { name }));
-    fireEvent.change(within(dialog).getByLabelText(/^Values per degree/), { target: { value: '1 2' } });
+    for (const name of [
+      'Normalize',
+      'Mirror',
+      'Rotate by 1°',
+      'Make symmetric',
+      'Smooth',
+      'Build from the beamwidth',
+      'Omnidirectional',
+    ])
+      await user.click(within(dialog).getByRole('button', { name }));
+    fireEvent.change(within(dialog).getByLabelText(/^Values per degree/), {
+      target: { value: '1 2' },
+    });
     expect(within(dialog).getByText(/valid values entered: 1/)).toBeVisible();
-    fireEvent.change(within(dialog).getByLabelText(/^Values per degree/), { target: { value: Array(360).fill('0,5').join('\n') } });
+    fireEvent.change(within(dialog).getByLabelText(/^Values per degree/), {
+      target: { value: Array(360).fill('0,5').join('\n') },
+    });
     await user.click(within(dialog).getByRole('button', { name: 'Apply the values' }));
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
     await user.click(await screen.findByRole('button', { name: 'Edit: Mine' }));
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }));
-    expect((await db.antennas.toArray())[0]).toMatchObject({ gainDbi: 40, horizontalPattern: Array(360).fill(0.5) });
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancel' }),
+    );
+    expect((await db.antennas.toArray())[0]).toMatchObject({
+      gainDbi: 40,
+      horizontalPattern: Array(360).fill(0.5),
+    });
     await user.click(await screen.findByRole('button', { name: 'Delete: Mine' }));
-    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }));
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete' }),
+    );
     await waitFor(async () => expect(await db.antennas.count()).toBe(0));
   }, 15000);
   it('imports antenna files', async () => {
@@ -293,7 +371,12 @@ describe('catalogue and lists', () => {
     await user.type(await screen.findByLabelText('Name'), 'Owner A{Enter}');
     await screen.findByLabelText('Name: Owner A');
     type('Address: Owner A', 'Street 1');
-    await waitFor(async () => expect((await db.references.toArray())[0]).toMatchObject({ name: 'Owner A', address: 'Street 1' }));
+    await waitFor(async () =>
+      expect((await db.references.toArray())[0]).toMatchObject({
+        name: 'Owner A',
+        address: 'Street 1',
+      }),
+    );
     await user.click(screen.getByRole('button', { name: 'Delete: Owner A' }));
     expect(await screen.findByText('No entries')).toBeVisible();
     await user.click(screen.getByRole('tab', { name: 'Feeders' }));
@@ -312,7 +395,11 @@ describe('language, settings, help', () => {
     expect(await screen.findByRole('heading', { name: 'Настройки' })).toBeVisible();
     expect(document.documentElement.lang).toBe('ru');
     expect(document.title).toBe('Sunny: расчёт ЭМП');
-    expect(JSON.parse(localStorage.getItem('sunny.preferences')!)).toMatchObject({ language: 'ru', map: 'none', signatories: { company: 'ACME' } });
+    expect(JSON.parse(localStorage.getItem('sunny.preferences')!)).toMatchObject({
+      language: 'ru',
+      map: 'none',
+      signatories: { company: 'ACME' },
+    });
     expect(usePreferences.getState().language).toBe('ru');
   });
   it('has help and a page for wrong addresses', async () => {
@@ -325,7 +412,17 @@ describe('language, settings, help', () => {
 });
 
 describe('helpers', () => {
-  it('CSV is safe for spreadsheets', () => expect(toCsv([['=1+1', 'a;b', '-5', '-x', 'q"']])).toBe('\ufeff\'=1+1;"a;b";-5;\'-x;"q"""\r\n'));
-  it('parses lists', () => { expect(parseList('1; 2,5;1')).toEqual([1, 2.5]); expect(parseList('1;-2')).toBeNull(); expect(parseList('')).toBeNull(); });
-  it('parses patterns', () => { expect(parsePattern(Array(360).fill('1').join(' ')).ok).toBe(true); expect(parsePattern('1 x').ok).toBe(false); });
+  it('CSV is safe for spreadsheets', () =>
+    expect(toCsv([['=1+1', 'a;b', '-5', '-x', 'q"']])).toBe(
+      '\ufeff\'=1+1;"a;b";-5;\'-x;"q"""\r\n',
+    ));
+  it('parses lists', () => {
+    expect(parseList('1; 2,5;1')).toEqual([1, 2.5]);
+    expect(parseList('1;-2')).toBeNull();
+    expect(parseList('')).toBeNull();
+  });
+  it('parses patterns', () => {
+    expect(parsePattern(Array(360).fill('1').join(' ')).ok).toBe(true);
+    expect(parsePattern('1 x').ok).toBe(false);
+  });
 });

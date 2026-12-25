@@ -1,5 +1,12 @@
 import { Alert, Box, Button, Group, Text } from '@mantine/core';
-import { Layer, Map, Marker, NavigationControl, ScaleControl, Source } from '@vis.gl/react-maplibre';
+import {
+  Layer,
+  Map,
+  Marker,
+  NavigationControl,
+  ScaleControl,
+  Source,
+} from '@vis.gl/react-maplibre';
 import type { FeatureCollection } from 'geojson';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './worker';
@@ -24,9 +31,27 @@ interface Props {
   hint?: string;
 }
 
-const dot = (color: string, size: number) => ({ width: size, height: size, borderRadius: '50%', background: color, border: '2px solid #fff', boxShadow: '0 0 2px #000' });
+const dot = (color: string, size: number) => ({
+  width: size,
+  height: size,
+  borderRadius: '50%',
+  background: color,
+  border: '2px solid #fff',
+  boxShadow: '0 0 2px #000',
+});
 
-export default function SiteMap({ position, installations = [], controlPoints = [], zones, radiusM = 150, onPick, onMovePoint, onMoveAntenna, onMoveCentre, hint }: Props) {
+export default function SiteMap({
+  position,
+  installations = [],
+  controlPoints = [],
+  zones,
+  radiusM = 150,
+  onPick,
+  onMovePoint,
+  onMoveAntenna,
+  onMoveCentre,
+  hint,
+}: Props) {
   const { t, num } = useT();
   const [path, setPath] = useState<[number, number][] | null>(null);
   const preference = usePreferences((s) => s.map);
@@ -35,15 +60,29 @@ export default function SiteMap({ position, installations = [], controlPoints = 
   const provider = preference === 'none' || fallback === 'off' ? 'none' : (fallback ?? preference);
   if (provider === 'none') return <Alert>{t('map.off')}</Alert>;
   const view = position
-    ? { ...position, zoom: Math.min(18, Math.log2((40075016 * Math.cos((position.latitude * Math.PI) / 180) * 500) / (512 * radiusM * 2.4))) }
+    ? {
+        ...position,
+        zoom: Math.min(
+          18,
+          Math.log2(
+            (40075016 * Math.cos((position.latitude * Math.PI) / 180) * 500) /
+              (512 * radiusM * 2.4),
+          ),
+        ),
+      }
     : { latitude: 55, longitude: 40, zoom: 3 };
   return (
     <Box>
       <Box component="section" h={480} aria-label={t('map.label')}>
         <Map
-          key={provider} initialViewState={view} mapStyle={provider === 'vector' ? VECTOR_STYLE : RASTER_STYLE}
-          cursor={onPick || path ? 'crosshair' : 'grab'} onLoad={() => setLoaded(true)}
-          onError={() => { if (!loaded) setFallback(provider === 'vector' ? 'raster' : 'off'); }}
+          key={provider}
+          initialViewState={view}
+          mapStyle={provider === 'vector' ? VECTOR_STYLE : RASTER_STYLE}
+          cursor={onPick || path ? 'crosshair' : 'grab'}
+          onLoad={() => setLoaded(true)}
+          onError={() => {
+            if (!loaded) setFallback(provider === 'vector' ? 'raster' : 'off');
+          }}
           onClick={(e) => {
             const p = e.lngLat.wrap();
             if (path) setPath([...path, [p.lng, p.lat]]);
@@ -54,41 +93,136 @@ export default function SiteMap({ position, installations = [], controlPoints = 
           <ScaleControl />
           {position && zones ? (
             <Source id="zones" type="geojson" data={zones}>
-              <Layer id="zones-fill" type="fill" paint={{ 'fill-color': ['get', 'color'], 'fill-opacity': 0.18 }} />
-              <Layer id="zones-line" type="line" paint={{ 'line-color': ['get', 'color'], 'line-width': 2 }} />
+              <Layer
+                id="zones-fill"
+                type="fill"
+                paint={{ 'fill-color': ['get', 'color'], 'fill-opacity': 0.18 }}
+              />
+              <Layer
+                id="zones-line"
+                type="line"
+                paint={{ 'line-color': ['get', 'color'], 'line-width': 2 }}
+              />
             </Source>
           ) : null}
           {position ? (
-            <Source id="directions" type="geojson" data={directionCollection(position, installations, radiusM / 4)}>
-              <Layer id="directions-line" type="line" paint={{ 'line-color': ['get', 'color'], 'line-width': 3 }} />
+            <Source
+              id="directions"
+              type="geojson"
+              data={directionCollection(position, installations, radiusM / 4)}
+            >
+              <Layer
+                id="directions-line"
+                type="line"
+                paint={{ 'line-color': ['get', 'color'], 'line-width': 3 }}
+              />
             </Source>
           ) : null}
           {path && path.length > 0 ? (
-            <Source id="measure" type="geojson" data={{ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: path } }}>
-              <Layer id="measure-line" type="line" paint={{ 'line-color': '#000', 'line-width': 2, 'line-dasharray': [2, 1] }} />
+            <Source
+              id="measure"
+              type="geojson"
+              data={{
+                type: 'Feature',
+                properties: {},
+                geometry: { type: 'LineString', coordinates: path },
+              }}
+            >
+              <Layer
+                id="measure-line"
+                type="line"
+                paint={{ 'line-color': '#000', 'line-width': 2, 'line-dasharray': [2, 1] }}
+              />
               <Layer id="measure-points" type="circle" paint={{ 'circle-radius': 4 }} />
             </Source>
           ) : null}
-          {position ? <Marker {...position} draggable={onMoveCentre !== undefined} onDragEnd={(e) => onMoveCentre?.({ latitude: e.lngLat.lat, longitude: e.lngLat.wrap().lng })}><div style={dot('#000', 10)} title={t('map.centre')} /></Marker> : null}
-          {position ? installations.filter((i) => i.enabled).map((i, k) => {
-            const [longitude, latitude] = polarToLonLat(position, i.distanceM, i.positionAzimuthDeg);
-            return <Marker key={i.id} longitude={longitude} latitude={latitude} draggable={onMoveAntenna !== undefined} onDragEnd={(e) => onMoveAntenna?.(i.id, { latitude: e.lngLat.lat, longitude: e.lngLat.lng })}><div style={dot(i.color, 14)} title={`${t('map.antenna', { n: k + 1 })}: ${i.antenna.name}`} /></Marker>;
-          }) : null}
-          {position ? controlPoints.map((p, k) => {
-            const [longitude, latitude] = pointPosition(position, p);
-            return (
-              <Marker key={p.id} longitude={longitude} latitude={latitude} draggable={onMovePoint !== undefined}
-                onDragEnd={(e) => onMovePoint?.(p.id, { latitude: e.lngLat.lat, longitude: e.lngLat.lng })}>
-                <div title={`${t('map.point', { n: k + 1 })}: ${p.description}`} style={{ background: '#fff', color: '#000', border: '2px solid #862e9c', borderRadius: 4, padding: '0 4px', fontSize: 12, fontWeight: 700 }}>{k + 1}</div>
-              </Marker>
-            );
-          }) : null}
+          {position ? (
+            <Marker
+              {...position}
+              draggable={onMoveCentre !== undefined}
+              onDragEnd={(e) =>
+                onMoveCentre?.({ latitude: e.lngLat.lat, longitude: e.lngLat.wrap().lng })
+              }
+            >
+              <div style={dot('#000', 10)} title={t('map.centre')} />
+            </Marker>
+          ) : null}
+          {position
+            ? installations
+                .filter((i) => i.enabled)
+                .map((i, k) => {
+                  const [longitude, latitude] = polarToLonLat(
+                    position,
+                    i.distanceM,
+                    i.positionAzimuthDeg,
+                  );
+                  return (
+                    <Marker
+                      key={i.id}
+                      longitude={longitude}
+                      latitude={latitude}
+                      draggable={onMoveAntenna !== undefined}
+                      onDragEnd={(e) =>
+                        onMoveAntenna?.(i.id, { latitude: e.lngLat.lat, longitude: e.lngLat.lng })
+                      }
+                    >
+                      <div
+                        style={dot(i.color, 14)}
+                        title={`${t('map.antenna', { n: k + 1 })}: ${i.antenna.name}`}
+                      />
+                    </Marker>
+                  );
+                })
+            : null}
+          {position
+            ? controlPoints.map((p, k) => {
+                const [longitude, latitude] = pointPosition(position, p);
+                return (
+                  <Marker
+                    key={p.id}
+                    longitude={longitude}
+                    latitude={latitude}
+                    draggable={onMovePoint !== undefined}
+                    onDragEnd={(e) =>
+                      onMovePoint?.(p.id, { latitude: e.lngLat.lat, longitude: e.lngLat.lng })
+                    }
+                  >
+                    <div
+                      title={`${t('map.point', { n: k + 1 })}: ${p.description}`}
+                      style={{
+                        background: '#fff',
+                        color: '#000',
+                        border: '2px solid #862e9c',
+                        borderRadius: 4,
+                        padding: '0 4px',
+                        fontSize: 12,
+                        fontWeight: 700,
+                      }}
+                    >
+                      {k + 1}
+                    </div>
+                  </Marker>
+                );
+              })
+            : null}
         </Map>
       </Box>
       <Group mt="xs" gap="sm">
-        <Button size="compact-sm" variant="default" onClick={() => setPath(path ? null : [])}>{t(path ? 'map.measureStop' : 'map.measure')}</Button>
-        {path ? <Text size="sm" aria-live="polite">{t('map.measured', { distance: num(pathLength(path), 1) })}</Text> : hint ? <Text size="sm">{hint}</Text> : null}
-        {fallback === 'raster' ? <Text size="sm" c="orange">{t('map.fallback')}</Text> : null}
+        <Button size="compact-sm" variant="default" onClick={() => setPath(path ? null : [])}>
+          {t(path ? 'map.measureStop' : 'map.measure')}
+        </Button>
+        {path ? (
+          <Text size="sm" aria-live="polite">
+            {t('map.measured', { distance: num(pathLength(path), 1) })}
+          </Text>
+        ) : hint ? (
+          <Text size="sm">{hint}</Text>
+        ) : null}
+        {fallback === 'raster' ? (
+          <Text size="sm" c="orange">
+            {t('map.fallback')}
+          </Text>
+        ) : null}
       </Group>
     </Box>
   );

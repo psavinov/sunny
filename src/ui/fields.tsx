@@ -18,13 +18,26 @@ interface NumericProps {
 }
 
 /** Keeps what was typed until it is a valid number. An invalid entry is shown as an error and never stored. */
-export function NumericInput({ label, value, onCommit, onClear, min, max, integer, digits = 6, hideLabel, disabled, w }: NumericProps) {
+export function NumericInput({
+  label,
+  value,
+  onCommit,
+  onClear,
+  min,
+  max,
+  integer,
+  digits = 6,
+  hideLabel,
+  disabled,
+  w,
+}: NumericProps) {
   const { t, language } = useT();
   const [draft, setDraft] = useState<string | null>(null);
   const check = (text: string): { value: number } | { error: string } => {
     const v = parseNumber(text);
     if (v === null || (integer && !Number.isInteger(v))) return { error: t('common.numberError') };
-    if (min !== undefined && max !== undefined && (v < min || v > max)) return { error: t('common.rangeError', { min, max }) };
+    if (min !== undefined && max !== undefined && (v < min || v > max))
+      return { error: t('common.rangeError', { min, max }) };
     if (min !== undefined && v < min) return { error: t('common.minError', { min }) };
     return { value: v };
   };
@@ -43,7 +56,8 @@ export function NumericInput({ label, value, onCommit, onClear, min, max, intege
     <TextInput
       {...(hideLabel ? { 'aria-label': label } : { label })}
       {...(w === undefined ? {} : { w })}
-      inputMode="decimal" disabled={disabled ?? false}
+      inputMode="decimal"
+      disabled={disabled ?? false}
       value={draft ?? (value === null ? '' : formatNumber(value, language, digits))}
       error={result && 'error' in result ? result.error : null}
       onChange={(e) => setDraft(e.currentTarget.value)}
@@ -56,10 +70,24 @@ export function NumericInput({ label, value, onCommit, onClear, min, max, intege
   );
 }
 
-interface TextProps { label: string; value: string; onCommit: (v: string) => void; multiline?: boolean; hideLabel?: boolean; suggestions?: string[] }
+interface TextProps {
+  label: string;
+  value: string;
+  onCommit: (v: string) => void;
+  multiline?: boolean;
+  hideLabel?: boolean;
+  suggestions?: string[];
+}
 
 /** Stored when the field is left, so that one edit is one undo step. */
-export function TextField({ label, value, onCommit, multiline, hideLabel, suggestions }: TextProps) {
+export function TextField({
+  label,
+  value,
+  onCommit,
+  multiline,
+  hideLabel,
+  suggestions,
+}: TextProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const list = useId();
   const commit = () => {
@@ -67,21 +95,42 @@ export function TextField({ label, value, onCommit, multiline, hideLabel, sugges
     setDraft(null);
   };
   const common = {
-    ...(hideLabel ? { 'aria-label': label } : { label }), value: draft ?? value, onBlur: commit,
+    ...(hideLabel ? { 'aria-label': label } : { label }),
+    value: draft ?? value,
+    onBlur: commit,
   };
-  if (multiline) return <Textarea {...common} autosize minRows={2} onChange={(e) => setDraft(e.currentTarget.value)} />;
+  if (multiline)
+    return (
+      <Textarea
+        {...common}
+        autosize
+        minRows={2}
+        onChange={(e) => setDraft(e.currentTarget.value)}
+      />
+    );
   return (
     <>
       <TextInput
-        {...common} {...(suggestions ? { list } : {})}
+        {...common}
+        {...(suggestions ? { list } : {})}
         onChange={(e) => setDraft(e.currentTarget.value)}
         onKeyDown={(e) => e.key === 'Enter' && commit()}
       />
-      {suggestions ? <datalist id={list}>{suggestions.map((s) => <option key={s} value={s} aria-label={s} />)}</datalist> : null}
+      {suggestions ? (
+        <datalist id={list}>
+          {suggestions.map((s) => (
+            <option key={s} value={s} aria-label={s} />
+          ))}
+        </datalist>
+      ) : null}
     </>
   );
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <Text c="dimmed" py="md">{children}</Text>;
+  return (
+    <Text c="dimmed" py="md">
+      {children}
+    </Text>
+  );
 }

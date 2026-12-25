@@ -1,4 +1,14 @@
-import { Button, Fieldset, Group, List, Loader, SimpleGrid, Stack, Text, TextInput } from '@mantine/core';
+import {
+  Button,
+  Fieldset,
+  Group,
+  List,
+  Loader,
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+} from '@mantine/core';
 import { lazy, Suspense, useState } from 'react';
 import type { Project, Site } from '../../domain/schema';
 import { useT } from '../../i18n';
@@ -27,16 +37,42 @@ function AddressSearch({ onPick }: { onPick: (p: LatLon) => void }) {
     }
   };
   return (
-    <form onSubmit={(e) => { e.preventDefault(); void search(); }}>
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        void search();
+      }}
+    >
       <Group align="end">
-        <TextInput style={{ flex: 1 }} label={t('site.address')} description={t('site.addressHint')} value={query} onChange={(e) => setQuery(e.currentTarget.value)} />
-        <Button type="submit" loading={busy} disabled={!query.trim()}>{t('site.find')}</Button>
+        <TextInput
+          style={{ flex: 1 }}
+          label={t('site.address')}
+          description={t('site.addressHint')}
+          value={query}
+          onChange={(e) => setQuery(e.currentTarget.value)}
+        />
+        <Button type="submit" loading={busy} disabled={!query.trim()}>
+          {t('site.find')}
+        </Button>
       </Group>
-      {places?.length === 0 ? <Text size="sm" mt="xs">{t('site.notFound')}</Text> : null}
+      {places?.length === 0 ? (
+        <Text size="sm" mt="xs">
+          {t('site.notFound')}
+        </Text>
+      ) : null}
       <List listStyleType="none" mt="xs">
         {places?.map((p) => (
           <List.Item key={`${p.latitude} ${p.longitude}`}>
-            <Button variant="subtle" size="compact-sm" onClick={() => { onPick(p); setPlaces(null); }}>{p.label}</Button>
+            <Button
+              variant="subtle"
+              size="compact-sm"
+              onClick={() => {
+                onPick(p);
+                setPlaces(null);
+              }}
+            >
+              {p.label}
+            </Button>
           </List.Item>
         ))}
       </List>
@@ -50,10 +86,25 @@ export function SiteForm({ project }: { project: Project }) {
   const { updateSite } = projectStore.getState();
   const owners = useNames('owner');
   const affiliations = useNames('ownership');
-  const field = (key: Exclude<keyof Site, 'position'>, label: string, extra: { multiline?: boolean; suggestions?: string[] } = {}) => (
-    <TextField label={label} value={site[key]} {...extra} onCommit={(v) => updateSite({ [key]: v })} />
+  const field = (
+    key: Exclude<keyof Site, 'position'>,
+    label: string,
+    extra: { multiline?: boolean; suggestions?: string[] } = {},
+  ) => (
+    <TextField
+      label={label}
+      value={site[key]}
+      {...extra}
+      onCommit={(v) => updateSite({ [key]: v })}
+    />
   );
-  const setPosition = (p: LatLon) => updateSite({ position: { latitude: Math.round(p.latitude * 1e7) / 1e7, longitude: Math.round(p.longitude * 1e7) / 1e7 } });
+  const setPosition = (p: LatLon) =>
+    updateSite({
+      position: {
+        latitude: Math.round(p.latitude * 1e7) / 1e7,
+        longitude: Math.round(p.longitude * 1e7) / 1e7,
+      },
+    });
   return (
     <SimpleGrid cols={{ base: 1, lg: 2 }}>
       <Fieldset legend={t('site.details')}>
@@ -71,16 +122,38 @@ export function SiteForm({ project }: { project: Project }) {
       <Fieldset legend={t('site.position')}>
         <Stack>
           <Group grow>
-            <NumericInput label={t('site.latitude')} min={-85} max={85} digits={7} value={site.position?.latitude ?? null}
-              onCommit={(latitude) => setPosition({ longitude: 0, ...site.position, latitude })} />
-            <NumericInput label={t('site.longitude')} min={-180} max={180} digits={7} value={site.position?.longitude ?? null}
-              onCommit={(longitude) => setPosition({ latitude: 0, ...site.position, longitude })} />
+            <NumericInput
+              label={t('site.latitude')}
+              min={-85}
+              max={85}
+              digits={7}
+              value={site.position?.latitude ?? null}
+              onCommit={(latitude) => setPosition({ longitude: 0, ...site.position, latitude })}
+            />
+            <NumericInput
+              label={t('site.longitude')}
+              min={-180}
+              max={180}
+              digits={7}
+              value={site.position?.longitude ?? null}
+              onCommit={(longitude) => setPosition({ latitude: 0, ...site.position, longitude })}
+            />
           </Group>
           <AddressSearch onPick={setPosition} />
-          {site.position ? null : <Text size="sm" c="dimmed">{t('site.noPosition')}</Text>}
+          {site.position ? null : (
+            <Text size="sm" c="dimmed">
+              {t('site.noPosition')}
+            </Text>
+          )}
           <Suspense fallback={<Loader />}>
-            <SiteMap key={site.position ? `${site.position.latitude} ${site.position.longitude}` : 'none'} position={site.position}
-              installations={project.installations} onPick={setPosition} onMoveCentre={setPosition} hint={t('map.clickMove')} />
+            <SiteMap
+              key={site.position ? `${site.position.latitude} ${site.position.longitude}` : 'none'}
+              position={site.position}
+              installations={project.installations}
+              onPick={setPosition}
+              onMoveCentre={setPosition}
+              hint={t('map.clickMove')}
+            />
           </Suspense>
         </Stack>
       </Fieldset>

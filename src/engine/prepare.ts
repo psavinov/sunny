@@ -83,11 +83,11 @@ export function prepare(installations: readonly Installation[], profile: NormPro
       const band = findBand(profile, c.frequencyMHz);
       if (!band)
         throw new EngineError('frequencyOutOfRange', {
-          installation: inst.antenna.name, frequencyMHz: c.frequencyMHz,
+          installation: inst.antenna.name,
+          frequencyMHz: c.frequencyMHz,
         });
       const i = profile.bands.indexOf(band);
-      const e2 =
-        30 * c.powerW * budget.gainLinear * budget.efficiency * profile.fieldFactorK ** 2;
+      const e2 = 30 * c.powerW * budget.gainLinear * budget.efficiency * profile.fieldFactorK ** 2;
       bandE2[i]! += e2;
       bandRatio[i]! += e2 / limitAsE2(limitFor(band, c.signalType), c.frequencyMHz);
     }
@@ -101,12 +101,23 @@ export function prepare(installations: readonly Installation[], profile: NormPro
     const az = inst.radiationAzimuthDeg * DEG;
     const tilt = inst.mechanicalTiltDeg * DEG;
     sources.push({
-      id: inst.id, x: pos.x, y: pos.y, z: inst.heightM,
-      sinAz: Math.sin(az), cosAz: Math.cos(az), sinTilt: Math.sin(tilt), cosTilt: Math.cos(tilt),
-      tiltDeg: inst.mechanicalTiltDeg, h, v,
+      id: inst.id,
+      x: pos.x,
+      y: pos.y,
+      z: inst.heightM,
+      sinAz: Math.sin(az),
+      cosAz: Math.cos(az),
+      sinTilt: Math.sin(tilt),
+      cosTilt: Math.cos(tilt),
+      tiltDeg: inst.mechanicalTiltDeg,
+      h,
+      v,
       hMax: h.reduce((a, b) => Math.max(a, b), 0),
       vMax: v.reduce((a, b) => Math.max(a, b), 0),
-      peaksDeg: forwardPeaks(v), ratioCoef, bandE2, bandRatio,
+      peaksDeg: forwardPeaks(v),
+      ratioCoef,
+      bandE2,
+      bandRatio,
     });
   }
   return { sources, profile };

@@ -32,7 +32,10 @@ export interface LegacyAngleConvention {
 }
 
 export const SHIPPED_LEGACY_CONVENTION: LegacyAngleConvention = {
-  azimuthZero: 0, azimuthDirection: 1, elevationZero: 0, elevationDirection: 0,
+  azimuthZero: 0,
+  azimuthDirection: 1,
+  elevationZero: 0,
+  elevationDirection: 0,
 };
 
 /** Delphi maths angle: (-1)^DHA * a + 90 * CHU, counter-clockwise from east. */

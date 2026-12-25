@@ -3,7 +3,11 @@ import type { AntennaModel, ControlPoint, Installation } from '../domain/schema'
 import { polarToXY } from '../domain/angles';
 
 export type WarningCode =
-  | 'gainMismatch' | 'unconfirmedAntenna' | 'nearZonePoint' | 'frequencyOutsideMethod' | 'apertureAntenna';
+  | 'gainMismatch'
+  | 'unconfirmedAntenna'
+  | 'nearZonePoint'
+  | 'frequencyOutsideMethod'
+  | 'apertureAntenna';
 
 export interface EngineWarning {
   code: WarningCode;
@@ -34,12 +38,17 @@ export function nearZoneBoundaryM(largestDimensionM: number, frequencyMHz: numbe
 }
 
 export function collectWarnings(
-  installations: readonly Installation[], controlPoints: readonly ControlPoint[],
+  installations: readonly Installation[],
+  controlPoints: readonly ControlPoint[],
 ): EngineWarning[] {
   const out: EngineWarning[] = [];
   for (const inst of installations.filter((i) => i.enabled)) {
     const add = (code: WarningCode, params: Record<string, string | number> = {}) =>
-      out.push({ code, installationId: inst.id, params: { antenna: inst.antenna.name, ...params } });
+      out.push({
+        code,
+        installationId: inst.id,
+        params: { antenna: inst.antenna.name, ...params },
+      });
     const a = inst.antenna;
     const estimate = estimateDirectivityDbi(a);
     if (Number.isFinite(estimate) && a.gainDbi - estimate > 4)

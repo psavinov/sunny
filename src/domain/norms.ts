@@ -45,12 +45,21 @@ export const DEFAULT_PROFILE: NormProfile = {
     { id: 'mf', fromMHz: 0.3, toMHz: 3, limit: { quantity: 'E', limitVPerM: 15 }, special: [] },
     { id: 'hf', fromMHz: 3, toMHz: 30, limit: { quantity: 'E', limitVPerM: 10 }, special: [] },
     {
-      id: 'vhf', fromMHz: 30, toMHz: 300, limit: { quantity: 'E', limitVPerM: 3 },
+      id: 'vhf',
+      fromMHz: 30,
+      toMHz: 300,
+      limit: { quantity: 'E', limitVPerM: 3 },
       special: [
         { signalTypes: ['tvAnalog', 'tvDigital'], limit: { quantity: 'EPower', a: 21, b: -0.37 } },
       ],
     },
-    { id: 'uhf', fromMHz: 300, toMHz: 300000, limit: { quantity: 'S', limitUwPerCm2: 10 }, special: [] },
+    {
+      id: 'uhf',
+      fromMHz: 300,
+      toMHz: 300000,
+      limit: { quantity: 'S', limitUwPerCm2: 10 },
+      special: [],
+    },
   ],
   citationsRu: citations,
 };

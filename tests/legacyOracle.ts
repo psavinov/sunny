@@ -2,17 +2,33 @@
  * Line-by-line port of `Calculation` (Calc.pas:1219-1277), including its defects.
  * For tests only. It is a port, not the compiled original, which needs a Delphi or Free Pascal compiler.
  */
-export interface LegacySets { DHA: 0 | 1; CHU: number; DVA: 0 | 1; CVU: number }
+export interface LegacySets {
+  DHA: 0 | 1;
+  CHU: number;
+  DVA: 0 | 1;
+  CVU: number;
+}
 export interface LegacyAntenna {
-  distance: number; antAngle: number; radAngle: number; placeAngle: number; height: number;
-  ampDb: number; kpd: number; Q: number[]; G: number[];
+  distance: number;
+  antAngle: number;
+  radAngle: number;
+  placeAngle: number;
+  height: number;
+  ampDb: number;
+  kpd: number;
+  Q: number[];
+  G: number[];
   channels: { state: boolean; frequency: number; power: number; modulation: string }[];
 }
 const rad = Math.PI / 180;
 const roundTo5 = (v: number) => Math.round(v * 1e5) / 1e5;
 
 export function legacyCalculation(
-  ants: LegacyAntenna[], sets: LegacySets, x0: number, y0: number, z0: number,
+  ants: LegacyAntenna[],
+  sets: LegacySets,
+  x0: number,
+  y0: number,
+  z0: number,
 ): { epo: number[]; epp: number[] } {
   const epo = [0, 0, 0, 0, 0];
   const epp = [0, 0, 0, 0, 0];
@@ -47,7 +63,10 @@ export function legacyCalculation(
         g = y1 >= 0 ? Math.PI / 2 : (3 * Math.PI) / 2;
         q = -Math.asin(z1 / rp) + Math.PI;
       }
-      const wrap = (r: number) => { const d = r / rad + 360; return d - Math.trunc(d / 360) * 360; };
+      const wrap = (r: number) => {
+        const d = r / rad + 360;
+        return d - Math.trunc(d / 360) * 360;
+      };
       const lerp = (t: number[], d: number) => {
         const i = Math.trunc(d);
         return t[i]! + (t[(i + 1) % 360]! - t[i]!) * (d - i);
@@ -57,9 +76,11 @@ export function legacyCalculation(
       const band = [0.3, 3, 30, 300, 300000].findIndex((t) => c.frequency <= t);
       epp[band]! += ep ** 2;
       epo[band]! +=
-        band === 4 ? ep ** 2 / 37.7
-        : band === 3 && c.modulation.startsWith('#') ? ((ep / 21) * c.frequency ** -0.37) ** 2
-        : (ep / [25, 15, 10, 3][band]!) ** 2;
+        band === 4
+          ? ep ** 2 / 37.7
+          : band === 3 && c.modulation.startsWith('#')
+            ? ((ep / 21) * c.frequency ** -0.37) ** 2
+            : (ep / [25, 15, 10, 3][band]!) ** 2;
     }
   return { epo, epp };
 }

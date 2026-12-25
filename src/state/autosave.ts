@@ -4,7 +4,10 @@ import type { StoreApi } from 'zustand/vanilla';
 
 export type SaveStatus = 'saved' | 'saving' | 'conflict' | 'quota' | 'failed';
 
-export interface Autosave { flush: () => Promise<void>; stop: () => void }
+export interface Autosave {
+  flush: () => Promise<void>;
+  stop: () => void;
+}
 
 /** Saves shortly after a change. Saves run one after another, each on top of the previous one. */
 export function startAutosave(
@@ -47,5 +50,11 @@ export function startAutosave(
     clearTimeout(timer);
     timer = setTimeout(() => void flush(), delayMs);
   });
-  return { flush, stop: () => { clearTimeout(timer); unsubscribe(); } };
+  return {
+    flush,
+    stop: () => {
+      clearTimeout(timer);
+      unsubscribe();
+    },
+  };
 }

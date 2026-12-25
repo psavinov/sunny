@@ -1,9 +1,15 @@
 import {
-  legacyAzimuthToTrue, legacyElevationToTrue, type LegacyAngleConvention,
+  legacyAzimuthToTrue,
+  legacyElevationToTrue,
+  type LegacyAngleConvention,
 } from '../domain/angles';
 import { createProject, newId } from '../domain/factory';
 import {
-  polarizations, type AntennaModel, type Installation, type Project, type SignalType,
+  polarizations,
+  type AntennaModel,
+  type Installation,
+  type Project,
+  type SignalType,
 } from '../domain/schema';
 import { ImportError, type ImportIssue } from './importTypes';
 import { parseIni, parseLegacyNumber } from './ini';
@@ -11,14 +17,26 @@ import { parseIni, parseLegacyNumber } from './ini';
 type Section = Map<string, string>;
 
 const TYPE_WORDS: [RegExp, AntennaModel['type']][] = [
-  [/рупорно-параболическая/i, 'hornParabolic'], [/рупорная/i, 'horn'], [/офсет/i, 'offsetReflector'],
-  [/параболическая/i, 'parabolic'], [/перископическая/i, 'periscopic'], [/секторная|739 4/i, 'sector'],
-  [/панельная/i, 'panel'], [/yagi|волновой канал/i, 'yagi'], [/коллинеарная/i, 'collinear'],
-  [/биконическая/i, 'biconical'], [/вертикальная/i, 'omni'], [/вибраторная/i, 'dipole'],
+  [/рупорно-параболическая/i, 'hornParabolic'],
+  [/рупорная/i, 'horn'],
+  [/офсет/i, 'offsetReflector'],
+  [/параболическая/i, 'parabolic'],
+  [/перископическая/i, 'periscopic'],
+  [/секторная|739 4/i, 'sector'],
+  [/панельная/i, 'panel'],
+  [/yagi|волновой канал/i, 'yagi'],
+  [/коллинеарная/i, 'collinear'],
+  [/биконическая/i, 'biconical'],
+  [/вертикальная/i, 'omni'],
+  [/вибраторная/i, 'dipole'],
 ];
 
 class Reader {
-  constructor(private s: Section, private where: string, private issues: ImportIssue[]) {}
+  constructor(
+    private s: Section,
+    private where: string,
+    private issues: ImportIssue[],
+  ) {}
   text(key: string): string {
     return this.s.get(key.toLowerCase()) ?? '';
   }
@@ -27,14 +45,22 @@ class Reader {
     if (raw === undefined || raw === '') return fallback;
     const v = parseLegacyNumber(raw);
     if (v === null || v < min) {
-      this.issues.push({ code: 'invalidNumber', params: { where: this.where, field: key, value: raw } });
+      this.issues.push({
+        code: 'invalidNumber',
+        params: { where: this.where, field: key, value: raw },
+      });
       return fallback;
     }
     return v;
   }
 }
 
-function readPattern(get: (deg: number) => string | undefined, name: string, plane: string, issues: ImportIssue[]): number[] {
+function readPattern(
+  get: (deg: number) => string | undefined,
+  name: string,
+  plane: string,
+  issues: ImportIssue[],
+): number[] {
   let missing = 0;
   let clamped = 0;
   const out = Array.from({ length: 360 }, (_, i) => {
@@ -43,12 +69,19 @@ function readPattern(get: (deg: number) => string | undefined, name: string, pla
     else if (v < 0 || v > 1) clamped++;
     return Math.min(1, Math.max(0, v ?? 0));
   });
-  if (missing > 0) issues.push({ code: 'missingAngles', params: { antenna: name, plane, count: missing } });
-  if (clamped > 0) issues.push({ code: 'patternClamped', params: { antenna: name, plane, count: clamped } });
+  if (missing > 0)
+    issues.push({ code: 'missingAngles', params: { antenna: name, plane, count: missing } });
+  if (clamped > 0)
+    issues.push({ code: 'patternClamped', params: { antenna: name, plane, count: clamped } });
   return out;
 }
 
-function readAntenna(general: Section, h: (d: number) => string | undefined, v: (d: number) => string | undefined, issues: ImportIssue[]): AntennaModel {
+function readAntenna(
+  general: Section,
+  h: (d: number) => string | undefined,
+  v: (d: number) => string | undefined,
+  issues: ImportIssue[],
+): AntennaModel {
   const name = general.get('name') || 'Antenna';
   const r = new Reader(general, name, issues);
   const gainDbi = r.number('Gain', 0);
@@ -59,10 +92,12 @@ function readAntenna(general: Section, h: (d: number) => string | undefined, v: 
     issues.push({ code: 'vswrBelowOne', params: { antenna: name, value: vswr } });
     vswr = 1;
   }
-  if (gainDbi === 47 && wh === 0 && wv === 0) issues.push({ code: 'placeholderGain', params: { antenna: name, value: gainDbi } });
+  if (gainDbi === 47 && wh === 0 && wv === 0)
+    issues.push({ code: 'placeholderGain', params: { antenna: name, value: gainDbi } });
   const typeText = r.text('Type');
   const type = TYPE_WORDS.find(([re]) => re.test(typeText))?.[1] ?? 'other';
-  if (type === 'other') issues.push({ code: 'unknownAntennaType', params: { antenna: name, value: typeText } });
+  if (type === 'other')
+    issues.push({ code: 'unknownAntennaType', params: { antenna: name, value: typeText } });
   let length: number | null = r.number('Length', 0, 0);
   if (length > 100) {
     issues.push({ code: 'implausibleLength', params: { antenna: name, value: length } });
@@ -71,14 +106,25 @@ function readAntenna(general: Section, h: (d: number) => string | undefined, v: 
   // Delphi counts the horizontal angle counter-clockwise; the application counts it clockwise.
   const ccw = readPattern(h, name, 'H', issues);
   return {
-    id: newId(), name, manufacturer: '', type, gainDbi,
+    id: newId(),
+    name,
+    manufacturer: '',
+    type,
+    gainDbi,
     horizontalBeamwidthDeg: wh > 0 && wh <= 360 ? wh : null,
     verticalBeamwidthDeg: wv > 0 && wv <= 360 ? wv : null,
-    largestDimensionM: length ? length : null, vswr,
+    largestDimensionM: length ? length : null,
+    vswr,
     polarization: polarizations[r.number('Polarization', 0)] ?? 'vertical',
     horizontalPattern: ccw.map((_, i) => ccw[(360 - i) % 360]!),
     verticalPattern: readPattern(v, name, 'V', issues),
-    provenance: { status: 'unconfirmed', source: 'Sunny (Delphi)', url: '', revision: '', accessedOn: '' },
+    provenance: {
+      status: 'unconfirmed',
+      source: 'Sunny (Delphi)',
+      url: '',
+      revision: '',
+      accessedOn: '',
+    },
   };
 }
 
@@ -89,7 +135,12 @@ export function importAnt(text: string): { antenna: AntennaModel; issues: Import
   const vdd = ini.get('vdd');
   if (!general || !hdd || !vdd) throw new ImportError('notAntennaFile');
   const issues: ImportIssue[] = [];
-  const antenna = readAntenna(general, (d) => hdd.get(String(d)), (d) => vdd.get(String(d)), issues);
+  const antenna = readAntenna(
+    general,
+    (d) => hdd.get(String(d)),
+    (d) => vdd.get(String(d)),
+    issues,
+  );
   return { antenna, issues };
 }
 
@@ -111,7 +162,9 @@ function signalTypeOf(modulation: string): SignalType {
  * `lookup` finds antennas that are not embedded in the file.
  */
 export function importKmp(
-  text: string, convention: LegacyAngleConvention, lookup: (name: string) => AntennaModel | undefined = () => undefined,
+  text: string,
+  convention: LegacyAngleConvention,
+  lookup: (name: string) => AntennaModel | undefined = () => undefined,
 ): { project: Project; issues: ImportIssue[] } {
   const ini = parseIni(text);
   const general = ini.get('general');
@@ -121,9 +174,13 @@ export function importKmp(
   const lines = (key: string) => g.text(key).replaceAll('<br>', '\n');
   const project = createProject(g.text('Name'));
   Object.assign(project.site, {
-    owner: g.text('Owner'), ownership: g.text('Ownership'), location: lines('Location'),
-    ownerAddress: lines('Adress'), commissioningYear: g.text('Year') === '0' ? '' : g.text('Year'),
-    reconstruction: lines('Reconstruction'), operatingHours: g.text('WorkTime'),
+    owner: g.text('Owner'),
+    ownership: g.text('Ownership'),
+    location: lines('Location'),
+    ownerAddress: lines('Adress'),
+    commissioningYear: g.text('Year') === '0' ? '' : g.text('Year'),
+    reconstruction: lines('Reconstruction'),
+    operatingHours: g.text('WorkTime'),
   });
   issues.push({ code: 'positionNeeded', params: {} });
   if (ini.has('map')) issues.push({ code: 'planNotImported', params: {} });
@@ -134,7 +191,12 @@ export function importKmp(
     const r = new Reader(s, `Ant ${i}`, issues);
     const name = r.text('Name');
     const found = s.has('hdd_0')
-      ? readAntenna(s, (d) => s.get(`hdd_${d}`), (d) => s.get(`vdd_${d}`), issues)
+      ? readAntenna(
+          s,
+          (d) => s.get(`hdd_${d}`),
+          (d) => s.get(`vdd_${d}`),
+          issues,
+        )
       : lookup(name);
     if (!found) {
       issues.push({ code: 'antennaMissing', params: { antenna: name } });
@@ -153,28 +215,42 @@ export function importKmp(
       const c = new Reader(cs, `Ant ${i} Chan ${j}`, issues);
       const frequencyMHz = c.number('Frequency', 0, 0);
       if (frequencyMHz === 0) {
-        issues.push({ code: 'invalidNumber', params: { where: `Ant ${i} Chan ${j}`, field: 'Frequency', value: '0' } });
+        issues.push({
+          code: 'invalidNumber',
+          params: { where: `Ant ${i} Chan ${j}`, field: 'Frequency', value: '0' },
+        });
         continue;
       }
       const modulation = c.text('Modulation');
       channels.push({
-        id: newId(), enabled: c.text('State') === '1', frequencyMHz, powerW: c.number('Power', 0, 0),
-        signalType: signalTypeOf(modulation), modulation: modulation.replace(/^#/, ''),
+        id: newId(),
+        enabled: c.text('State') === '1',
+        frequencyMHz,
+        powerW: c.number('Power', 0, 0),
+        signalType: signalTypeOf(modulation),
+        modulation: modulation.replace(/^#/, ''),
       });
     }
     project.installations.push({
-      id: newId(), enabled: r.text('State') === '1', color: legacyColor(r.number('Color', 0)),
-      antenna: found, distanceM: r.number('Distance', 0, 0),
+      id: newId(),
+      enabled: r.text('State') === '1',
+      color: legacyColor(r.number('Color', 0)),
+      antenna: found,
+      distanceM: r.number('Distance', 0, 0),
       positionAzimuthDeg: legacyAzimuthToTrue(r.number('AntAngle', 0), convention),
       heightM: r.number('Height', 0, 0),
       radiationAzimuthDeg: legacyAzimuthToTrue(r.number('RadAngle', 0), convention),
-      mechanicalTiltDeg: tilt, feederName: r.text('FiderName'),
-      feederLossDbPerM: r.number('FiderLoss', 0, 0), feederLengthM: r.number('FiderLength', 0, 0),
-      transmitterName: r.text('TransName'), combinerLossDb: r.number('CombinerLoss', 0, 0),
-      jumperCount: Math.round(r.number('JumpersCount', 0, 0)), jumperLossDb: r.number('JumperLoss', 0, 0),
-      additionalLossDb: r.number('MiscLoss', 0, 0), channels,
+      mechanicalTiltDeg: tilt,
+      feederName: r.text('FiderName'),
+      feederLossDbPerM: r.number('FiderLoss', 0, 0),
+      feederLengthM: r.number('FiderLength', 0, 0),
+      transmitterName: r.text('TransName'),
+      combinerLossDb: r.number('CombinerLoss', 0, 0),
+      jumperCount: Math.round(r.number('JumpersCount', 0, 0)),
+      jumperLossDb: r.number('JumperLoss', 0, 0),
+      additionalLossDb: r.number('MiscLoss', 0, 0),
+      channels,
     });
   }
   return { project, issues };
 }
-

@@ -23,10 +23,15 @@ export async function openProjectFile(file: File): Promise<Project> {
   return storeOpened(deserializeProject(await file.text()));
 }
 
-export async function openDelphiProject(file: File, angles: LegacyAngleConvention): Promise<{ project: Project; issues: ImportIssue[] }> {
+export async function openDelphiProject(
+  file: File,
+  angles: LegacyAngleConvention,
+): Promise<{ project: Project; issues: ImportIssue[] }> {
   assertSize(file.size);
   const own = await db.antennas.toArray();
   const all = [...own, ...BUILT_IN_ANTENNAS];
-  const { project, issues } = importKmp(decodeCp1251(await file.arrayBuffer()), angles, (name) => all.find((a) => a.name === name));
+  const { project, issues } = importKmp(decodeCp1251(await file.arrayBuffer()), angles, (name) =>
+    all.find((a) => a.name === name),
+  );
   return { project: await storeOpened(project), issues };
 }

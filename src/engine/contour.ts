@@ -163,7 +163,11 @@ export interface Outline {
 
 /** Finds the occupied part of `box` with a coarse pass, then outlines it with a fine one. */
 export function outline(
-  f: Field, box: Box, accuracyM: number, seeds: Point[] = [], onProgress?: Progress,
+  f: Field,
+  box: Box,
+  accuracyM: number,
+  seeds: Point[] = [],
+  onProgress?: Progress,
 ): Outline {
   const w = box.maxX - box.minX;
   const h = box.maxY - box.minY;
@@ -174,8 +178,12 @@ export function outline(
   let maxAt = coarse.maxAt;
   const add = (x: number, y: number) => {
     occ = occ
-      ? { minX: Math.min(occ.minX, x), maxX: Math.max(occ.maxX, x),
-          minY: Math.min(occ.minY, y), maxY: Math.max(occ.maxY, y) }
+      ? {
+          minX: Math.min(occ.minX, x),
+          maxX: Math.max(occ.maxX, x),
+          minY: Math.min(occ.minY, y),
+          maxY: Math.max(occ.maxY, y),
+        }
       : { minX: x, maxX: x, minY: y, maxY: y };
   };
   for (let j = 0; j <= coarse.ny; j++)
@@ -211,8 +219,10 @@ export function outline(
   const o: Box = occ;
   const m = coarseStep * 1.5;
   const fineBox = {
-    minX: Math.max(box.minX, o.minX - m), maxX: Math.min(box.maxX, o.maxX + m),
-    minY: Math.max(box.minY, o.minY - m), maxY: Math.min(box.maxY, o.maxY + m),
+    minX: Math.max(box.minX, o.minX - m),
+    maxX: Math.min(box.maxX, o.maxX + m),
+    minY: Math.max(box.minY, o.minY - m),
+    maxY: Math.min(box.maxY, o.maxY + m),
   };
   const size = Math.max(fineBox.maxX - fineBox.minX, fineBox.maxY - fineBox.minY);
   const stepM = Math.max(accuracyM, size / MAX_CELLS);

@@ -1,13 +1,19 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
-const STYLE = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef' } }] };
+const STYLE = {
+  version: 8,
+  sources: {},
+  layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#eef' } }],
+};
 
 /** No test may contact a real map service. */
 async function offlineMap(page: Page, works = true) {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.route(/^https?:\/\/(?!localhost)/, (r) => (works && r.request().url().includes('/styles/liberty') ? r.fulfill({ json: STYLE }) : r.abort()));
+  await page.route(/^https?:\/\/(?!localhost)/, (r) =>
+    works && r.request().url().includes('/styles/liberty') ? r.fulfill({ json: STYLE }) : r.abort(),
+  );
   return errors;
 }
 
@@ -34,35 +40,62 @@ test('from an empty browser to saved documents in both languages', async ({ page
   await page.getByRole('button', { name: 'Calculate', exact: true }).click();
   await expect(page.getByText(/^up to [\d.]+ m at an azimuth/)).toBeVisible();
   await page.getByRole('tab', { name: 'Document' }).click();
-  for (const [language, title] of [['English', 'RF EXPOSURE ASSESSMENT REPORT'], ['Русский', 'САНИТАРНЫЙ ПАСПОРТ']] as const) {
+  for (const [language, title] of [
+    ['English', 'RF EXPOSURE ASSESSMENT REPORT'],
+    ['Русский', 'САНИТАРНЫЙ ПАСПОРТ'],
+  ] as const) {
     await page.getByRole('radiogroup', { name: 'Document language' }).getByText(language).click();
     await page.getByRole('button', { name: 'Prepare the document' }).click();
     await expect(page.getByRole('article')).toContainText(title, { timeout: 30_000 });
     await expect(page.getByRole('article').getByText(/OpenStreetMap contributors/)).toBeVisible();
-    for (const [format, magic] of [['DOCX', 'PK'], ['PDF', '%PDF']] as const) {
-      const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: `Save ${format}` }).click()]);
+    for (const [format, magic] of [
+      ['DOCX', 'PK'],
+      ['PDF', '%PDF'],
+    ] as const) {
+      const [file] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: `Save ${format}` }).click(),
+      ]);
       const data = await readFile(await file.path());
       expect(data.subarray(0, magic.length).toString()).toBe(magic);
       expect(data.length).toBeGreaterThan(50_000);
-      if (process.env['KEEP_DOCS']) await file.saveAs(`${process.env['KEEP_DOCS']}/${language}-${test.info().project.name}.${format.toLowerCase()}`);
+      if (process.env['KEEP_DOCS'])
+        await file.saveAs(
+          `${process.env['KEEP_DOCS']}/${language}-${test.info().project.name}.${format.toLowerCase()}`,
+        );
     }
   }
   await expect(page.getByText('Project data has not changed')).toHaveCount(4);
   expect(errors).toEqual([]);
 });
 
-test('work survives a reload and the project moves between browsers as a file', async ({ page, browser }) => {
+test('work survives a reload and the project moves between browsers as a file', async ({
+  page,
+  browser,
+}) => {
   await offlineMap(page);
   await newProject(page);
   await expect(page.getByText('Saved in this browser')).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel('Power, W: Channel 1').or(page.getByRole('button', { name: /^Edit: 1\. A6/ })).first()).toBeVisible();
-  const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save to a file' }).click()]);
+  await expect(
+    page
+      .getByLabel('Power, W: Channel 1')
+      .or(page.getByRole('button', { name: /^Edit: 1\. A6/ }))
+      .first(),
+  ).toBeVisible();
+  const [file] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Save to a file' }).click(),
+  ]);
   const other = await (await browser.newContext({ locale: 'ru-RU' })).newPage();
   await offlineMap(other);
   await other.goto('/');
   await expect(other.getByRole('heading', { name: 'Проекты' })).toBeVisible();
-  await other.locator('input[type=file]').setInputFiles({ name: 'x.sunny.json', mimeType: 'application/json', buffer: await readFile(await file.path()) });
+  await other.locator('input[type=file]').setInputFiles({
+    name: 'x.sunny.json',
+    mimeType: 'application/json',
+    buffer: await readFile(await file.path()),
+  });
   await expect(other.getByLabel('Наименование ПРТО')).toHaveValue('Tower 5');
 });
 

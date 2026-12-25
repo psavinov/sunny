@@ -15,15 +15,27 @@ const ProjectPage = lazy(() => import('../features/projects/ProjectPage'));
 
 function NotFound() {
   const { t } = useT();
-  return <p>{t('common.notFound')}. <Link to="/">{t('nav.projects')}</Link></p>;
+  return (
+    <p>
+      {t('common.notFound')}. <Link to="/">{t('nav.projects')}</Link>
+    </p>
+  );
 }
 
 export const routes: RouteObject[] = [
   {
-    path: '/', element: <Shell />,
+    path: '/',
+    element: <Shell />,
     children: [
       { index: true, element: <ProjectList /> },
-      { path: 'project/:id/:tab?/:mode?', element: <Suspense fallback={<Loader />}><ProjectPage /></Suspense> },
+      {
+        path: 'project/:id/:tab?/:mode?',
+        element: (
+          <Suspense fallback={<Loader />}>
+            <ProjectPage />
+          </Suspense>
+        ),
+      },
       { path: 'catalogue', element: <CataloguePage /> },
       { path: 'references', element: <ReferencesPage /> },
       { path: 'settings', element: <SettingsPage /> },
@@ -38,11 +50,25 @@ const theme = createTheme({ primaryShade: 8 });
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const language = usePreferences((s) => s.language);
-  useEffect(() => { void setLanguage(language); }, [language]);
-  return <MantineProvider theme={theme} defaultColorScheme="auto" env={import.meta.env.MODE === 'test' ? 'test' : 'default'}><ErrorBoundary>{children}</ErrorBoundary></MantineProvider>;
+  useEffect(() => {
+    void setLanguage(language);
+  }, [language]);
+  return (
+    <MantineProvider
+      theme={theme}
+      defaultColorScheme="auto"
+      env={import.meta.env.MODE === 'test' ? 'test' : 'default'}
+    >
+      <ErrorBoundary>{children}</ErrorBoundary>
+    </MantineProvider>
+  );
 }
 
 /** Hash routes work on any static host without server rules. */
 export function App() {
-  return <Providers><RouterProvider router={createHashRouter(routes)} /></Providers>;
+  return (
+    <Providers>
+      <RouterProvider router={createHashRouter(routes)} />
+    </Providers>
+  );
 }

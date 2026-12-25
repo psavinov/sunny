@@ -2,10 +2,26 @@ import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 import { sampleProject } from '../../tests/fixtures';
 import { DEFAULT_PROFILE } from '../domain/norms';
-import { fromBeamwidth, mirror, normalize, omni, rotate, smooth, symmetric } from '../domain/patterns';
+import {
+  fromBeamwidth,
+  mirror,
+  normalize,
+  omni,
+  rotate,
+  smooth,
+  symmetric,
+} from '../domain/patterns';
 import { beamwidthDeg } from '../data/msi';
 import { runTask } from '../engine';
-import { chooseScale, lonLatToPolar, metresPerDegree, polarToLonLat, toLonLat, toXY, zoomForScale } from './geo';
+import {
+  chooseScale,
+  lonLatToPolar,
+  metresPerDegree,
+  polarToLonLat,
+  toLonLat,
+  toXY,
+  zoomForScale,
+} from './geo';
 import { findAddress } from './geocode';
 import { directionCollection, zoneCollection } from './layers';
 
@@ -22,12 +38,20 @@ describe('coordinates', () => {
     expect(polarToLonLat(moscow, 1000, 0)[1]).toBeGreaterThan(moscow.latitude);
   });
   it('round-trips within 1 cm at 5 km', () =>
-    fc.assert(fc.property(fc.double({ min: 1, max: 5000, noNaN: true }), fc.integer({ min: 0, max: 359 }), fc.integer({ min: -70, max: 70 }), fc.integer({ min: -180, max: 180 }), (d, a, latitude, longitude) => {
-      const o = { latitude, longitude };
-      expect(lonLatToPolar(o, polarToLonLat(o, d, a)).distanceM).toBeCloseTo(d, 1);
-      const p = toXY(o, toLonLat(o, 300, -400));
-      expect(Math.hypot(p.x - 300, p.y + 400)).toBeLessThan(0.01);
-    })));
+    fc.assert(
+      fc.property(
+        fc.double({ min: 1, max: 5000, noNaN: true }),
+        fc.integer({ min: 0, max: 359 }),
+        fc.integer({ min: -70, max: 70 }),
+        fc.integer({ min: -180, max: 180 }),
+        (d, a, latitude, longitude) => {
+          const o = { latitude, longitude };
+          expect(lonLatToPolar(o, polarToLonLat(o, d, a)).distanceM).toBeCloseTo(d, 1);
+          const p = toXY(o, toLonLat(o, 300, -400));
+          expect(Math.hypot(p.x - 300, p.y + 400)).toBeLessThan(0.01);
+        },
+      ),
+    ));
   it('scale and zoom fit', () => {
     expect(2 ** zoomForScale(1, 0) * 512).toBeCloseTo(2 * Math.PI * 6378137, 0);
     expect(chooseScale(63, 140)).toBe(2000);
@@ -38,13 +62,18 @@ describe('coordinates', () => {
 describe('layers', () => {
   it('zones become closed polygons at the right place', () => {
     const p = sampleProject();
-    const zones = runTask({ installations: p.installations, controlPoints: [], profile: DEFAULT_PROFILE, accuracyM: 1 }, { kind: 'zones' });
+    const zones = runTask(
+      { installations: p.installations, controlPoints: [], profile: DEFAULT_PROFILE, accuracyM: 1 },
+      { kind: 'zones' },
+    );
     const c = zoneCollection(moscow, zones);
     expect(c.features.map((f) => f.properties!['zone'])).toEqual(['restriction', 'protection']);
     const g = c.features[0]!.geometry;
     if (g.type !== 'MultiPolygon') throw new Error('type');
     for (const ring of g.coordinates.flat()) expect(ring[0]).toEqual(ring.at(-1));
-    const far = Math.max(...g.coordinates.flat(2).map((x) => lonLatToPolar(moscow, x as [number, number]).distanceM));
+    const far = Math.max(
+      ...g.coordinates.flat(2).map((x) => lonLatToPolar(moscow, x as [number, number]).distanceM),
+    );
     expect(far).toBeCloseTo(zones.restrictionZone.maxDistanceM, 0);
   });
   it('directions follow the azimuth of enabled antennas', () => {
@@ -54,14 +83,20 @@ describe('layers', () => {
     expect(c.features).toHaveLength(1);
     const g = c.features[0]!.geometry;
     if (g.type !== 'LineString') throw new Error('type');
-    expect(lonLatToPolar(moscow, g.coordinates[1] as [number, number]).azimuthDeg).toBeCloseTo(120, 3);
+    expect(lonLatToPolar(moscow, g.coordinates[1] as [number, number]).azimuthDeg).toBeCloseTo(
+      120,
+      3,
+    );
   });
 });
 
 describe('address search', () => {
   it('waits between requests, caches, and sends only the text and language', async () => {
     vi.useFakeTimers();
-    const get = vi.fn(async (_u: unknown) => new Response(JSON.stringify([{ display_name: 'A', lat: '1.5', lon: '2.5' }])));
+    const get = vi.fn(
+      async (_u: unknown) =>
+        new Response(JSON.stringify([{ display_name: 'A', lat: '1.5', lon: '2.5' }])),
+    );
     const call = (q: string) => findAddress(q, 'ru', get as unknown as typeof fetch);
     expect(await call('  ')).toEqual([]);
     expect(await call('first')).toEqual([{ label: 'A', latitude: 1.5, longitude: 2.5 }]);
@@ -72,11 +107,18 @@ describe('address search', () => {
     await second;
     await call('first');
     expect(get).toHaveBeenCalledTimes(2);
-    expect([...(get.mock.calls[0]![0] as URL).searchParams.keys()]).toEqual(['q', 'format', 'limit', 'accept-language']);
+    expect([...(get.mock.calls[0]![0] as URL).searchParams.keys()]).toEqual([
+      'q',
+      'format',
+      'limit',
+      'accept-language',
+    ]);
     vi.useRealTimers();
   });
   it('reports a refused request', async () => {
-    await expect(findAddress('x', 'en', (async () => new Response('', { status: 429 })) as typeof fetch)).rejects.toThrow('429');
+    await expect(
+      findAddress('x', 'en', (async () => new Response('', { status: 429 })) as typeof fetch),
+    ).rejects.toThrow('429');
   });
 });
 

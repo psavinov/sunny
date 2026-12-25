@@ -8,10 +8,16 @@ type Json = Record<string, unknown>;
 /** migrations[n] converts version n to n + 1. */
 export const migrations: Record<number, (p: Json) => Json> = {};
 
-const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isObject = (v: unknown): v is Json =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
 
-export function migrate(data: unknown, steps = migrations, target = PROJECT_SCHEMA_VERSION): unknown {
-  if (!isObject(data) || typeof data['schemaVersion'] !== 'number') throw new ImportError('invalidProject', { path: 'schemaVersion' });
+export function migrate(
+  data: unknown,
+  steps = migrations,
+  target = PROJECT_SCHEMA_VERSION,
+): unknown {
+  if (!isObject(data) || typeof data['schemaVersion'] !== 'number')
+    throw new ImportError('invalidProject', { path: 'schemaVersion' });
   let p = data;
   let v = data['schemaVersion'];
   if (v > target) throw new ImportError('newerVersion', { version: v });
@@ -28,7 +34,8 @@ export function serializeProject(project: Project): string {
 }
 
 export function assertSize(bytes: number): void {
-  if (bytes > MAX_FILE_BYTES) throw new ImportError('fileTooLarge', { maxMb: MAX_FILE_BYTES / 1024 / 1024 });
+  if (bytes > MAX_FILE_BYTES)
+    throw new ImportError('fileTooLarge', { maxMb: MAX_FILE_BYTES / 1024 / 1024 });
 }
 
 export function parseStored(data: unknown): Project {
@@ -45,11 +52,19 @@ export function deserializeProject(text: string): Project {
   } catch {
     throw new ImportError('invalidJson');
   }
-  if (!isObject(data) || data['format'] !== FORMAT) throw new ImportError('invalidProject', { path: 'format' });
+  if (!isObject(data) || data['format'] !== FORMAT)
+    throw new ImportError('invalidProject', { path: 'format' });
   return parseStored(data['project']);
 }
 
 export function safeFileName(name: string, fallback: string): string {
-  const cleaned = Array.from(name).map((c) => (c < ' ' || '<>:"/\\|?*'.includes(c) ? '_' : c)).join('');
-  return cleaned.trim().replace(/[. ]+$/, '').slice(0, 100) || fallback;
+  const cleaned = Array.from(name)
+    .map((c) => (c < ' ' || '<>:"/\\|?*'.includes(c) ? '_' : c))
+    .join('');
+  return (
+    cleaned
+      .trim()
+      .replace(/[. ]+$/, '')
+      .slice(0, 100) || fallback
+  );
 }

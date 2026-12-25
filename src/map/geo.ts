@@ -2,7 +2,10 @@ import type { Feature, FeatureCollection } from 'geojson';
 import { DEG, polarToXY, xyToPolar } from '../domain/angles';
 import type { Polygon } from '../engine';
 
-export interface LatLon { latitude: number; longitude: number }
+export interface LatLon {
+  latitude: number;
+  longitude: number;
+}
 const A = 6378137;
 const E2 = 0.00669437999014;
 
@@ -10,7 +13,10 @@ const E2 = 0.00669437999014;
 export function metresPerDegree(latitude: number): { lat: number; lon: number } {
   const s = Math.sin(latitude * DEG);
   const w = 1 - E2 * s * s;
-  return { lat: ((A * (1 - E2)) / w ** 1.5) * DEG, lon: (A / Math.sqrt(w)) * Math.cos(latitude * DEG) * DEG };
+  return {
+    lat: ((A * (1 - E2)) / w ** 1.5) * DEG,
+    lon: (A / Math.sqrt(w)) * Math.cos(latitude * DEG) * DEG,
+  };
 }
 
 /** Local plane with x to the east and y to the north. Exact enough within several kilometres. */
@@ -20,9 +26,15 @@ export function toLonLat(origin: LatLon, x: number, y: number): [number, number]
   return [origin.longitude + x / metresPerDegree((origin.latitude + lat) / 2).lon, lat];
 }
 
-export function toXY(origin: LatLon, [lon, lat]: readonly [number, number]): { x: number; y: number } {
+export function toXY(
+  origin: LatLon,
+  [lon, lat]: readonly [number, number],
+): { x: number; y: number } {
   const m = metresPerDegree((origin.latitude + lat) / 2);
-  return { x: (((lon - origin.longitude + 540) % 360) - 180) * m.lon, y: (lat - origin.latitude) * m.lat };
+  return {
+    x: (((lon - origin.longitude + 540) % 360) - 180) * m.lon,
+    y: (lat - origin.latitude) * m.lat,
+  };
 }
 
 export const polarToLonLat = (origin: LatLon, distanceM: number, azimuthDeg: number) => {
@@ -41,17 +53,30 @@ export const pathLength = (path: readonly (readonly [number, number])[]) =>
     return sum + Math.hypot(x, y);
   }, 0);
 
-export function polygonFeature(origin: LatLon, polygons: Polygon[], properties: Record<string, string | number>): Feature {
+export function polygonFeature(
+  origin: LatLon,
+  polygons: Polygon[],
+  properties: Record<string, string | number>,
+): Feature {
   return {
-    type: 'Feature', properties,
-    geometry: { type: 'MultiPolygon', coordinates: polygons.map((p) => p.map((r) => closed(r.map(([x, y]) => toLonLat(origin, x, y))))) },
+    type: 'Feature',
+    properties,
+    geometry: {
+      type: 'MultiPolygon',
+      coordinates: polygons.map((p) =>
+        p.map((r) => closed(r.map(([x, y]) => toLonLat(origin, x, y)))),
+      ),
+    },
   };
 }
 function closed(ring: [number, number][]): [number, number][] {
   const [a, b] = [ring[0], ring.at(-1)];
   return a && b && (a[0] !== b[0] || a[1] !== b[1]) ? [...ring, a] : ring;
 }
-export const collection = (features: Feature[]): FeatureCollection => ({ type: 'FeatureCollection', features });
+export const collection = (features: Feature[]): FeatureCollection => ({
+  type: 'FeatureCollection',
+  features,
+});
 
 /** MapLibre uses 512-pixel tiles on a sphere of radius A. */
 export const zoomForScale = (metresPerPixel: number, latitude: number) =>
@@ -66,5 +91,6 @@ export function chooseScale(radiusM: number, sizeMm: number): number {
 
 /** Centimetres and hundredths of a degree are enough for positions taken from a map. */
 export const roundPolar = (p: { distanceM: number; azimuthDeg: number }) => ({
-  distanceM: Math.round(p.distanceM * 100) / 100, azimuthDeg: (Math.round(p.azimuthDeg * 100) / 100) % 360,
+  distanceM: Math.round(p.distanceM * 100) / 100,
+  azimuthDeg: (Math.round(p.azimuthDeg * 100) / 100) % 360,
 });

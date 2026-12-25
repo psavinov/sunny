@@ -2,7 +2,13 @@ import { polarToXY } from '../domain/angles';
 import type { NormProfile } from '../domain/norms';
 import type { Project } from '../domain/schema';
 import { powerBudget, prepare, searchBounds, type ReportAnalysis } from '../engine';
-import { formatAzimuth, formatFrequencyRange, formatNumber, formatSignificant, type Language } from '../i18n/format';
+import {
+  formatAzimuth,
+  formatFrequencyRange,
+  formatNumber,
+  formatSignificant,
+  type Language,
+} from '../i18n/format';
 import { chartDrawing, outlineDrawing, polarDrawing, ZONE_COLORS, type Drawing } from './drawing';
 import en from './text/en.json';
 import ru from './text/ru.json';
@@ -19,9 +25,19 @@ export type Block =
   | { t: 'map'; caption: string; image: MapImage }
   | { t: 'break' };
 
-export interface MapImage { png: Uint8Array; widthMm: number; heightMm: number; scale: number; attribution: string }
+export interface MapImage {
+  png: Uint8Array;
+  widthMm: number;
+  heightMm: number;
+  scale: number;
+  attribution: string;
+}
 
-export interface ReportModel { language: Language; title: string; blocks: Block[] }
+export interface ReportModel {
+  language: Language;
+  title: string;
+  blocks: Block[];
+}
 
 export interface ReportInput {
   project: Project;
@@ -32,7 +48,11 @@ export interface ReportInput {
   map: MapImage | null;
 }
 
-export function translate(language: Language, key: TextKey, params: Record<string, string | number> = {}): string {
+export function translate(
+  language: Language,
+  key: TextKey,
+  params: Record<string, string | number> = {},
+): string {
   return TEXT[language][key].replace(/\{(\w+)\}/g, (_, name: string) => {
     const v = params[name];
     if (v === undefined) throw new Error(`Missing value "${name}" for "${key}"`);
@@ -40,17 +60,28 @@ export function translate(language: Language, key: TextKey, params: Record<strin
   });
 }
 
-export function buildReport({ project, analysis, profile, language, year, map }: ReportInput): ReportModel {
-  const t = (key: TextKey, params?: Record<string, string | number>) => translate(language, key, params);
+export function buildReport({
+  project,
+  analysis,
+  profile,
+  language,
+  year,
+  map,
+}: ReportInput): ReportModel {
+  const t = (key: TextKey, params?: Record<string, string | number>) =>
+    translate(language, key, params);
   const num = (v: number, digits = 2) => formatNumber(v, language, digits);
   const sig = (v: number) => formatSignificant(v, language);
   const on = project.report.sections;
   const site = project.site;
   const rep = project.report;
-  const active = project.installations.filter((i) => i.enabled && i.channels.some((c) => c.enabled));
+  const active = project.installations.filter(
+    (i) => i.enabled && i.channels.some((c) => c.enabled),
+  );
   const blocks: Block[] = [];
   const add = (...b: Block[]) => blocks.push(...b);
-  const item = (label: string, value: string) => add({ t: 'text', bold: label, text: value || '-' });
+  const item = (label: string, value: string) =>
+    add({ t: 'text', bold: label, text: value || '-' });
 
   // Figures and tables are collected first, so that the text can refer to their real numbers.
   let figure = 0;
@@ -64,16 +95,27 @@ export function buildReport({ project, analysis, profile, language, year, map }:
       if (seen.has(antenna.id)) continue;
       seen.add(antenna.id);
       patternFigures.push(
-        { t: 'figure', caption: t('a1.hlin', { n: ++figure, antenna: antenna.name }), drawing: polarDrawing(antenna.horizontalPattern, 'horizontal', 'linear') },
-        { t: 'figure', caption: t('a1.vlin', { n: ++figure, antenna: antenna.name }), drawing: polarDrawing(antenna.verticalPattern, 'vertical', 'linear') },
+        {
+          t: 'figure',
+          caption: t('a1.hlin', { n: ++figure, antenna: antenna.name }),
+          drawing: polarDrawing(antenna.horizontalPattern, 'horizontal', 'linear'),
+        },
+        {
+          t: 'figure',
+          caption: t('a1.vlin', { n: ++figure, antenna: antenna.name }),
+          drawing: polarDrawing(antenna.verticalPattern, 'vertical', 'linear'),
+        },
       );
     }
   }
   const patternRange = figure > 0 ? span(1, figure) : null;
 
-  const units = language === 'ru' ? { m: 'м', v: 'В/м', s: 'мкВт/кв.см' } : { m: 'm', v: 'V/m', s: 'µW/cm²' };
+  const units =
+    language === 'ru' ? { m: 'м', v: 'В/м', s: 'мкВт/кв.см' } : { m: 'm', v: 'V/m', s: 'µW/cm²' };
   const markers = active.map((i, k) => ({
-    ...polarToXY(i.distanceM, i.positionAzimuthDeg), label: String(k + 1), azimuthDeg: i.radiationAzimuthDeg,
+    ...polarToXY(i.distanceM, i.positionAzimuthDeg),
+    label: String(k + 1),
+    azimuthDeg: i.radiationAzimuthDeg,
   }));
   const figures = (make: () => Block[]): { blocks: Block[]; range: string | null } => {
     const from = figure + 1;
@@ -89,8 +131,14 @@ export function buildReport({ project, analysis, profile, language, year, map }:
         t: 'figure',
         caption: t('f.hs', { n: ++figure, heights: group.map((g) => num(g.heightM)).join('; ') }),
         drawing: outlineDrawing({
-          layers: group.map((g) => ({ label: `H = ${num(g.heightM)} ${units.m}`, polygons: g.outline.polygons })),
-          markers, xLabel: `X, ${units.m}`, yLabel: `Y, ${units.m}`, format: num,
+          layers: group.map((g) => ({
+            label: `H = ${num(g.heightM)} ${units.m}`,
+            polygons: g.outline.polygons,
+          })),
+          markers,
+          xLabel: `X, ${units.m}`,
+          yLabel: `Y, ${units.m}`,
+          format: num,
         }),
       });
     }
@@ -99,11 +147,17 @@ export function buildReport({ project, analysis, profile, language, year, map }:
   const vertical = figures(() =>
     on.verticalSections
       ? analysis.vertical.map((v) => ({
-          t: 'figure', caption: t('f.vs', { n: ++figure, azimuth: num(v.azimuthDeg) }),
+          t: 'figure',
+          caption: t('f.vs', { n: ++figure, azimuth: num(v.azimuthDeg) }),
           drawing: outlineDrawing({
             layers: [{ label: t('zone.bhz'), polygons: v.outline.polygons }],
-            ground: { levelM: profile.groundLevelHeightM, label: `${num(profile.groundLevelHeightM)} ${units.m}` },
-            xLabel: `R, ${units.m}`, yLabel: `H, ${units.m}`, format: num,
+            ground: {
+              levelM: profile.groundLevelHeightM,
+              label: `${num(profile.groundLevelHeightM)} ${units.m}`,
+            },
+            xLabel: `R, ${units.m}`,
+            yLabel: `H, ${units.m}`,
+            format: num,
           }),
         }))
       : [],
@@ -122,9 +176,18 @@ export function buildReport({ project, analysis, profile, language, year, map }:
                 t: 'figure',
                 caption: `${t('f.chart', { n: ++figure, azimuth: num(c.azimuthDeg) })}. ${t('f.band', { range: formatFrequencyRange(band.fromMHz, band.toMHz, language) })}`,
                 drawing: chartDrawing({
-                  series, limit: limit.quantity === 'S' ? limit.limitUwPerCm2 : limit.quantity === 'E' ? limit.limitVPerM : null,
-                  limitLabel: t('zone.limit'), xLabel: `R, ${units.m}`, yLabel: unit,
-                  heightLabel: (h) => `H=${num(h)} ${units.m}`, format: sig,
+                  series,
+                  limit:
+                    limit.quantity === 'S'
+                      ? limit.limitUwPerCm2
+                      : limit.quantity === 'E'
+                        ? limit.limitVPerM
+                        : null,
+                  limitLabel: t('zone.limit'),
+                  xLabel: `R, ${units.m}`,
+                  yLabel: unit,
+                  heightLabel: (h) => `H=${num(h)} ${units.m}`,
+                  format: sig,
                 }),
               },
             ];
@@ -137,7 +200,8 @@ export function buildReport({ project, analysis, profile, language, year, map }:
   add(
     { t: 'heading', level: 0, text: t('title'), align: 'center' },
     { t: 'heading', level: 1, text: site.name, align: 'center' },
-    { t: 'text', text: String(year), align: 'center' }, { t: 'break' },
+    { t: 'text', text: String(year), align: 'center' },
+    { t: 'break' },
     { t: 'heading', level: 1, text: t('heading'), align: 'center' },
   );
   item(t('item1'), site.owner);
@@ -159,11 +223,28 @@ export function buildReport({ project, analysis, profile, language, year, map }:
   if (active.length === 0) add({ t: 'text', text: t('item10.none') });
   else
     add({
-      t: 'table', caption: '',
-      head: ['№', t('item10.name'), t('item10.power'), t('item10.count'), t('item10.freq'), t('item10.mod'), t('item10.owner')],
+      t: 'table',
+      caption: '',
+      head: [
+        '№',
+        t('item10.name'),
+        t('item10.power'),
+        t('item10.count'),
+        t('item10.freq'),
+        t('item10.mod'),
+        t('item10.owner'),
+      ],
       rows: active.map((i, k) => [
-        String(k + 1), i.transmitterName || '-', powers(i), count(i), freqs(i),
-        [...new Set(i.channels.filter((c) => c.enabled).map((c) => c.modulation || t('item10.unset')))].join('; '),
+        String(k + 1),
+        i.transmitterName || '-',
+        powers(i),
+        count(i),
+        freqs(i),
+        [
+          ...new Set(
+            i.channels.filter((c) => c.enabled).map((c) => c.modulation || t('item10.unset')),
+          ),
+        ].join('; '),
         site.ownership || '-',
       ]),
     });
@@ -171,44 +252,91 @@ export function buildReport({ project, analysis, profile, language, year, map }:
   if (active.length === 0) add({ t: 'text', text: t('item11.none') });
   else
     add({
-      t: 'table', caption: '',
-      head: ['№', t('item11.name'), t('item11.gain'), t('item11.hbw'), t('item11.vbw'), t('item11.az'), t('item11.tx')],
+      t: 'table',
+      caption: '',
+      head: [
+        '№',
+        t('item11.name'),
+        t('item11.gain'),
+        t('item11.hbw'),
+        t('item11.vbw'),
+        t('item11.az'),
+        t('item11.tx'),
+      ],
       rows: active.map((i, k) => [
-        String(k + 1), i.antenna.name, num(i.antenna.gainDbi),
+        String(k + 1),
+        i.antenna.name,
+        num(i.antenna.gainDbi),
         i.antenna.horizontalBeamwidthDeg === null ? '-' : num(i.antenna.horizontalBeamwidthDeg, 1),
         i.antenna.verticalBeamwidthDeg === null ? '-' : num(i.antenna.verticalBeamwidthDeg, 1),
-        num(i.radiationAzimuthDeg, 1), i.transmitterName || '-',
+        num(i.radiationAzimuthDeg, 1),
+        i.transmitterName || '-',
       ]),
     });
-  const unconfirmed = [...new Set(active.filter((i) => i.antenna.provenance.status === 'unconfirmed').map((i) => i.antenna.name))];
-  if (unconfirmed.length > 0) add({ t: 'text', indent: true, text: t('item11.unconfirmed', { names: unconfirmed.join('; ') }) });
-  if (patternRange) add({ t: 'text', indent: true, text: t('item11.patterns', { range: patternRange }) });
+  const unconfirmed = [
+    ...new Set(
+      active
+        .filter((i) => i.antenna.provenance.status === 'unconfirmed')
+        .map((i) => i.antenna.name),
+    ),
+  ];
+  if (unconfirmed.length > 0)
+    add({
+      t: 'text',
+      indent: true,
+      text: t('item11.unconfirmed', { names: unconfirmed.join('; ') }),
+    });
+  if (patternRange)
+    add({ t: 'text', indent: true, text: t('item11.patterns', { range: patternRange }) });
 
   add({ t: 'text', text: t('item12') });
   for (const b of [...profile.bands].reverse()) {
     const range = formatFrequencyRange(b.fromMHz, b.toMHz, language);
-    const limit = b.limit.quantity === 'S' ? `${num(b.limit.limitUwPerCm2)} ${units.s}`
-      : b.limit.quantity === 'E' ? `${num(b.limit.limitVPerM)} ${units.v}`
-      : `${num(b.limit.a)}·f^(${num(b.limit.b)}) ${units.v}`;
+    const limit =
+      b.limit.quantity === 'S'
+        ? `${num(b.limit.limitUwPerCm2)} ${units.s}`
+        : b.limit.quantity === 'E'
+          ? `${num(b.limit.limitVPerM)} ${units.v}`
+          : `${num(b.limit.a)}·f^(${num(b.limit.b)}) ${units.v}`;
     add({ t: 'text', indent: true, text: t('limit', { limit, range }) });
   }
 
   const z = analysis.zones;
-  const size = (zone: typeof z.protectionZone) => ({ distance: num(zone.maxDistanceM, 1), azimuth: formatAzimuth(zone.maxAzimuthDeg, language) });
+  const size = (zone: typeof z.protectionZone) => ({
+    distance: num(zone.maxDistanceM, 1),
+    azimuth: formatAzimuth(zone.maxAzimuthDeg, language),
+  });
   add(
-    { t: 'text', text: t('item13') }, { t: 'text', text: t('item13.lead') },
-    { t: 'text', indent: true, text: t('item13.r1', { maxAt2m: sig(Math.max(0.001, z.groundMax.sUwPerCm2)) }) },
+    { t: 'text', text: t('item13') },
+    { t: 'text', text: t('item13.lead') },
+    {
+      t: 'text',
+      indent: true,
+      text: t('item13.r1', { maxAt2m: sig(Math.max(0.001, z.groundMax.sUwPerCm2)) }),
+    },
   );
   if (z.protectionZone.exists)
-    add({ t: 'text', indent: true, text: `${t('item13.r2yes')} ${t('item13.r2size', size(z.protectionZone))}` });
+    add({
+      t: 'text',
+      indent: true,
+      text: `${t('item13.r2yes')} ${t('item13.r2size', size(z.protectionZone))}`,
+    });
   else add({ t: 'text', indent: true, text: t('item13.r2no') });
   const h = z.hazardHeights;
-  add({ t: 'text', indent: true, text: h ? t('item13.r3', { zMin: num(h.minM, 1), zMax: num(h.maxM, 1) }) : t('item13.r3no') });
   add({
-    t: 'text', indent: true,
-    text: !z.restrictionZone.exists || !h ? t('item13.r4no')
-      : h.minM > profile.groundLevelHeightM ? t('item13.r4', { zMin: num(h.minM, 1), ...size(z.restrictionZone) })
-      : t('item13.r4low', size(z.restrictionZone)),
+    t: 'text',
+    indent: true,
+    text: h ? t('item13.r3', { zMin: num(h.minM, 1), zMax: num(h.maxM, 1) }) : t('item13.r3no'),
+  });
+  add({
+    t: 'text',
+    indent: true,
+    text:
+      !z.restrictionZone.exists || !h
+        ? t('item13.r4no')
+        : h.minM > profile.groundLevelHeightM
+          ? t('item13.r4', { zMin: num(h.minM, 1), ...size(z.restrictionZone) })
+          : t('item13.r4low', size(z.restrictionZone)),
   });
   if (on.sitePlan) add({ t: 'text', text: t('item13.plan') });
 
@@ -216,45 +344,126 @@ export function buildReport({ project, analysis, profile, language, year, map }:
   for (const k of ['protect.p1', 'protect.p2', 'protect.p3', 'protect.p4', 'protect.p5'] as const)
     add({ t: 'text', indent: true, text: t(k) });
   add({ t: 'text', bold: t('apps'), text: '' });
-  for (const k of ['apps.1', 'apps.2', 'apps.3'] as const) add({ t: 'text', indent: true, text: t(k) });
+  for (const k of ['apps.1', 'apps.2', 'apps.3'] as const)
+    add({ t: 'text', indent: true, text: t(k) });
   const line = '____________________';
   const company = rep.company || line;
   add(
-    { t: 'text', text: t('sign.by', { company, city: rep.city || line, registration: rep.registration || line }) },
+    {
+      t: 'text',
+      text: t('sign.by', {
+        company,
+        city: rep.city || line,
+        registration: rep.registration || line,
+      }),
+    },
     { t: 'text', bold: t('sign.lead'), text: `${line} ${rep.projectManager}` },
     { t: 'text', bold: t('sign.engineer'), text: `${line} ${rep.leadEngineer}` },
     { t: 'text', bold: t('sign.director', { company }), text: `${line} ${rep.director}` },
   );
 
   if (patternFigures.length > 0) {
-    add({ t: 'break' }, { t: 'heading', level: 2, text: t('appendix1'), align: 'right' }, { t: 'heading', level: 1, text: t('a1.title'), align: 'center' }, ...patternFigures);
+    add(
+      { t: 'break' },
+      { t: 'heading', level: 2, text: t('appendix1'), align: 'right' },
+      { t: 'heading', level: 1, text: t('a1.title'), align: 'center' },
+      ...patternFigures,
+    );
   }
 
-  add({ t: 'break' }, { t: 'heading', level: 2, text: t('appendix2'), align: 'right' },
-    { t: 'heading', level: 1, text: t('a2.title'), align: 'center' });
+  add(
+    { t: 'break' },
+    { t: 'heading', level: 2, text: t('appendix2'), align: 'right' },
+    { t: 'heading', level: 1, text: t('a2.title'), align: 'center' },
+  );
   if (on.sourceData) add({ t: 'text', text: t('a2.input') });
   add({ t: 'text', text: t('a2.method') });
-  if (language === 'ru') for (const c of profile.citationsRu) add({ t: 'text', indent: true, text: `- ${c}` });
+  if (language === 'ru')
+    for (const c of profile.citationsRu) add({ t: 'text', indent: true, text: `- ${c}` });
   if (horizontal.range) add({ t: 'text', text: t('a2.hs', { range: horizontal.range }) });
-  if (vertical.range) add({ t: 'text', text: t('a2.vs', { azimuths: analysis.vertical.map((v) => num(v.azimuthDeg)).join(', '), range: vertical.range }) });
-  if (charts.range) add({ t: 'text', text: t('a2.charts', { heights: chartHeights.map((v) => num(v)).join(', '), range: charts.range }) });
+  if (vertical.range)
+    add({
+      t: 'text',
+      text: t('a2.vs', {
+        azimuths: analysis.vertical.map((v) => num(v.azimuthDeg)).join(', '),
+        range: vertical.range,
+      }),
+    });
+  if (charts.range)
+    add({
+      t: 'text',
+      text: t('a2.charts', {
+        heights: chartHeights.map((v) => num(v)).join(', '),
+        range: charts.range,
+      }),
+    });
   if (on.tables && analysis.tables.length > 0)
-    add({ t: 'text', text: analysis.tables.length > 1 ? t('a2.tables', { last: analysis.tables.length + 1 }) : t('a2.table') });
+    add({
+      t: 'text',
+      text:
+        analysis.tables.length > 1
+          ? t('a2.tables', { last: analysis.tables.length + 1 })
+          : t('a2.table'),
+    });
 
   table = 1;
   if (on.sourceData) {
     const data = active.map((i) => ({ i, b: powerBudget(i) }));
     add(
-      { t: 'table', caption: `${t('t1.no')} ${t('t1.title')}`,
-        head: [t('t1.antenna'), t('t1.tx'), t('t1.count'), t('item10.power'), t('item10.freq'), t('item11.gain'), t('t1.az'), t('t1.tilt'), t('t1.height')],
-        rows: data.map(({ i }) => [i.antenna.name, i.transmitterName || '-', count(i), powers(i), freqs(i), num(i.antenna.gainDbi), num(i.radiationAzimuthDeg, 1), num(i.mechanicalTiltDeg, 1), num(i.heightM)]) },
-      { t: 'table', caption: t('t1.cont'),
-        head: [t('t1.antenna'), t('t1.feeder'), t('t1.length'), t('t1.att'), t('t1.eff'), t('t1.extra'), t('t1.lossdb'), t('t1.losstimes'), t('t1.input'), t('t1.bhz')],
+      {
+        t: 'table',
+        caption: `${t('t1.no')} ${t('t1.title')}`,
+        head: [
+          t('t1.antenna'),
+          t('t1.tx'),
+          t('t1.count'),
+          t('item10.power'),
+          t('item10.freq'),
+          t('item11.gain'),
+          t('t1.az'),
+          t('t1.tilt'),
+          t('t1.height'),
+        ],
+        rows: data.map(({ i }) => [
+          i.antenna.name,
+          i.transmitterName || '-',
+          count(i),
+          powers(i),
+          freqs(i),
+          num(i.antenna.gainDbi),
+          num(i.radiationAzimuthDeg, 1),
+          num(i.mechanicalTiltDeg, 1),
+          num(i.heightM),
+        ]),
+      },
+      {
+        t: 'table',
+        caption: t('t1.cont'),
+        head: [
+          t('t1.antenna'),
+          t('t1.feeder'),
+          t('t1.length'),
+          t('t1.att'),
+          t('t1.eff'),
+          t('t1.extra'),
+          t('t1.lossdb'),
+          t('t1.losstimes'),
+          t('t1.input'),
+          t('t1.bhz'),
+        ],
         rows: data.map(({ i, b }) => [
-          i.antenna.name, i.feederName || '-', num(i.feederLengthM), num(i.feederLossDbPerM, 4), num(10 ** (-b.mismatchLossDb / 10), 3),
-          num(i.additionalLossDb + i.combinerLossDb + i.jumperCount * i.jumperLossDb), num(b.totalLossDb, 3), num(1 / b.efficiency, 3), num(b.antennaInputPowerW, 3),
+          i.antenna.name,
+          i.feederName || '-',
+          num(i.feederLengthM),
+          num(i.feederLossDbPerM, 4),
+          num(10 ** (-b.mismatchLossDb / 10), 3),
+          num(i.additionalLossDb + i.combinerLossDb + i.jumperCount * i.jumperLossDb),
+          num(b.totalLossDb, 3),
+          num(1 / b.efficiency, 3),
+          num(b.antennaInputPowerW, 3),
           num(searchBounds(prepare([i], profile))?.radiusM ?? 0, 1),
-        ]) },
+        ]),
+      },
     );
   }
   add(...horizontal.blocks, ...vertical.blocks, ...charts.blocks);
@@ -262,7 +471,8 @@ export function buildReport({ project, analysis, profile, language, year, map }:
     add({ t: 'heading', level: 2, text: t('t2.title'), align: 'center' });
     for (const tab of analysis.tables)
       add({
-        t: 'table', caption: t('t2.caption', { n: ++table, azimuth: num(tab.azimuthDeg) }),
+        t: 'table',
+        caption: t('t2.caption', { n: ++table, azimuth: num(tab.azimuthDeg) }),
         head: ['R \\ H', ...tab.heightsM.map((v) => num(v))],
         rows: tab.distancesM.map((d, k) => [num(d), ...tab.rows[k]!.map((c) => sig(c.sUwPerCm2))]),
       });
@@ -271,29 +481,80 @@ export function buildReport({ project, analysis, profile, language, year, map }:
   if (on.controlPoints && project.controlPoints.length > 0)
     add(
       { t: 'heading', level: 2, text: t('cp.title'), align: 'center' },
-      { t: 'table', caption: t('cp.table', { n: ++table }),
-        head: ['№', t('cp.desc'), t('cp.r'), t('cp.h'), t('cp.az'), t('cp.s'), t('cp.ratio'), ...(measured ? [t('cp.measured'), t('cp.difference')] : [])],
+      {
+        t: 'table',
+        caption: t('cp.table', { n: ++table }),
+        head: [
+          '№',
+          t('cp.desc'),
+          t('cp.r'),
+          t('cp.h'),
+          t('cp.az'),
+          t('cp.s'),
+          t('cp.ratio'),
+          ...(measured ? [t('cp.measured'), t('cp.difference')] : []),
+        ],
         rows: project.controlPoints.map((c, k) => {
           const r = analysis.points[k]!;
-          return [String(k + 1), c.description || '-', num(c.distanceM), num(c.heightM), num(c.azimuthDeg, 1), sig(r.sUwPerCm2), sig(r.ratio),
-            ...(measured ? (c.measuredUwPerCm2 === null ? ['-', '-'] : [sig(c.measuredUwPerCm2), r.sUwPerCm2 > 0 ? sig(c.measuredUwPerCm2 / r.sUwPerCm2) : '-']) : [])];
-        }) },
+          return [
+            String(k + 1),
+            c.description || '-',
+            num(c.distanceM),
+            num(c.heightM),
+            num(c.azimuthDeg, 1),
+            sig(r.sUwPerCm2),
+            sig(r.ratio),
+            ...(measured
+              ? c.measuredUwPerCm2 === null
+                ? ['-', '-']
+                : [
+                    sig(c.measuredUwPerCm2),
+                    r.sUwPerCm2 > 0 ? sig(c.measuredUwPerCm2 / r.sUwPerCm2) : '-',
+                  ]
+              : []),
+          ];
+        }),
+      },
     );
 
   if (on.sitePlan) {
-    add({ t: 'break' }, { t: 'heading', level: 2, text: t('a3.no'), align: 'right' },
-      { t: 'heading', level: 1, text: t('a3.title', { site: site.name }), align: 'center' });
-    if (map) add({ t: 'text', text: t('a3.scale', { scale: map.scale }), align: 'center' }, { t: 'map', caption: map.attribution, image: map });
+    add(
+      { t: 'break' },
+      { t: 'heading', level: 2, text: t('a3.no'), align: 'right' },
+      { t: 'heading', level: 1, text: t('a3.title', { site: site.name }), align: 'center' },
+    );
+    if (map)
+      add(
+        { t: 'text', text: t('a3.scale', { scale: map.scale }), align: 'center' },
+        { t: 'map', caption: map.attribution, image: map },
+      );
     else
       add({
-        t: 'figure', caption: '',
+        t: 'figure',
+        caption: '',
         drawing: outlineDrawing({
           layers: [
-            { label: t('zone.rdz'), polygons: z.restrictionZone.polygons, color: ZONE_COLORS.restriction },
-            { label: t('zone.spz'), polygons: z.protectionZone.polygons, color: ZONE_COLORS.protection },
+            {
+              label: t('zone.rdz'),
+              polygons: z.restrictionZone.polygons,
+              color: ZONE_COLORS.restriction,
+            },
+            {
+              label: t('zone.spz'),
+              polygons: z.protectionZone.polygons,
+              color: ZONE_COLORS.protection,
+            },
           ],
-          markers: [...markers, ...project.controlPoints.map((c, k) => ({ ...polarToXY(c.distanceM, c.azimuthDeg), label: `${t('cp.short')} ${k + 1}` }))],
-          xLabel: `X, ${units.m}`, yLabel: `Y, ${units.m}`, format: num,
+          markers: [
+            ...markers,
+            ...project.controlPoints.map((c, k) => ({
+              ...polarToXY(c.distanceM, c.azimuthDeg),
+              label: `${t('cp.short')} ${k + 1}`,
+            })),
+          ],
+          xLabel: `X, ${units.m}`,
+          yLabel: `Y, ${units.m}`,
+          format: num,
         }),
       });
     add({ t: 'text', text: `${t('a3.red')} ${t('a3.blue')}` });

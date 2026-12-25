@@ -1,4 +1,14 @@
-import { Alert, Button, Group, Progress, SegmentedControl, Stack, Switch, Text, TextInput } from '@mantine/core';
+import {
+  Alert,
+  Button,
+  Group,
+  Progress,
+  SegmentedControl,
+  Stack,
+  Switch,
+  Text,
+  TextInput,
+} from '@mantine/core';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { getProfile, isExpired } from '../../domain/norms';
@@ -18,8 +28,14 @@ const MODES = ['zones', 'horizontal', 'vertical', 'charts', 'table', 'points'] a
 type Mode = (typeof MODES)[number];
 
 export function parseList(text: string): number[] | null {
-  const parts = text.split(';').map((s) => s.trim()).filter(Boolean).map(parseNumber);
-  return parts.length > 0 && parts.length <= 50 && parts.every((v) => v !== null && v >= 0) ? [...new Set(parts as number[])] : null;
+  const parts = text
+    .split(';')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map(parseNumber);
+  return parts.length > 0 && parts.length <= 50 && parts.every((v) => v !== null && v >= 0)
+    ? [...new Set(parts as number[])]
+    : null;
 }
 
 function HeightList({ value, onChange }: { value: number[]; onChange: (v: number[]) => void }) {
@@ -27,15 +43,27 @@ function HeightList({ value, onChange }: { value: number[]; onChange: (v: number
   const [draft, setDraft] = useState<string | null>(null);
   const bad = draft !== null && parseList(draft) === null;
   return (
-    <TextInput label={t('calc.heights')} value={draft ?? value.map((v) => num(v)).join('; ')} error={bad ? t('calc.listError') : null}
-      onChange={(e) => { setDraft(e.currentTarget.value); const v = parseList(e.currentTarget.value); if (v) onChange(v); }}
-      onBlur={() => { if (!bad) setDraft(null); }} />
+    <TextInput
+      label={t('calc.heights')}
+      value={draft ?? value.map((v) => num(v)).join('; ')}
+      error={bad ? t('calc.listError') : null}
+      onChange={(e) => {
+        setDraft(e.currentTarget.value);
+        const v = parseList(e.currentTarget.value);
+        if (v) onChange(v);
+      }}
+      onBlur={() => {
+        if (!bad) setDraft(null);
+      }}
+    />
   );
 }
 
 export function CalculationPage({ project }: { project: Project }) {
   const { t, num } = useT();
-  const active = project.installations.filter((i) => i.enabled && i.channels.some((c) => c.enabled && c.powerW > 0));
+  const active = project.installations.filter(
+    (i) => i.enabled && i.channels.some((c) => c.enabled && c.powerW > 0),
+  );
   const antennaHeights = [...new Set(active.map((i) => i.heightM))].sort((a, b) => a - b);
   const { mode: param } = useParams();
   const navigate = useNavigate();
@@ -49,58 +77,146 @@ export function CalculationPage({ project }: { project: Project }) {
   const profile = getProfile(project.calculation.normProfileId);
   const azimuthDeg = azimuth ?? active[0]?.radiationAzimuthDeg ?? 0;
   const defaults: Partial<Record<Mode, number[]>> = {
-    horizontal: antennaHeights.length > 0 ? antennaHeights : [2], charts: [2, 5, 10, 15, 20, 25], table: defaultHeights(antennaHeights),
+    horizontal: antennaHeights.length > 0 ? antennaHeights : [2],
+    charts: [2, 5, 10, 15, 20, 25],
+    table: defaultHeights(antennaHeights),
   };
   const list = heights[mode] ?? defaults[mode] ?? [];
   const results = {
-    zones: useResult(project, 'zones'), horizontal: useResult(project, 'horizontal'), vertical: useResult(project, 'vertical'),
-    charts: useResult(project, 'charts'), table: useResult(project, 'table'), points: useResult(project, 'points'),
+    zones: useResult(project, 'zones'),
+    horizontal: useResult(project, 'horizontal'),
+    vertical: useResult(project, 'vertical'),
+    charts: useResult(project, 'charts'),
+    table: useResult(project, 'table'),
+    points: useResult(project, 'points'),
   };
-  const task: Task = mode === 'zones' || mode === 'points' ? { kind: mode }
-    : mode === 'horizontal' ? { kind: mode, heightsM: list }
-    : mode === 'vertical' ? { kind: mode, azimuthDeg }
-    : mode === 'charts' ? { kind: mode, azimuthDeg, heightsM: list, maxDistanceM: distance }
-    : { kind: mode, azimuthDeg, distancesM: DEFAULT_DISTANCES, heightsM: list };
+  const task: Task =
+    mode === 'zones' || mode === 'points'
+      ? { kind: mode }
+      : mode === 'horizontal'
+        ? { kind: mode, heightsM: list }
+        : mode === 'vertical'
+          ? { kind: mode, azimuthDeg }
+          : mode === 'charts'
+            ? { kind: mode, azimuthDeg, heightsM: list, maxDistanceM: distance }
+            : { kind: mode, azimuthDeg, distancesM: DEFAULT_DISTANCES, heightsM: list };
   const taskKey = JSON.stringify(task);
-  const start = useCallback(() => { void run(project, JSON.parse(taskKey) as Task).catch(showError); }, [run, project, taskKey]);
+  const start = useCallback(() => {
+    void run(project, JSON.parse(taskKey) as Task).catch(showError);
+  }, [run, project, taskKey]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); start(); }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        start();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [start]);
 
   const current = results[mode];
-  const stale = current !== null && (current.outdated || JSON.stringify(current.entry.task) !== taskKey);
+  const stale =
+    current !== null && (current.outdated || JSON.stringify(current.entry.task) !== taskKey);
   return (
     <Stack>
-      {isExpired(profile, today) ? <Alert color="red">{t('calc.expired', { date: profile.validUntil! })}</Alert> : null}
+      {isExpired(profile, today) ? (
+        <Alert color="red">{t('calc.expired', { date: profile.validUntil! })}</Alert>
+      ) : null}
       <Warnings project={project} />
-      <SegmentedControl aria-label={t('calc.mode')} value={mode} onChange={(v) => void navigate(`/project/${project.id}/calculation/${v}`)} style={{ flexWrap: 'wrap' }}
-        data={MODES.map((m) => ({ value: m, label: t(`calc.${m}` as UiKey) }))} />
+      <SegmentedControl
+        aria-label={t('calc.mode')}
+        value={mode}
+        onChange={(v) => void navigate(`/project/${project.id}/calculation/${v}`)}
+        style={{ flexWrap: 'wrap' }}
+        data={MODES.map((m) => ({ value: m, label: t(`calc.${m}` as UiKey) }))}
+      />
       <Group align="end">
         {mode === 'zones' || mode === 'horizontal' || mode === 'vertical' ? (
-          <NumericInput label={t('calc.accuracy')} min={0.1} max={50} value={project.calculation.accuracyM} onCommit={(accuracyM) => projectStore.getState().updateCalculation({ accuracyM })} />
+          <NumericInput
+            label={t('calc.accuracy')}
+            min={0.1}
+            max={50}
+            value={project.calculation.accuracyM}
+            onCommit={(accuracyM) => projectStore.getState().updateCalculation({ accuracyM })}
+          />
         ) : null}
-        {mode === 'vertical' || mode === 'charts' || mode === 'table' ? <NumericInput label={t('calc.azimuth')} min={0} max={359.999} value={azimuthDeg} onCommit={setAzimuth} /> : null}
-        {defaults[mode] ? <HeightList key={mode} value={list} onChange={(v) => setHeights((h) => ({ ...h, [mode]: v }))} /> : null}
-        {mode === 'charts' ? <NumericInput label={t('calc.maxDistance')} min={1} max={100000} value={distance} onCommit={setDistance} onClear={() => setDistance(null)} /> : null}
-        {mode === 'charts' ? <Switch label={t('calc.log')} checked={log} onChange={(e) => setLog(e.currentTarget.checked)} /> : null}
-        {running ? <Button color="red" onClick={running.cancel}>{t('calc.cancel')}</Button>
-          : <Button onClick={start} disabled={active.length === 0}>{t('calc.run')}</Button>}
+        {mode === 'vertical' || mode === 'charts' || mode === 'table' ? (
+          <NumericInput
+            label={t('calc.azimuth')}
+            min={0}
+            max={359.999}
+            value={azimuthDeg}
+            onCommit={setAzimuth}
+          />
+        ) : null}
+        {defaults[mode] ? (
+          <HeightList
+            key={mode}
+            value={list}
+            onChange={(v) => setHeights((h) => ({ ...h, [mode]: v }))}
+          />
+        ) : null}
+        {mode === 'charts' ? (
+          <NumericInput
+            label={t('calc.maxDistance')}
+            min={1}
+            max={100000}
+            value={distance}
+            onCommit={setDistance}
+            onClear={() => setDistance(null)}
+          />
+        ) : null}
+        {mode === 'charts' ? (
+          <Switch
+            label={t('calc.log')}
+            checked={log}
+            onChange={(e) => setLog(e.currentTarget.checked)}
+          />
+        ) : null}
+        {running ? (
+          <Button color="red" onClick={running.cancel}>
+            {t('calc.cancel')}
+          </Button>
+        ) : (
+          <Button onClick={start} disabled={active.length === 0}>
+            {t('calc.run')}
+          </Button>
+        )}
       </Group>
       {active.length === 0 ? <Text c="dimmed">{t('calc.noSources')}</Text> : null}
-      {running ? <Progress value={running.progress * 100} aria-label={t('calc.progress', { value: num(running.progress * 100, 0) })} /> : null}
+      {running ? (
+        <Progress
+          value={running.progress * 100}
+          aria-label={t('calc.progress', { value: num(running.progress * 100, 0) })}
+        />
+      ) : null}
       {stale ? <Alert color="yellow">{t('calc.outdated')}</Alert> : null}
       <div style={stale && mode !== 'points' ? { opacity: 0.5 } : {}}>
-        {mode === 'zones' && results.zones ? <ZonesView project={project} zones={results.zones.entry.result} /> : null}
-        {mode === 'horizontal' && results.horizontal ? <HorizontalView project={project} result={results.horizontal.entry.result} /> : null}
-        {mode === 'vertical' && results.vertical ? <VerticalView project={project} result={results.vertical.entry.result} /> : null}
-        {mode === 'charts' && results.charts ? <ChartsView project={project} result={results.charts.entry.result} log={log} /> : null}
-        {mode === 'table' && results.table ? <TableView result={results.table.entry.result} /> : null}
-        {mode === 'points' ? <PointsTable project={project} results={results.points && !results.points.outdated ? results.points.entry.result : null} /> : null}
+        {mode === 'zones' && results.zones ? (
+          <ZonesView project={project} zones={results.zones.entry.result} />
+        ) : null}
+        {mode === 'horizontal' && results.horizontal ? (
+          <HorizontalView project={project} result={results.horizontal.entry.result} />
+        ) : null}
+        {mode === 'vertical' && results.vertical ? (
+          <VerticalView project={project} result={results.vertical.entry.result} />
+        ) : null}
+        {mode === 'charts' && results.charts ? (
+          <ChartsView project={project} result={results.charts.entry.result} log={log} />
+        ) : null}
+        {mode === 'table' && results.table ? (
+          <TableView result={results.table.entry.result} />
+        ) : null}
+        {mode === 'points' ? (
+          <PointsTable
+            project={project}
+            results={
+              results.points && !results.points.outdated ? results.points.entry.result : null
+            }
+          />
+        ) : null}
       </div>
     </Stack>
   );

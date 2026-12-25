@@ -1,6 +1,12 @@
 import { createStore } from 'zustand/vanilla';
 import { newId } from '../domain/factory';
-import { projectSchema, type ControlPoint, type Installation, type Project, type Site } from '../domain/schema';
+import {
+  projectSchema,
+  type ControlPoint,
+  type Installation,
+  type Project,
+  type Site,
+} from '../domain/schema';
 
 const HISTORY = 100;
 
@@ -43,32 +49,47 @@ export const createProjectStore = () =>
       set({ project: next, past: [...past, project].slice(-HISTORY), future: [] });
     };
     return {
-      project: null, past: [], future: [], saved: null,
+      project: null,
+      past: [],
+      future: [],
+      saved: null,
       open: (p) => set({ project: p, past: [], future: [], saved: p }),
       close: () => set({ project: null, past: [], future: [], saved: null }),
       markSaved: (snapshot) => set({ saved: snapshot }),
       undo: () => {
         const { project, past, future } = get();
         const prev = past.at(-1);
-        if (project && prev) set({ project: prev, past: past.slice(0, -1), future: [project, ...future] });
+        if (project && prev)
+          set({ project: prev, past: past.slice(0, -1), future: [project, ...future] });
       },
       redo: () => {
         const { project, past, future } = get();
         const next = future[0];
-        if (project && next) set({ project: next, past: [...past, project], future: future.slice(1) });
+        if (project && next)
+          set({ project: next, past: [...past, project], future: future.slice(1) });
       },
       updateSite: (patch) => change((p) => ({ ...p, site: { ...p.site, ...patch } })),
       addInstallation: (i) => change((p) => ({ ...p, installations: [...p.installations, i] })),
-      updateInstallation: (id, patch) => change((p) => ({ ...p, installations: patchById(p.installations, id, patch) })),
+      updateInstallation: (id, patch) =>
+        change((p) => ({ ...p, installations: patchById(p.installations, id, patch) })),
       duplicateInstallation: (id) =>
         change((p) => ({
           ...p,
           installations: p.installations.flatMap((i) =>
             i.id === id
-              ? [i, { ...structuredClone(i), id: newId(), channels: i.channels.map((c) => ({ ...c, id: newId() })) }]
-              : [i]),
+              ? [
+                  i,
+                  {
+                    ...structuredClone(i),
+                    id: newId(),
+                    channels: i.channels.map((c) => ({ ...c, id: newId() })),
+                  },
+                ]
+              : [i],
+          ),
         })),
-      removeInstallation: (id) => change((p) => ({ ...p, installations: p.installations.filter((i) => i.id !== id) })),
+      removeInstallation: (id) =>
+        change((p) => ({ ...p, installations: p.installations.filter((i) => i.id !== id) })),
       moveInstallation: (id, by) => {
         const list = get().project?.installations ?? [];
         const from = list.findIndex((i) => i.id === id);
@@ -80,10 +101,14 @@ export const createProjectStore = () =>
           return { ...p, installations: next };
         });
       },
-      addControlPoint: (c) => change((p) => ({ ...p, controlPoints: [...p.controlPoints, { ...c, id: newId() }] })),
-      updateControlPoint: (id, patch) => change((p) => ({ ...p, controlPoints: patchById(p.controlPoints, id, patch) })),
-      removeControlPoint: (id) => change((p) => ({ ...p, controlPoints: p.controlPoints.filter((c) => c.id !== id) })),
-      updateCalculation: (patch) => change((p) => ({ ...p, calculation: { ...p.calculation, ...patch } })),
+      addControlPoint: (c) =>
+        change((p) => ({ ...p, controlPoints: [...p.controlPoints, { ...c, id: newId() }] })),
+      updateControlPoint: (id, patch) =>
+        change((p) => ({ ...p, controlPoints: patchById(p.controlPoints, id, patch) })),
+      removeControlPoint: (id) =>
+        change((p) => ({ ...p, controlPoints: p.controlPoints.filter((c) => c.id !== id) })),
+      updateCalculation: (patch) =>
+        change((p) => ({ ...p, calculation: { ...p.calculation, ...patch } })),
       updateReport: (patch) => change((p) => ({ ...p, report: { ...p.report, ...patch } })),
     };
   });

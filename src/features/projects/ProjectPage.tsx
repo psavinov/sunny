@@ -17,9 +17,15 @@ import { SiteForm } from '../site/SiteForm';
 import { exportProject } from './ProjectList';
 
 const TABS = ['site', 'antennas', 'calculation', 'document'] as const;
-const HELP_TOPICS: Record<string, HelpTopic> = { site: 'start', antennas: 'angles', calculation: 'method', document: 'limits' };
+const HELP_TOPICS: Record<string, HelpTopic> = {
+  site: 'start',
+  antennas: 'angles',
+  calculation: 'method',
+  document: 'limits',
+};
 const editingText = (e: KeyboardEvent) =>
-  e.target instanceof HTMLElement && e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=color]), textarea');
+  e.target instanceof HTMLElement &&
+  e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=color]), textarea');
 
 /** A new key for every project resets the page state. */
 export default function ProjectPage() {
@@ -47,14 +53,18 @@ function OpenProject({ id, tab }: { id: string; tab: string }) {
         if (p) projectStore.getState().open(p);
         else setFailure({ key: 'projects.notFound', params: {} });
       },
-      (e: unknown) => { if (active) setFailure(describeError(e)); },
+      (e: unknown) => {
+        if (active) setFailure(describeError(e));
+      },
     );
     const leave = (e: BeforeUnloadEvent) => {
       if (!isDirty(projectStore.getState())) return;
       void autosave.flush();
       e.preventDefault();
     };
-    const hide = () => { if (document.visibilityState === 'hidden') void autosave.flush(); };
+    const hide = () => {
+      if (document.visibilityState === 'hidden') void autosave.flush();
+    };
     document.addEventListener('visibilitychange', hide);
     window.addEventListener('beforeunload', leave);
     return () => {
@@ -89,7 +99,9 @@ function OpenProject({ id, tab }: { id: string; tab: string }) {
     return (
       <Alert color="red" title={t('projects.damaged')}>
         <Text>{t(failure.key, failure.params)}</Text>
-        <Anchor component={Link} to="/">{t('nav.projects')}</Anchor>
+        <Anchor component={Link} to="/">
+          {t('nav.projects')}
+        </Anchor>
       </Alert>
     );
   if (!project || project.id !== id) return <Loader />;
@@ -97,23 +109,53 @@ function OpenProject({ id, tab }: { id: string; tab: string }) {
   return (
     <Stack>
       <Group justify="space-between">
-        <Title order={1} size="h2">{project.site.name || t('projects.untitled')}</Title>
+        <Title order={1} size="h2">
+          {project.site.name || t('projects.untitled')}
+        </Title>
         <Group gap="xs">
-          {problem ? null : <Text size="sm" c="dimmed" aria-live="polite">{t(dirty ? 'save.saving' : 'save.saved')}</Text>}
-          <Button size="compact-md" variant="default" disabled={!canUndo} onClick={undo}>{t('common.undo')}</Button>
-          <Button size="compact-md" variant="default" disabled={!canRedo} onClick={redo}>{t('common.redo')}</Button>
-          <Button size="compact-md" variant="default" onClick={() => exportProject(project, t('projects.untitled'))}>{t('projects.export')}</Button>
+          {problem ? null : (
+            <Text size="sm" c="dimmed" aria-live="polite">
+              {t(dirty ? 'save.saving' : 'save.saved')}
+            </Text>
+          )}
+          <Button size="compact-md" variant="default" disabled={!canUndo} onClick={undo}>
+            {t('common.undo')}
+          </Button>
+          <Button size="compact-md" variant="default" disabled={!canRedo} onClick={redo}>
+            {t('common.redo')}
+          </Button>
+          <Button
+            size="compact-md"
+            variant="default"
+            onClick={() => exportProject(project, t('projects.untitled'))}
+          >
+            {t('projects.export')}
+          </Button>
         </Group>
       </Group>
       {problem ? <Alert color="red">{t(`save.${status}`)}</Alert> : null}
       <Tabs value={tab} onChange={(v) => void navigate(`/project/${id}/${v}`)} keepMounted={false}>
-        <Tabs.List mb="md">{TABS.map((x) => <Tabs.Tab key={x} value={x}>{t(`tab.${x}`)}</Tabs.Tab>)}</Tabs.List>
+        <Tabs.List mb="md">
+          {TABS.map((x) => (
+            <Tabs.Tab key={x} value={x}>
+              {t(`tab.${x}`)}
+            </Tabs.Tab>
+          ))}
+        </Tabs.List>
         <HelpLink topic={HELP_TOPICS[tab] ?? 'start'} />
         <ErrorBoundary key={tab}>
-          <Tabs.Panel value="site"><SiteForm project={project} /></Tabs.Panel>
-          <Tabs.Panel value="antennas"><InstallationsPage project={project} /></Tabs.Panel>
-          <Tabs.Panel value="calculation"><CalculationPage project={project} /></Tabs.Panel>
-          <Tabs.Panel value="document"><DocumentPage project={project} /></Tabs.Panel>
+          <Tabs.Panel value="site">
+            <SiteForm project={project} />
+          </Tabs.Panel>
+          <Tabs.Panel value="antennas">
+            <InstallationsPage project={project} />
+          </Tabs.Panel>
+          <Tabs.Panel value="calculation">
+            <CalculationPage project={project} />
+          </Tabs.Panel>
+          <Tabs.Panel value="document">
+            <DocumentPage project={project} />
+          </Tabs.Panel>
         </ErrorBoundary>
       </Tabs>
     </Stack>

@@ -1,4 +1,14 @@
-import { ActionIcon, Button, Group, Stack, Table, Tabs, Text, TextInput, Title } from '@mantine/core';
+import {
+  ActionIcon,
+  Button,
+  Group,
+  Stack,
+  Table,
+  Tabs,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core';
 import { useState } from 'react';
 import { builtInReferences, FEEDER_SOURCE, feederPoints } from '../../data/catalogue';
 import { db, type ReferenceItem } from '../../data/db';
@@ -31,32 +41,80 @@ function ReferenceTable({ kind }: { kind: ReferenceItem['kind'] }) {
   return (
     <Stack>
       <Group align="end">
-        <TextInput label={t('common.name')} value={name} onChange={(e) => setName(e.currentTarget.value)} onKeyDown={(e) => e.key === 'Enter' && add()} />
-        <Button onClick={add} disabled={!name.trim()}>{t('common.add')}</Button>
+        <TextInput
+          label={t('common.name')}
+          value={name}
+          onChange={(e) => setName(e.currentTarget.value)}
+          onKeyDown={(e) => e.key === 'Enter' && add()}
+        />
+        <Button onClick={add} disabled={!name.trim()}>
+          {t('common.add')}
+        </Button>
       </Group>
-      {own?.length === 0 && builtIn.length === 0 ? <Empty>{t('ref.empty')}</Empty> : (
+      {own?.length === 0 && builtIn.length === 0 ? (
+        <Empty>{t('ref.empty')}</Empty>
+      ) : (
         <Table striped>
-          <Table.Thead><Table.Tr>
-            <Table.Th>{t('common.name')}</Table.Th>
-            {extra ? <Table.Th>{t(kind === 'owner' ? 'ref.address' : 'ref.loss900')}</Table.Th> : null}
-            <Table.Th>{t('common.actions')}</Table.Th>
-          </Table.Tr></Table.Thead>
+          <Table.Thead>
+            <Table.Tr>
+              <Table.Th>{t('common.name')}</Table.Th>
+              {extra ? (
+                <Table.Th>{t(kind === 'owner' ? 'ref.address' : 'ref.loss900')}</Table.Th>
+              ) : null}
+              <Table.Th>{t('common.actions')}</Table.Th>
+            </Table.Tr>
+          </Table.Thead>
           <Table.Tbody>
             {own?.map((r) => (
               <Table.Tr key={r.id}>
-                <Table.Td><TextField hideLabel label={`${t('common.name')}: ${r.name}`} value={r.name} onCommit={(v) => v.trim() && run(db.references.update(r.id, { name: v.trim() }))} /></Table.Td>
-                {kind === 'owner' ? <Table.Td><TextField hideLabel label={`${t('ref.address')}: ${r.name}`} value={r.address ?? ''} onCommit={(address) => run(db.references.update(r.id, { address }))} /></Table.Td> : null}
+                <Table.Td>
+                  <TextField
+                    hideLabel
+                    label={`${t('common.name')}: ${r.name}`}
+                    value={r.name}
+                    onCommit={(v) =>
+                      v.trim() && run(db.references.update(r.id, { name: v.trim() }))
+                    }
+                  />
+                </Table.Td>
+                {kind === 'owner' ? (
+                  <Table.Td>
+                    <TextField
+                      hideLabel
+                      label={`${t('ref.address')}: ${r.name}`}
+                      value={r.address ?? ''}
+                      onCommit={(address) => run(db.references.update(r.id, { address }))}
+                    />
+                  </Table.Td>
+                ) : null}
                 {kind === 'feeder' ? <Table.Td>{loss(r.name)}</Table.Td> : null}
-                <Table.Td><ActionIcon color="red" variant="light" aria-label={`${t('common.delete')}: ${r.name}`} onClick={() => run(db.references.delete(r.id))}>×</ActionIcon></Table.Td>
+                <Table.Td>
+                  <ActionIcon
+                    color="red"
+                    variant="light"
+                    aria-label={`${t('common.delete')}: ${r.name}`}
+                    onClick={() => run(db.references.delete(r.id))}
+                  >
+                    ×
+                  </ActionIcon>
+                </Table.Td>
               </Table.Tr>
             ))}
             {builtIn.map((n) => (
-              <Table.Tr key={n}><Table.Td>{n}</Table.Td>{extra ? <Table.Td>{loss(n)}</Table.Td> : null}<Table.Td>{t('cat.builtIn')}</Table.Td></Table.Tr>
+              <Table.Tr key={n}>
+                <Table.Td>{n}</Table.Td>
+                {extra ? <Table.Td>{loss(n)}</Table.Td> : null}
+                <Table.Td>{t('cat.builtIn')}</Table.Td>
+              </Table.Tr>
             ))}
           </Table.Tbody>
         </Table>
       )}
-      {kind === 'feeder' ? <Text size="sm" c="dimmed">{t('ref.source', { source: FEEDER_SOURCE })}</Text> : null}
+      {kind === 'feeder' ? (
+        <Text size="sm" c="dimmed">
+          {t('ref.source', { source: FEEDER_SOURCE })}
+        </Text>
+      ) : null}
     </Stack>
   );
 }
@@ -65,10 +123,25 @@ export function ReferencesPage() {
   const { t } = useT();
   return (
     <Stack>
-      <Group gap="xs"><Title order={1} size="h2">{t('ref.title')}</Title><HelpLink topic="files" /></Group>
+      <Group gap="xs">
+        <Title order={1} size="h2">
+          {t('ref.title')}
+        </Title>
+        <HelpLink topic="files" />
+      </Group>
       <Tabs defaultValue="owner" keepMounted={false}>
-        <Tabs.List mb="md">{KINDS.map((k) => <Tabs.Tab key={k} value={k}>{t(`ref.${k}`)}</Tabs.Tab>)}</Tabs.List>
-        {KINDS.map((k) => <Tabs.Panel key={k} value={k}><ReferenceTable kind={k} /></Tabs.Panel>)}
+        <Tabs.List mb="md">
+          {KINDS.map((k) => (
+            <Tabs.Tab key={k} value={k}>
+              {t(`ref.${k}`)}
+            </Tabs.Tab>
+          ))}
+        </Tabs.List>
+        {KINDS.map((k) => (
+          <Tabs.Panel key={k} value={k}>
+            <ReferenceTable kind={k} />
+          </Tabs.Panel>
+        ))}
       </Tabs>
     </Stack>
   );

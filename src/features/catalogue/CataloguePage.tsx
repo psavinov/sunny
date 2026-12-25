@@ -18,7 +18,9 @@ import { useConfirmDelete } from '../../ui/useConfirm';
 import { AntennaEditor } from './AntennaEditor';
 import { AntennaTable } from './AntennaTable';
 
-export async function readAntennaFile(file: File): Promise<{ antenna: AntennaModel; issues: ImportIssue[] }> {
+export async function readAntennaFile(
+  file: File,
+): Promise<{ antenna: AntennaModel; issues: ImportIssue[] }> {
   assertSize(file.size);
   const text = decodeCp1251(await file.arrayBuffer());
   return /\.ant$/i.test(file.name) ? importAnt(text) : importMsi(text);
@@ -48,27 +50,76 @@ export function CataloguePage() {
   return (
     <Stack>
       <Group justify="space-between">
-        <Group gap="xs"><Title order={1} size="h2">{t('cat.title')}</Title><HelpLink topic="limits" /></Group>
+        <Group gap="xs">
+          <Title order={1} size="h2">
+            {t('cat.title')}
+          </Title>
+          <HelpLink topic="limits" />
+        </Group>
         <Group>
-          <FileButton multiple accept=".ant,.msi,.pln,.txt" inputProps={{ 'aria-label': t('cat.import') }} onChange={(f) => void importFiles(f)}>
-            {(props) => <Button variant="default" {...props}>{t('cat.import')}</Button>}
+          <FileButton
+            multiple
+            accept=".ant,.msi,.pln,.txt"
+            inputProps={{ 'aria-label': t('cat.import') }}
+            onChange={(f) => void importFiles(f)}
+          >
+            {(props) => (
+              <Button variant="default" {...props}>
+                {t('cat.import')}
+              </Button>
+            )}
           </FileButton>
-          <Button onClick={() => setEditing(createAntenna({ name: t('cat.new') }))}>{t('cat.new')}</Button>
+          <Button onClick={() => setEditing(createAntenna({ name: t('cat.new') }))}>
+            {t('cat.new')}
+          </Button>
         </Group>
       </Group>
-      <Text size="sm" c="dimmed">{t('cat.copyToEdit')}</Text>
-      <AntennaTable antennas={[...(own ?? []), ...BUILT_IN_ANTENNAS]} actions={(a) => (
-        <Group gap="xs" wrap="nowrap">
-          <Button size="compact-sm" variant="default" aria-label={`${t('common.duplicate')}: ${a.name}`} onClick={() => setEditing({ ...structuredClone(a), id: newId() })}>{t('common.duplicate')}</Button>
-          {isBuiltIn(a.id) ? null : (
-            <>
-              <Button size="compact-sm" aria-label={`${t('common.edit')}: ${a.name}`} onClick={() => setEditing(a)}>{t('common.edit')}</Button>
-              <Button size="compact-sm" color="red" variant="light" aria-label={`${t('common.delete')}: ${a.name}`} onClick={() => ask(a.name, () => void db.antennas.delete(a.id).catch(showError))}>{t('common.delete')}</Button>
-            </>
-          )}
-        </Group>
-      )} />
-      {editing ? <AntennaEditor key={editing.id} antenna={editing} onClose={() => setEditing(null)} onSave={save} /> : null}
+      <Text size="sm" c="dimmed">
+        {t('cat.copyToEdit')}
+      </Text>
+      <AntennaTable
+        antennas={[...(own ?? []), ...BUILT_IN_ANTENNAS]}
+        actions={(a) => (
+          <Group gap="xs" wrap="nowrap">
+            <Button
+              size="compact-sm"
+              variant="default"
+              aria-label={`${t('common.duplicate')}: ${a.name}`}
+              onClick={() => setEditing({ ...structuredClone(a), id: newId() })}
+            >
+              {t('common.duplicate')}
+            </Button>
+            {isBuiltIn(a.id) ? null : (
+              <>
+                <Button
+                  size="compact-sm"
+                  aria-label={`${t('common.edit')}: ${a.name}`}
+                  onClick={() => setEditing(a)}
+                >
+                  {t('common.edit')}
+                </Button>
+                <Button
+                  size="compact-sm"
+                  color="red"
+                  variant="light"
+                  aria-label={`${t('common.delete')}: ${a.name}`}
+                  onClick={() => ask(a.name, () => void db.antennas.delete(a.id).catch(showError))}
+                >
+                  {t('common.delete')}
+                </Button>
+              </>
+            )}
+          </Group>
+        )}
+      />
+      {editing ? (
+        <AntennaEditor
+          key={editing.id}
+          antenna={editing}
+          onClose={() => setEditing(null)}
+          onSave={save}
+        />
+      ) : null}
       <ImportIssues issues={issues} onClose={() => setIssues(null)} />
       {dialog}
     </Stack>

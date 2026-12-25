@@ -9,16 +9,34 @@ export function SettingsPage() {
   const { map, signatories, set } = usePreferences();
   return (
     <Stack>
-      <Group gap="xs"><Title order={1} size="h2">{t('set.title')}</Title><HelpLink topic="start" /></Group>
+      <Group gap="xs">
+        <Title order={1} size="h2">
+          {t('set.title')}
+        </Title>
+        <HelpLink topic="start" />
+      </Group>
       <Fieldset legend={t('set.map')}>
-        <Radio.Group aria-label={t('set.map')} value={map} onChange={(v) => set({ map: v as Preferences['map'] })}>
-          <Group>{(['vector', 'raster', 'none'] as const).map((m) => <Radio key={m} value={m} label={t(`map.${m}`)} />)}</Group>
+        <Radio.Group
+          aria-label={t('set.map')}
+          value={map}
+          onChange={(v) => set({ map: v as Preferences['map'] })}
+        >
+          <Group>
+            {(['vector', 'raster', 'none'] as const).map((m) => (
+              <Radio key={m} value={m} label={t(`map.${m}`)} />
+            ))}
+          </Group>
         </Radio.Group>
       </Fieldset>
       <Fieldset legend={t('set.document')}>
-        <SignatoryFields value={signatories} onChange={(patch) => set({ signatories: { ...signatories, ...patch } })} />
+        <SignatoryFields
+          value={signatories}
+          onChange={(patch) => set({ signatories: { ...signatories, ...patch } })}
+        />
       </Fieldset>
-      <Fieldset legend={t('set.shortcuts')}><Text size="sm">{t('set.shortcutsText')}</Text></Fieldset>
+      <Fieldset legend={t('set.shortcuts')}>
+        <Text size="sm">{t('set.shortcutsText')}</Text>
+      </Fieldset>
     </Stack>
   );
 }

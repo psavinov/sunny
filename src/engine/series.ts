@@ -8,7 +8,10 @@ const range = (from: number, to: number, step: number) =>
 
 /** Distances of the Delphi table: 1-20, 30-100, 120-200, 225-500 m. */
 export const DEFAULT_DISTANCES = [
-  ...range(1, 20, 1), ...range(30, 100, 10), ...range(120, 200, 20), ...range(225, 500, 25),
+  ...range(1, 20, 1),
+  ...range(30, 100, 10),
+  ...range(120, 200, 20),
+  ...range(225, 500, 25),
 ];
 
 /** 2 m, then every 3 m up to the highest antenna, plus all antenna heights. */
@@ -26,7 +29,11 @@ export interface Series {
 }
 
 export function intensitySeries(
-  p: Prepared, azimuthDeg: number, heightsM: number[], maxDistanceM: number, points = 200,
+  p: Prepared,
+  azimuthDeg: number,
+  heightsM: number[],
+  maxDistanceM: number,
+  points = 200,
 ): Series[] {
   const distancesM = Array.from({ length: points }, (_, i) => (maxDistanceM * (i + 1)) / points);
   const active = p.profile.bands
@@ -40,7 +47,10 @@ export function intensitySeries(
     return active.map(({ b, i }): Series => {
       const isS = b.limit.quantity === 'S';
       return {
-        bandId: b.id, heightM, unit: isS ? 'uW/cm2' : 'V/m', distancesM,
+        bandId: b.id,
+        heightM,
+        unit: isS ? 'uW/cm2' : 'V/m',
+        distancesM,
         values: results.map((r) => (isS ? r.bands[i]!.sUwPerCm2 : r.bands[i]!.eVPerM)),
       };
     });
@@ -56,10 +66,15 @@ export interface DistanceHeightTable {
 }
 
 export function distanceHeightTable(
-  p: Prepared, azimuthDeg: number, distancesM: number[], heightsM: number[],
+  p: Prepared,
+  azimuthDeg: number,
+  distancesM: number[],
+  heightsM: number[],
 ): DistanceHeightTable {
   return {
-    azimuthDeg, distancesM, heightsM,
+    azimuthDeg,
+    distancesM,
+    heightsM,
     rows: distancesM.map((d) => {
       const { x, y } = polarToXY(d, azimuthDeg);
       return heightsM.map((h) => {

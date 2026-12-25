@@ -17,20 +17,43 @@ import { useToasts } from '../src/ui/toasts';
 class InlineWorker {
   onmessage: ((e: { data: Response }) => void) | null = null;
   onerror = null;
-  terminate() { this.onmessage = null; }
-  postMessage(m: Request) { setTimeout(() => handleRequest(structuredClone(m), (data) => this.onmessage?.({ data })), 0); }
+  terminate() {
+    this.onmessage = null;
+  }
+  postMessage(m: Request) {
+    setTimeout(() => handleRequest(structuredClone(m), (data) => this.onmessage?.({ data })), 0);
+  }
 }
 export const saved: { name: string; blob: Blob }[] = [];
 
 export function setupUi() {
   vi.stubGlobal('Worker', InlineWorker);
-  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
-  window.matchMedia = ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })) as unknown as typeof window.matchMedia;
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
+  window.matchMedia = ((query: string) => ({
+    matches: false,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+  })) as unknown as typeof window.matchMedia;
   Element.prototype.scrollIntoView = () => {};
   let last: Blob | null = null;
-  URL.createObjectURL = (b) => { last = b as Blob; return 'blob:test'; };
+  URL.createObjectURL = (b) => {
+    last = b as Blob;
+    return 'blob:test';
+  };
   URL.revokeObjectURL = () => {};
-  HTMLAnchorElement.prototype.click = function click() { if (this.download && last) saved.push({ name: this.download, blob: last }); };
+  HTMLAnchorElement.prototype.click = function click() {
+    if (this.download && last) saved.push({ name: this.download, blob: last });
+  };
   beforeEach(async () => {
     saved.length = 0;
     localStorage.clear();
@@ -46,5 +69,13 @@ export function setupUi() {
 
 export function open(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  return { router, user: userEvent.setup(), ...render(<Providers><RouterProvider router={router} /></Providers>) };
+  return {
+    router,
+    user: userEvent.setup(),
+    ...render(
+      <Providers>
+        <RouterProvider router={router} />
+      </Providers>,
+    ),
+  };
 }
