@@ -197,7 +197,7 @@ export function buildReport({ project, analysis, profile, language, year, map }:
   const size = (zone: typeof z.protectionZone) => ({ distance: num(zone.maxDistanceM, 1), azimuth: formatAzimuth(zone.maxAzimuthDeg, language) });
   add(
     { t: 'text', text: t('item13') }, { t: 'text', text: t('item13.lead') },
-    { t: 'text', indent: true, text: t('item13.r1', { maxAt2m: sig(z.groundMax.sUwPerCm2) }) },
+    { t: 'text', indent: true, text: t('item13.r1', { maxAt2m: sig(Math.max(0.001, z.groundMax.sUwPerCm2)) }) },
   );
   if (z.protectionZone.exists)
     add({ t: 'text', indent: true, text: `${t('item13.r2yes')} ${t('item13.r2size', size(z.protectionZone))}` });

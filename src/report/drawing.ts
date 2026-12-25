@@ -52,7 +52,7 @@ export function niceStep(span: number, target = 6): number {
 export function ticks(min: number, max: number, target = 6): number[] {
   const step = niceStep(max - min, target);
   const out: number[] = [];
-  for (let k = Math.ceil(min / step - 1e-9); k * step <= max + step * 1e-9; k++) out.push(Math.round(k * step * 1e9) / 1e9);
+  for (let k = Math.ceil(min / step - 1e-9); k * step <= max + step * 1e-9; k++) out.push(Math.round(k * step * 1e9) / 1e9 + 0);
   return out;
 }
 
@@ -152,11 +152,13 @@ export function chartDrawing(o: ChartOptions): Drawing {
   const pw = width - m.l - m.r;
   const ph = height - m.t - m.b;
   const xMax = Math.max(1, ...o.series.map((s) => s.distancesM.at(-1) ?? 0));
-  const top = Math.max(1e-6, o.limit ?? 0, ...o.series.map((s) => s.values.reduce((a, b) => Math.max(a, b), 0))) * 1.05;
+  const peak = Math.max(1e-6, o.limit ?? 0, ...o.series.map((s) => s.values.reduce((a, b) => Math.max(a, b), 0))) * 1.05;
+  // Next to an antenna the value is thousands of limits: a linear axis ends at 5 limits so that the rest stays readable.
+  const top = o.log || !o.limit ? peak : Math.min(peak, o.limit * 5);
   const hi = Math.ceil(Math.log10(top));
   const X = (x: number) => m.l + (x / xMax) * pw;
   const Y = (y: number) =>
-    m.t + ph - (o.log ? Math.max(0, (Math.log10(Math.max(y, 1e-30)) - hi + 5) / 5) : y / top) * ph;
+    m.t + ph - (o.log ? Math.max(0, (Math.log10(Math.max(y, 1e-30)) - hi + 5) / 5) : Math.min(1, y / top)) * ph;
   const shapes: Shape[] = [];
   for (const x of ticks(0, xMax)) {
     shapes.push({ t: 'line', x1: X(x), y1: m.t, x2: X(x), y2: m.t + ph, stroke: GRID, w: 0.7 });

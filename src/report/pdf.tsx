@@ -50,7 +50,7 @@ function render(b: Block, key: string, images: Map<Block, string>): ReactElement
         <Fragment key={key}>
           {splitTable(b).map((part) => (
             <Fragment key={part.head.join('|')}>
-              <Text minPresenceAhead={60} style={[s.bold, { marginTop: 8, marginBottom: 4 }]}>{b.caption}</Text>
+              {b.caption ? <Text minPresenceAhead={60} style={[s.bold, { marginTop: 8, marginBottom: 4 }]}>{b.caption}</Text> : null}
               {[part.head, ...part.rows].map((r, i) => (
                 // Rows have no identity of their own and are never reordered.
                 // oxlint-disable-next-line react/no-array-index-key
@@ -61,6 +61,7 @@ function render(b: Block, key: string, images: Map<Block, string>): ReactElement
                   ))}
                 </View>
               ))}
+              <View style={{ height: 6 }} />
             </Fragment>
           ))}
         </Fragment>

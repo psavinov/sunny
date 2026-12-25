@@ -23,10 +23,11 @@ function tableOf(head: string[], rows: string[][]): Table {
   const row = (cells: string[], header: boolean) =>
     new TableRow({
       tableHeader: header, cantSplit: true,
-      children: cells.map((c) =>
+      children: cells.map((c, i) =>
         new TableCell({
-          verticalAlign: VerticalAlign.CENTER, margins: { left: 60, right: 60 },
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: c, bold: header, size: 17 })] })],
+          width: { size: head[0] !== '№' ? 100 / head.length : i === 0 ? 5 : 95 / (head.length - 1), type: WidthType.PERCENTAGE },
+          verticalAlign: VerticalAlign.CENTER, margins: { left: 50, right: 50, top: 30, bottom: 30 },
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: c, bold: header, size: 16 })] })],
         })),
     });
   const line = { style: BorderStyle.SINGLE, size: 4, color: '444444' };
@@ -78,8 +79,8 @@ export async function toDocx(model: ReportModel, rasterize: Rasterize): Promise<
       }
       case 'table':
         for (const part of splitTable(b)) {
-          children.push(new Paragraph({ keepNext: true, spacing: { before: 200, after: 80 }, children: [new TextRun({ text: b.caption, bold: true })] }));
-          children.push(tableOf(part.head, part.rows));
+          if (b.caption) children.push(new Paragraph({ keepNext: true, spacing: { before: 200, after: 80 }, children: [new TextRun({ text: b.caption, bold: true })] }));
+          children.push(tableOf(part.head, part.rows), new Paragraph({ spacing: { after: 60 }, children: [] }));
         }
         break;
       case 'figure': {

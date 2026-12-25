@@ -110,6 +110,12 @@ describe('drawings', () => {
     expect(top).toMatchObject({ d: expect.stringMatching(/^M160 26L/) });
     expect(right).toMatchObject({ d: expect.stringMatching(/^M294 160L/) });
   });
+  it('a linear chart stays readable next to an antenna', () => {
+    const c = chartDrawing({ series: [{ bandId: 'a', heightM: 2, unit: 'V/m', distancesM: [1, 2], values: [1e6, 5] }], limit: 3, limitLabel: 'L', xLabel: 'x', yLabel: 'y', heightLabel: String, format: String });
+    const line = c.shapes.find((s) => s.t === 'line' && s.w === 2 && s.x2 > 600);
+    if (line?.t !== 'line') throw new Error('no limit line');
+    expect(line.y1).toBeLessThan(330);
+  });
   it('empty plans and logarithmic charts are drawn', () => {
     const f = String;
     expect(toSvg(outlineDrawing({ layers: [], xLabel: 'x', yLabel: 'y', format: f }))).toContain('<svg');
