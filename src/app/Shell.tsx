@@ -77,7 +77,10 @@ export function Shell() {
         </a>
         <Group h="100%" px="md" justify="space-between" gap="xs">
           <Group gap="md" component="nav" aria-label={t('nav.main')}>
-            <Text fw={700}>Sunny</Text>
+            <Group gap={6} wrap="nowrap">
+              <img src="./icon.svg" alt="" width={24} height={24} />
+              <Text fw={700}>Sunny</Text>
+            </Group>
             {LINKS.map(([to, key]) => (
               <Anchor key={to} component={NavLink} to={to} end={to === '/'} className="nav-link">
                 {t(key)}
