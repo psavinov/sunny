@@ -86,7 +86,7 @@ export function InstallationEditor({ installation: i }: { installation: Installa
               {number('heightM', t('ant.height'))}
               <NumericInput label={t('ant.radAz')} min={0} max={359.999} value={i.radiationAzimuthDeg} onCommit={(radiationAzimuthDeg) => set({ radiationAzimuthDeg })} />
               <NumericInput label={t('ant.tilt')} min={-90} max={90} value={i.mechanicalTiltDeg} onCommit={(mechanicalTiltDeg) => set({ mechanicalTiltDeg })} />
-              <ColorInput label={t('ant.color')} value={i.color} format="hex" onChangeEnd={(color) => /^#[0-9a-f]{6}$/i.test(color) && set({ color })} />
+              <ColorInput label={t('ant.color')} value={i.color} format="hex" eyeDropperButtonProps={{ 'aria-label': t('ant.color') }} onChangeEnd={(color) => /^#[0-9a-f]{6}$/i.test(color) && set({ color })} />
             </SimpleGrid>
           </Fieldset>
           <Fieldset legend={t('ant.line')}>

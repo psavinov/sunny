@@ -138,7 +138,7 @@ export function TableView({ result }: { result: DistanceHeightTable }) {
           data={[{ value: 's', label: t('calc.s') }, { value: 'ratio', label: t('calc.ratio') }]} />
         <Button variant="default" onClick={() => saveFile(csv(), `table-${result.azimuthDeg}.csv`, 'text/csv')}>{t('calc.exportCsv')}</Button>
       </Group>
-      <Table.ScrollContainer minWidth={500} maxHeight={600}>
+      <Table.ScrollContainer minWidth={500} maxHeight={600} scrollAreaProps={{ viewportProps: { tabIndex: 0, role: 'group', 'aria-label': t('calc.table') } }}>
         <Table striped stickyHeader>
           <Table.Thead><Table.Tr><Table.Th>R \ H, m</Table.Th>{result.heightsM.map((h) => <Table.Th key={h}>{num(h)}</Table.Th>)}</Table.Tr></Table.Thead>
           <Table.Tbody>
@@ -146,7 +146,7 @@ export function TableView({ result }: { result: DistanceHeightTable }) {
               <Table.Tr key={d}>
                 <Table.Th>{num(d)}</Table.Th>
                 {result.rows[i]!.map((c, k) => (
-                  <Table.Td key={result.heightsM[k]!} {...(c.ratio > 1 ? { c: 'red', fw: 700, title: t('calc.exceeds') } : {})}>{sig(value(c))}{c.ratio > 1 ? ' !' : ''}</Table.Td>
+                  <Table.Td key={result.heightsM[k]!} {...(c.ratio > 1 ? { c: 'var(--sunny-danger)', fw: 700, title: t('calc.exceeds') } : {})}>{sig(value(c))}{c.ratio > 1 ? ' !' : ''}</Table.Td>
                 ))}
               </Table.Tr>
             ))}

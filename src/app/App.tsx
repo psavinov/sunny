@@ -1,4 +1,4 @@
-import { Loader, MantineProvider } from '@mantine/core';
+import { createTheme, Loader, MantineProvider } from '@mantine/core';
 import { lazy, Suspense, useEffect } from 'react';
 import { createHashRouter, Link, RouterProvider, type RouteObject } from 'react-router';
 import { CataloguePage } from '../features/catalogue/CataloguePage';
@@ -33,10 +33,13 @@ export const routes: RouteObject[] = [
   },
 ];
 
+/** Shade 8 gives white text on buttons enough contrast. */
+const theme = createTheme({ primaryShade: 8 });
+
 export function Providers({ children }: { children: React.ReactNode }) {
   const language = usePreferences((s) => s.language);
   useEffect(() => { void setLanguage(language); }, [language]);
-  return <MantineProvider defaultColorScheme="auto" env={import.meta.env.MODE === 'test' ? 'test' : 'default'}><ErrorBoundary>{children}</ErrorBoundary></MantineProvider>;
+  return <MantineProvider theme={theme} defaultColorScheme="auto" env={import.meta.env.MODE === 'test' ? 'test' : 'default'}><ErrorBoundary>{children}</ErrorBoundary></MantineProvider>;
 }
 
 /** Hash routes work on any static host without server rules. */

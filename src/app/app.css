@@ -6,3 +6,8 @@
 .report table { border-collapse: collapse; width: 100%; margin: 8px 0 16px; font-size: 13px; }
 .report th, .report td { border: 1px solid #444; padding: 2px 6px; text-align: center; }
 .report .wide { overflow-x: auto; }
+
+/* Darker or lighter than the Mantine defaults, to reach the WCAG AA contrast of 4.5. */
+:root[data-mantine-color-scheme='light'] { --mantine-color-dimmed: var(--mantine-color-gray-7); --mantine-color-anchor: var(--mantine-color-blue-9);
+  --mantine-color-yellow-light-color: #7a4a00; --mantine-color-green-light-color: #1b5e2b; --mantine-color-red-light-color: #a61e1e; --sunny-danger: #b02020; }
+:root[data-mantine-color-scheme='dark'] { --mantine-color-dimmed: var(--mantine-color-dark-0); --mantine-color-anchor: var(--mantine-color-blue-3); --sunny-danger: #ff9b9b; }
