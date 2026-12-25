@@ -166,5 +166,9 @@
   "avg.basis": "Basis",
   "avg.zones": "At full power, the SPZ radius would be {spz} m and the RDZ radius {rdz} m.",
   "cmp.averaging": "Power reduction",
-  "terrain.note": "The calculation takes the terrain into account. Heights of antennas and sections are measured from the ground at the site centre ({base} m above sea level), heights of observation points from the ground at each place. The surface heights can include buildings and trees."
+  "terrain.note": "The calculation takes the terrain into account. Heights of antennas and sections are measured from the ground at the site centre ({base} m above sea level), heights of observation points from the ground at each place. The surface heights can include buildings and trees.",
+  "dish.table": "Table {n}. Dishes by the method for aperture antennas",
+  "dish.point": "Point",
+  "dish.outside": "outside the scope of the method",
+  "dish.note": "The aperture field, the feeder field and the reflection from the ground are included. The other tables use the general formula."
 }

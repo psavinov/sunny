@@ -1,3 +1,4 @@
+import { nearGain } from './nearZone';
 import { E2_PER_S, type Prepared, type Source } from './prepare';
 
 /** Closer than this the far-field formula has no meaning; it also avoids division by zero. */
@@ -20,7 +21,7 @@ export function patternFactor(s: Source, x: number, y: number, z: number): numbe
   const dy = y - s.y;
   const dz = z - s.z;
   const r2 = dx * dx + dy * dy + dz * dz;
-  if (r2 < MIN_R2) return (s.hMax * s.vMax) ** 2 / MIN_R2;
+  if (r2 < MIN_R2) return ((s.hMax * s.vMax) ** 2 / MIN_R2) * nearGain(s.near, 0);
   const ahead = dx * s.sinAz + dy * s.cosAz;
   const right = dx * s.cosAz - dy * s.sinAz;
   const forward = ahead * s.cosTilt + dz * s.sinTilt;
@@ -28,7 +29,7 @@ export function patternFactor(s: Source, x: number, y: number, z: number): numbe
   const azimuth = Math.atan2(right, forward) * RAD;
   const elevation = Math.asin(Math.max(-1, Math.min(1, up / Math.sqrt(r2)))) * RAD;
   const f = interpolate(s.h, azimuth) * interpolate(s.v, elevation);
-  return (f * f) / r2;
+  return ((f * f) / r2) * (s.near === 0 ? 1 : nearGain(s.near, Math.sqrt(r2)));
 }
 
 /** Sum of shares of the limits. 1 or more means that the limit is exceeded. */

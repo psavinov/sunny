@@ -9,6 +9,7 @@ import {
   type Progress,
 } from './contour';
 import { ratioAt } from './field';
+import { nearGain } from './nearZone';
 import type { Prepared, Source } from './prepare';
 
 const empty = (): Outline => ({ polygons: [], stepM: 0, max: 0, maxAt: [0, 0] });
@@ -22,7 +23,8 @@ function square(b: Bounds): Box {
 function beamSeeds(p: Prepared, z: ((x: number, y: number) => number) | null): Point[] {
   const seeds: Point[] = p.sources.map((s) => [s.x, s.y]);
   for (const s of p.sources) {
-    const reach = Math.sqrt(s.ratioCoef) * s.hMax * s.vMax;
+    const far = Math.sqrt(s.ratioCoef) * s.hMax * s.vMax;
+    const reach = far * Math.sqrt(nearGain(s.near, far));
     const h0 = s.h.indexOf(s.hMax) * DEG;
     const sin = s.sinAz * Math.cos(h0) + s.cosAz * Math.sin(h0);
     const cos = s.cosAz * Math.cos(h0) - s.sinAz * Math.sin(h0);
@@ -139,8 +141,10 @@ function toZone(o: Outline, heightAt: (x: number, y: number) => number): Zone {
 /** Upper bound of the ratio in the vertical line through (x, y). */
 function columnBound(sources: Source[], x: number, y: number): number {
   let sum = 0;
-  for (const s of sources)
-    sum += (s.ratioCoef * (s.hMax * s.vMax) ** 2) / Math.max(1e-4, (x - s.x) ** 2 + (y - s.y) ** 2);
+  for (const s of sources) {
+    const d2 = Math.max(1e-4, (x - s.x) ** 2 + (y - s.y) ** 2);
+    sum += (s.ratioCoef * (s.hMax * s.vMax) ** 2 * nearGain(s.near, Math.sqrt(d2))) / d2;
+  }
   return sum;
 }
 

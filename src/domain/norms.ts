@@ -30,6 +30,8 @@ export const normProfileSchema = z.object({
   groundLevelHeightM: z.number().positive(),
   /** Frequencies for which the calculation method was written. */
   methodRangeMHz: z.tuple([z.number(), z.number()]).nullable(),
+  /** Raises the field near long antennas, as the Russian guideline demands. */
+  nearZoneCorrection: z.boolean(),
   /** Which reductions of the power the rules allow: none, the duty cycle, or also the statistical factor. */
   averaging: z.enum(['none', 'duty', 'full']),
   /** The US report is written in English only. */

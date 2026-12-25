@@ -641,6 +641,24 @@ export function buildReport({
       },
     );
 
+  const dishRows = analysis.points.flatMap((p, k) =>
+    p.dishes.map((d) => [
+      String(k + 1),
+      project.installations.find((i) => i.id === d.installationId)?.antenna.name ?? '-',
+      d.sUwPerCm2 === null ? t('dish.outside') : sig(d.sUwPerCm2),
+    ]),
+  );
+  if (on.controlPoints && dishRows.length > 0)
+    add(
+      {
+        t: 'table',
+        caption: t('dish.table', { n: ++table }),
+        head: [t('dish.point'), t('t1.antenna'), t('cp.s')],
+        rows: dishRows,
+      },
+      { t: 'text', text: t('dish.note') },
+    );
+
   const records = project.controlPoints
     .map((c, k) => ({ c, k }))
     .filter(({ c }) => c.measuredUwPerCm2 !== null);

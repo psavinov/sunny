@@ -1,11 +1,12 @@
 import { ActionIcon, Badge, Button, Group, Stack, Table } from '@mantine/core';
 import { createControlPoint } from '../../domain/factory';
 import type { Project } from '../../domain/schema';
-import type { PointResult } from '../../engine';
+import type { ControlPointResult } from '../../engine';
 import { useT } from '../../i18n';
 import { projectStore } from '../../state/projectStore';
 import { Empty, NumericInput, TextField } from '../../ui/fields';
 import { saveFile, toCsv } from '../../ui/files';
+import { Dishes } from './Dishes';
 import { Measurements } from './Measurements';
 import { SuggestPoints } from './SuggestPoints';
 
@@ -15,13 +16,13 @@ export function PointsTable({
   results,
 }: {
   project: Project;
-  results: PointResult[] | null;
+  results: ControlPointResult[] | null;
 }) {
   const { t, num, sig } = useT();
   const s = projectStore.getState();
   const points = project.controlPoints;
   const names = new Map(project.installations.map((i, k) => [i.id, `${k + 1}. ${i.antenna.name}`]));
-  const main = (r: PointResult) => {
+  const main = (r: ControlPointResult) => {
     const c = r.contributions[0];
     return c ? (names.get(c.installationId) ?? '-') : '-';
   };
@@ -183,6 +184,7 @@ export function PointsTable({
           </Table>
         </Table.ScrollContainer>
       )}
+      <Dishes project={project} results={results} />
       <Measurements project={project} results={results} />
     </Stack>
   );

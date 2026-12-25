@@ -2,6 +2,7 @@ import type { NormProfile } from '../domain/norms';
 import type { ControlPoint, Installation } from '../domain/schema';
 import { searchBounds } from './bounds';
 import { buildingResult, type BuildingInput, type BuildingsResult } from './buildings';
+import { dishResults, type DishResult } from './dish';
 import type { Outline, Point, Polygon, Progress } from './contour';
 import { groundOf, type TerrainInput } from './terrain';
 import type { PointResult } from './field';
@@ -69,13 +70,16 @@ export interface ComparisonResult {
   current: ZonesResult;
   baseline: ZonesResult | null;
 }
+export interface ControlPointResult extends PointResult {
+  dishes: DishResult[];
+}
 export interface ReportAnalysis {
   zones: ZonesResult;
   horizontal: HorizontalResult[];
   vertical: VerticalResult[];
   charts: ChartResult[];
   tables: DistanceHeightTable[];
-  points: PointResult[];
+  points: ControlPointResult[];
   buildings: BuildingsResult;
   baseline: ZonesResult | null;
   /** Zones without duty cycle and power reduction, when these change the result. */
@@ -88,7 +92,7 @@ export interface TaskResults {
   vertical: VerticalResult;
   charts: ChartResult;
   table: DistanceHeightTable;
-  points: PointResult[];
+  points: ControlPointResult[];
   buildings: BuildingsResult;
   comparison: ComparisonResult;
   volume: VolumeResult;
@@ -129,6 +133,11 @@ export function runTask(
     input.baseline
       ? calculateZones(prepare(input.baseline, input.profile, ground), accuracy, progress)
       : null;
+  const pointsIn = (): ControlPointResult[] =>
+    input.controlPoints.map((cp) => ({
+      ...controlPointResult(p, cp),
+      dishes: dishResults(input.installations, input.profile, cp, ground),
+    }));
   const vertical = (azimuthDeg: number, progress?: Progress): VerticalResult => ({
     azimuthDeg,
     outline: verticalSection(p, azimuthDeg, accuracy, progress),
@@ -154,7 +163,7 @@ export function runTask(
     case 'table':
       return distanceHeightTable(p, task.azimuthDeg, task.distancesM, task.heightsM);
     case 'points':
-      return input.controlPoints.map((cp) => controlPointResult(p, cp));
+      return pointsIn();
     case 'buildings':
       return buildingsIn(
         calculateZones(p, accuracy, (v) => onProgress?.(v / 2)),
@@ -200,7 +209,7 @@ export function runTask(
       }));
       const rows = defaultHeights(active.map((i) => i.heightM));
       const tables = azimuths.map((a) => distanceHeightTable(p, a, DEFAULT_DISTANCES, rows));
-      const points = input.controlPoints.map((cp) => controlPointResult(p, cp));
+      const points = pointsIn();
       const buildings = buildingsIn(zones);
       const baseline = baselineZones();
       const fullPower = active.some((i) =>

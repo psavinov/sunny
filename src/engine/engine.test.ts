@@ -108,8 +108,9 @@ describe('field of a point source', () => {
     [100, 'fm', 3],
     [300, 'generic', 3],
     [300.1, 'generic', Math.sqrt(37.7)],
-    [100, 'tvAnalog', 3.8213718],
-    [200, 'tvDigital', 21 * 200 ** -0.37],
+    // The exception for television was abolished in 2007 (SanPiN 2.1.8/2.2.4.2302-07).
+    [100, 'tvAnalog', 3],
+    [200, 'tvDigital', 3],
   ] as const)('%s MHz %s has a ratio of 1 at %s V/m', (frequencyMHz, signalType, limit) => {
     const p = prep(
       createInstallation({
@@ -544,7 +545,7 @@ describe('series and tables', () => {
 describe('warnings', () => {
   it('estimates directivity', () => {
     expect(estimateDirectivityDbi(createAntenna())).toBeCloseTo(0, 1);
-    expect(nearZoneBoundaryM(1.16, 1800)).toBeCloseTo(16.16, 1);
+    expect(nearZoneBoundaryM(1.16, 1800)).toBeCloseTo(25.25, 1);
   });
   it('reports every doubtful input', () => {
     const inst = directional({

@@ -16,7 +16,14 @@ To make the results again: `npm run oracle -- <folder with the Delphi sources>`.
 | H14 Tilt was printed in radians | Degrees |
 | H16 Unknown frequencies were ignored | Reported as an error |
 | H18 VSWR below 1 was accepted | Replaced by 1 on import, with a message |
-| H43 The TV limit was about 900 times too lenient | `21·f^-0.37` V/m is applied as written |
+| H43 The TV limit was about 900 times too lenient | 3 V/m for 30-300 MHz without exceptions. The formula `21·f^-0.37` was abolished in 2007 by SanPiN 2.1.8/2.2.4.2302-07 |
+
+Changes in the method:
+
+- Antennas with a known length get the near zone correction of MUK 4.3.3830-22 (formula 14, Fig. 3), closer than `D² / (0.32 λ)`. It only raises the level. The graph has no data below α = 0.9, so its largest value is used there and control points get a warning. An online copy of the older guideline prints 1.32 instead of 0.32; the scan of the printed edition and the worked examples need 0.32.
+- Dishes at control points are also calculated by MUK 4.3.1167-02, in the two regions in front of the dish where its examples can be repeated. The zones still use the general formula. Rectangular apertures, horns and the rear side are left out: several printed formulas (2.10, 2.33, 3.13, 4.3) contradict the examples in the same document.
+- Ground can be uneven. Without terrain the results are the same as before.
+- MUK 4.3.3830-22 replaced MUK 4.3.1677-03 in 2022 and is added to the list of documents in the passport.
 
 Changes in presentation:
 

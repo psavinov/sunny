@@ -2,6 +2,7 @@ import { DEG, polarToXY } from '../domain/angles';
 import { findBand, limitFor, type Limit, type NormProfile } from '../domain/norms';
 import type { Installation } from '../domain/schema';
 import { EngineError } from './errors';
+import { nearFactor } from './nearZone';
 import { averagingOf, powerBudget } from './power';
 import { FLAT, type Ground } from './terrain';
 
@@ -32,6 +33,8 @@ export interface Source {
   /** E^2 = bandE2[i] * F^2 / r^2 for band i of the profile. */
   bandE2: number[];
   bandRatio: number[];
+  /** Near zone correction, see nearGain. */
+  near: number;
 }
 
 export interface Prepared {
@@ -142,6 +145,9 @@ export function prepare(
       ratioCoef,
       bandE2,
       bandRatio,
+      near: profile.nearZoneCorrection
+        ? nearFactor(inst.antenna, Math.max(...active.map((c) => c.frequencyMHz)))
+        : 0,
     });
   }
   return { sources, profile, ground };

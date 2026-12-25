@@ -114,11 +114,15 @@ describe('the original Delphi code', () => {
       expect(Math.max(...change.map(Math.abs)), name).toBeGreaterThan(0.01);
     }
   });
-  it('is 912 times too lenient for analogue TV at 100 MHz (H43)', () => {
+  it('is 912 times too lenient for analogue TV at 100 MHz (H43), and its limit was abolished later', () => {
+    const old = (21 * 100 ** -0.37) ** 2;
     const c = byName('tv');
     const p = modern(c);
     c.points.forEach(([x, y, z], i) =>
-      expect(evaluatePoint(p, x!, y!, z!).ratio / c.results[i]!.epo[3]!).toBeCloseTo(912, 0),
+      expect(evaluatePoint(p, x!, y!, z!).ratio / c.results[i]!.epo[3]!).toBeCloseTo(
+        (912 * old) / 3 ** 2,
+        -1,
+      ),
     );
   });
   it('switches off channel 1 instead of channel 2, which stays on (H01)', () => {

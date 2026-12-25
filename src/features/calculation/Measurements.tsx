@@ -1,6 +1,6 @@
 import { Fieldset, Table, Text } from '@mantine/core';
 import type { Project } from '../../domain/schema';
-import type { PointResult } from '../../engine';
+import type { ControlPointResult } from '../../engine';
 import { useT } from '../../i18n';
 import { projectStore } from '../../state/projectStore';
 import { NumericInput, TextField } from '../../ui/fields';
@@ -11,7 +11,7 @@ export function Measurements({
   results,
 }: {
   project: Project;
-  results: PointResult[] | null;
+  results: ControlPointResult[] | null;
 }) {
   const { t, num } = useT();
   const s = projectStore.getState();

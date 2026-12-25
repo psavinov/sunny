@@ -278,7 +278,7 @@ describe('seed data', () => {
   });
   it('norm profile is valid and expires', () => {
     expect(normProfileSchema.safeParse(DEFAULT_PROFILE).success).toBe(true);
-    expect(DEFAULT_PROFILE.citations.ru).toHaveLength(12);
+    expect(DEFAULT_PROFILE.citations.ru).toHaveLength(13);
     expect(isExpired(DEFAULT_PROFILE, '2027-02-28')).toBe(false);
     expect(isExpired(DEFAULT_PROFILE, '2027-03-01T00:00:00Z')).toBe(true);
     expect(() => getProfile('x')).toThrow(RangeError);

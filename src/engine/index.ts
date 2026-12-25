@@ -3,6 +3,8 @@ export * from './buildings';
 export * from './contour';
 export * from './errors';
 export * from './field';
+export * from './nearZone';
+export * from './dish';
 export * from './power';
 export * from './prepare';
 export * from './sections';

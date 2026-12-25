@@ -1,4 +1,5 @@
 import { DEG } from '../domain/angles';
+import { APERTURE, MIN_ALPHA, nearZoneBoundaryM } from './nearZone';
 import type { NormProfile } from '../domain/norms';
 import type { AntennaModel, ControlPoint, Installation } from '../domain/schema';
 import { polarToXY } from '../domain/angles';
@@ -18,8 +19,6 @@ export interface EngineWarning {
   params: Record<string, string | number>;
 }
 
-const APERTURE = new Set(['parabolic', 'offsetReflector', 'horn', 'hornParabolic', 'periscopic']);
-
 /** Directivity from the product of the two pattern planes, front and back hemisphere. */
 export function estimateDirectivityDbi(a: AntennaModel): number {
   let sum = 0;
@@ -31,10 +30,6 @@ export function estimateDirectivityDbi(a: AntennaModel): number {
   const maxH = Math.max(...a.horizontalPattern);
   const maxV = Math.max(...a.verticalPattern);
   return 10 * Math.log10((4 * Math.PI * (maxH * maxV) ** 2) / (sum * DEG * DEG));
-}
-
-export function nearZoneBoundaryM(largestDimensionM: number, frequencyMHz: number): number {
-  return (2 * largestDimensionM ** 2 * frequencyMHz) / 299.792458;
 }
 
 export function collectWarnings(
@@ -78,7 +73,10 @@ export function collectWarnings(
       add('averagingIgnored');
     else if (reduced.some((c) => !c.averagingBasis.trim())) add('averagingNoBasis');
     if (a.largestDimensionM !== null && freqs.length > 0) {
-      const boundary = nearZoneBoundaryM(a.largestDimensionM, Math.max(...freqs));
+      const border = nearZoneBoundaryM(a.largestDimensionM, Math.max(...freqs));
+      // With the correction, only the nearest part of the zone has no data (R = α²D² / 2λ).
+      const corrected = profile.nearZoneCorrection && !APERTURE.has(a.type);
+      const boundary = corrected ? border * 0.32 * (MIN_ALPHA ** 2 / 2) : border;
       const pos = polarToXY(inst.distanceM, inst.positionAzimuthDeg);
       controlPoints.forEach((cp, i) => {
         const c = polarToXY(cp.distanceM, cp.azimuthDeg);
