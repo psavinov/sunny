@@ -8,13 +8,13 @@ In the repository: Settings → Pages → Build and deployment → Source: **Git
 
 ## Release
 
-Merge to `main`. The `CI` workflow runs all checks, then publishes the same build that passed the browser tests. A failed check stops the release. Pull requests are checked but not published; their build can be downloaded as the ZIP artifact `site`.
+Merge to `master`. The `CI` workflow runs all checks, then publishes the same build that passed the browser tests. A failed check stops the release. Pull requests are checked but not published; their build can be downloaded as the ZIP artifact `site`.
 
 The version and commit are shown at the end of the Help page. Change `version` in `package.json` and the list in `src/features/help/content.ts` with a release.
 
 ## Rollback
 
-Open the last good run of `CI` on `main` and choose "Re-run all jobs" (possible for 30 days), or revert the commit on `main`. Projects stay in the browser. A project saved by a newer data version is refused, not damaged.
+Open the last good run of `CI` on `master` and choose "Re-run all jobs" (possible for 30 days), or revert the commit on `master`. Projects stay in the browser. A project saved by a newer data version is refused, not damaged.
 
 ## Good to know
 
