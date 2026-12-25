@@ -113,8 +113,10 @@ export function SiteForm({ project }: { project: Project }) {
           {field('name', t('site.name'))}
           {field('owner', t('site.owner'), { suggestions: owners })}
           {field('ownership', t('site.ownership'), { suggestions: affiliations })}
-          {field('ownerAddress', t('site.ownerAddress'), { multiline: true })}
-          {field('location', t('site.location'), { multiline: true })}
+          <SimpleGrid cols={{ base: 1, sm: 2 }}>
+            {field('ownerAddress', t('site.ownerAddress'), { multiline: true })}
+            {field('location', t('site.location'), { multiline: true })}
+          </SimpleGrid>
           {field('commissioningYear', t('site.year'))}
           {field('reconstruction', t('site.reconstruction'), { multiline: true })}
           {field('operatingHours', t('site.hours'))}
