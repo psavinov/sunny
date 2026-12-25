@@ -17,12 +17,8 @@ import { SiteForm } from '../site/SiteForm';
 import { exportProject } from './ProjectList';
 
 const TABS = ['site', 'antennas', 'calculation', 'document'] as const;
-const HELP_TOPICS: Record<string, HelpTopic> = {
-  site: 'start',
-  antennas: 'angles',
-  calculation: 'method',
-  document: 'limits',
-};
+/** The other two tabs have the link in the section with the notes. */
+const HELP_TOPICS: Record<string, HelpTopic> = { site: 'start', document: 'limits' };
 const editingText = (e: KeyboardEvent) =>
   e.target instanceof HTMLElement &&
   e.target.matches('input:not([type=checkbox]):not([type=radio]):not([type=color]), textarea');
@@ -142,7 +138,7 @@ function OpenProject({ id, tab }: { id: string; tab: string }) {
             </Tabs.Tab>
           ))}
         </Tabs.List>
-        <HelpLink topic={HELP_TOPICS[tab] ?? 'start'} />
+        {HELP_TOPICS[tab] ? <HelpLink topic={HELP_TOPICS[tab]} /> : null}
         <ErrorBoundary key={tab}>
           <Tabs.Panel value="site">
             <SiteForm project={project} />

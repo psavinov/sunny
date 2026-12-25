@@ -155,7 +155,7 @@ export function CalculationPage({ project }: { project: Project }) {
       {isExpired(profile, today) ? (
         <Alert color="red">{t('calc.expired', { date: profile.validUntil! })}</Alert>
       ) : null}
-      <Warnings project={project} />
+      <Warnings project={project} topic="method" />
       {project.terrain ? (
         <Alert color={terrainProblem ? 'red' : 'blue'}>
           {t(terrainProblem ?? 'terrain.used', { base: num(project.terrain.baseM, 1) })}

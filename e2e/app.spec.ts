@@ -128,3 +128,21 @@ test('a second tab cannot overwrite the first', async ({ page, context }) => {
   await page.getByLabel('Owner', { exact: true }).press('Enter');
   await expect(page.getByText(/changed in another tab/)).toBeVisible();
 });
+
+test('the notes on the source data can be closed and stay closed on the other tab', async ({
+  page,
+}) => {
+  await offlineMap(page, false);
+  await newProject(page);
+  const notes = page.locator('details', { hasText: 'Remarks on the source data' });
+  const note = notes.getByRole('listitem').first();
+  await expect(note).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Help for this screen' })).toHaveCount(1);
+  if (process.env['SHOTS']) await page.screenshot({ path: `${process.env['SHOTS']}/notes.png` });
+  await notes.locator('summary').click();
+  await expect(note).toBeHidden();
+  await page.getByRole('tab', { name: 'Calculation' }).click();
+  await expect(notes).toBeVisible();
+  await expect(note).toBeHidden();
+  await expect(page.getByRole('link', { name: 'Help for this screen' })).toHaveCount(1);
+});

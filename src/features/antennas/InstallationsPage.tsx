@@ -15,6 +15,8 @@ import { lazy, Suspense, useMemo, useState } from 'react';
 import { BUILT_IN_ANTENNAS } from '../../data/catalogue';
 import { showError } from '../../ui/toasts';
 import { useDishes } from '../../data/dishes';
+import type { HelpTopic } from '../help/content';
+import { HelpLink } from '../help/HelpPage';
 import { db } from '../../data/db';
 import { useLive } from '../../data/useLive';
 import { createInstallation } from '../../domain/factory';
@@ -72,7 +74,10 @@ export function AntennaPicker({
   );
 }
 
-export function Warnings({ project }: { project: Project }) {
+/** Kept while the application is open, so that the section stays closed on the other tab too. */
+let notesOpen = true;
+
+export function Warnings({ project, topic }: { project: Project; topic: HelpTopic }) {
   const { t } = useT();
   const { installations, controlPoints } = project;
   const profile = profileOf(project);
@@ -80,14 +85,27 @@ export function Warnings({ project }: { project: Project }) {
     () => collectWarnings(installations, controlPoints, profile),
     [installations, controlPoints, profile],
   );
-  if (warnings.length === 0) return null;
+  if (warnings.length === 0) return <HelpLink topic={topic} />;
   return (
-    <Alert color="yellow" title={t('calc.warnings')}>
-      <List size="sm">
-        {warnings.map((w) => (
-          <List.Item key={JSON.stringify(w)}>{t(codeKey('warn', w.code), w.params)}</List.Item>
-        ))}
-      </List>
+    <Alert color="yellow">
+      <Group align="flex-start" justify="space-between" wrap="nowrap">
+        <details
+          open={notesOpen}
+          onToggle={(e) => {
+            notesOpen = e.currentTarget.open;
+          }}
+        >
+          <summary style={{ cursor: 'pointer', fontWeight: 700 }}>
+            {t('calc.warnings')} ({warnings.length})
+          </summary>
+          <List size="sm" mt="xs">
+            {warnings.map((w) => (
+              <List.Item key={JSON.stringify(w)}>{t(codeKey('warn', w.code), w.params)}</List.Item>
+            ))}
+          </List>
+        </details>
+        <HelpLink topic={topic} />
+      </Group>
     </Alert>
   );
 }
@@ -242,7 +260,7 @@ export function InstallationsPage({ project }: { project: Project }) {
           </Table>
         </Table.ScrollContainer>
       )}
-      <Warnings project={project} />
+      <Warnings project={project} topic="angles" />
       {selected ? (
         <InstallationEditor
           averaging={profileOf(project).averaging !== 'none'}
