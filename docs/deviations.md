@@ -1,10 +1,12 @@
 # Differences from the Delphi program
 
-Checked against `tests/legacyOracle.ts`, a line-by-line TypeScript port of `Calc.pas:1219-1277`. It is a port and not the compiled program: no Delphi or Free Pascal compiler was available. Without tilt both agree to 6 digits for all 8 azimuth settings.
+Checked against the original routines `LoadAntData` and `Calculation`, compiled unchanged with Free Pascal (`tools/legacy-oracle`). Their results for 13 cases and 78 points are in `tests/fixtures/legacy-results.json`. Without tilt the new engine agrees to 6 digits in every band for all 8 azimuth settings.
+
+To make the results again: `npm run oracle -- <folder with the Delphi sources>`. Docker is needed.
 
 | Delphi defect | Now |
 |---|---|
-| H01 Disabling a channel also disabled the previous one | Only the chosen channel is disabled |
+| H01 Disabling a channel switched off the previous one, and the chosen channel kept its earlier state | Only the chosen channel is disabled |
 | H02, H03 Control points and the table used another azimuth direction | One azimuth convention everywhere |
 | H04, H05 Tilt used the horizontal direction setting and was not a true rotation | True rotation; results differ for tilted antennas |
 | H06, H22 The 2 m level could be skipped, sums could start from garbage | Always evaluated from zero |

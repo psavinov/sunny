@@ -8,12 +8,13 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --deny-warnings src tests e2e build",
-    "format": "prettier --write src tests e2e build",
-    "format:check": "prettier --check src tests e2e build",
+    "lint": "oxlint --deny-warnings src tests e2e build tools",
+    "format": "prettier --write src tests e2e build tools",
+    "format:check": "prettier --check src tests e2e build tools",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "oracle": "node tools/legacy-oracle/generate.mjs"
   },
   "dependencies": {
     "@mantine/core": "^9.9.2",

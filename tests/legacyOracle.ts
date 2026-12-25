@@ -1,6 +1,6 @@
 /**
  * Line-by-line port of `Calculation` (Calc.pas:1219-1277), including its defects.
- * For tests only. It is a port, not the compiled original, which needs a Delphi or Free Pascal compiler.
+ * For tests only. legacy.test.ts proves that it equals the compiled original.
  */
 export interface LegacySets {
   DHA: 0 | 1;
