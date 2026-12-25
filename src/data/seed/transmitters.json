@@ -1,0 +1,122 @@
+[
+ {
+  "ru": "BS-60",
+  "en": "BS-60"
+ },
+ {
+  "ru": "BTS EVOLIUM A9100 GSM 900",
+  "en": "BTS EVOLIUM A9100 GSM 900"
+ },
+ {
+  "ru": "BTS Medi 3G",
+  "en": "BTS Medi 3G"
+ },
+ {
+  "ru": "Revolution 5000",
+  "en": "Revolution 5000"
+ },
+ {
+  "ru": "БС BS-240",
+  "en": "BS-240 base station"
+ },
+ {
+  "ru": "БС СБД Wavepoint-II",
+  "en": "Wavepoint-II broadband base station"
+ },
+ {
+  "ru": "БС СБД Wavepoint-II 2427",
+  "en": "Wavepoint-II broadband base station 2427"
+ },
+ {
+  "ru": "БС СБД Wavepoint-II 2467",
+  "en": "Wavepoint-II broadband base station 2467"
+ },
+ {
+  "ru": "БС СБД WideIP-DSS",
+  "en": "WideIP-DSS broadband base station"
+ },
+ {
+  "ru": "ГТТ-100к",
+  "en": "GTT-100k"
+ },
+ {
+  "ru": "Передатчик БСПД",
+  "en": "BSPD transmitter"
+ },
+ {
+  "ru": "Передатчик БСПД-1",
+  "en": "BSPD-1 transmitter"
+ },
+ {
+  "ru": "Передатчик БСПД-2",
+  "en": "BSPD-2 transmitter"
+ },
+ {
+  "ru": "Р/ст СПРВ ОП (пейджинг)",
+  "en": "SPRV OP paging transmitter"
+ },
+ {
+  "ru": "Р/ст транкинговой связи",
+  "en": "Trunked radio station"
+ },
+ {
+  "ru": "Р/станция FM-300",
+  "en": "FM-300 radio station"
+ },
+ {
+  "ru": "Радан-2",
+  "en": "Radan-2"
+ },
+ {
+  "ru": "Радиорелейная станция RAU1 15E",
+  "en": "RAU1 15E radio relay"
+ },
+ {
+  "ru": "Радиотелефонная станция \"Алтай\"",
+  "en": "Altai radiotelephone station"
+ },
+ {
+  "ru": "РВ станция \"Иней-0,25\"",
+  "en": "Iney-0.25 broadcast transmitter"
+ },
+ {
+  "ru": "РВ станция \"Иней-0,25\" 100M",
+  "en": "Iney-0.25 broadcast transmitter, 100 MHz"
+ },
+ {
+  "ru": "РВ станция \"Иней-0,25\" 101,1M",
+  "en": "Iney-0.25 broadcast transmitter, 101.1 MHz"
+ },
+ {
+  "ru": "РВ станция \"Иней-0,25\" 72,26M",
+  "en": "Iney-0.25 broadcast transmitter, 72.26 MHz"
+ },
+ {
+  "ru": "РРС \"Исеть\"",
+  "en": "Iset radio relay"
+ },
+ {
+  "ru": "РРС \"Эриком-11\"",
+  "en": "Erikom-11 radio relay"
+ },
+ {
+  "ru": "РРС Tadiran DR",
+  "en": "Tadiran DR radio relay"
+ },
+ {
+  "ru": "РРС Курс-4М",
+  "en": "Kurs-4M radio relay"
+ },
+ {
+  "ru": "РРС Курс-8-ОУ",
+  "en": "Kurs-8-OU radio relay"
+ },
+ {
+  "ru": "РРС Р600-2-МВ",
+  "en": "R600-2-MV radio relay"
+ },
+ {
+  "ru": "Tadiran DR+",
+  "en": "Tadiran DR+"
+ }
+]

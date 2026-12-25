@@ -1,0 +1,1405 @@
+{
+ "source": "Eupen 50 Ohm catalogue, 08/2004",
+ "url": "https://selteq.com.ua/uk/wp-content/uploads/2022/04/Eupen_50_ohm.pdf",
+ "confirmed": [
+  {
+   "name": "EC1-50-HF",
+   "points": [
+    {
+     "frequencyMHz": 10,
+     "dbPer100M": 1.76
+    },
+    {
+     "frequencyMHz": 20,
+     "dbPer100M": 2.49
+    },
+    {
+     "frequencyMHz": 30,
+     "dbPer100M": 3.06
+    },
+    {
+     "frequencyMHz": 80,
+     "dbPer100M": 5.03
+    },
+    {
+     "frequencyMHz": 100,
+     "dbPer100M": 5.63
+    },
+    {
+     "frequencyMHz": 150,
+     "dbPer100M": 6.93
+    },
+    {
+     "frequencyMHz": 200,
+     "dbPer100M": 8.03
+    },
+    {
+     "frequencyMHz": 300,
+     "dbPer100M": 9.89
+    },
+    {
+     "frequencyMHz": 400,
+     "dbPer100M": 11.48
+    },
+    {
+     "frequencyMHz": 450,
+     "dbPer100M": 12.2
+    },
+    {
+     "frequencyMHz": 500,
+     "dbPer100M": 12.89
+    },
+    {
+     "frequencyMHz": 600,
+     "dbPer100M": 14.18
+    },
+    {
+     "frequencyMHz": 700,
+     "dbPer100M": 15.37
+    },
+    {
+     "frequencyMHz": 800,
+     "dbPer100M": 16.49
+    },
+    {
+     "frequencyMHz": 894,
+     "dbPer100M": 17.49
+    },
+    {
+     "frequencyMHz": 960,
+     "dbPer100M": 18.16
+    },
+    {
+     "frequencyMHz": 1000,
+     "dbPer100M": 18.56
+    },
+    {
+     "frequencyMHz": 1500,
+     "dbPer100M": 23.03
+    },
+    {
+     "frequencyMHz": 1700,
+     "dbPer100M": 24.63
+    },
+    {
+     "frequencyMHz": 1800,
+     "dbPer100M": 25.4
+    },
+    {
+     "frequencyMHz": 1880,
+     "dbPer100M": 26.0
+    },
+    {
+     "frequencyMHz": 2000,
+     "dbPer100M": 26.89
+    },
+    {
+     "frequencyMHz": 2170,
+     "dbPer100M": 28.1
+    },
+    {
+     "frequencyMHz": 2200,
+     "dbPer100M": 28.31
+    },
+    {
+     "frequencyMHz": 2300,
+     "dbPer100M": 29.0
+    },
+    {
+     "frequencyMHz": 2400,
+     "dbPer100M": 29.68
+    },
+    {
+     "frequencyMHz": 2500,
+     "dbPer100M": 30.35
+    },
+    {
+     "frequencyMHz": 3000,
+     "dbPer100M": 33.53
+    },
+    {
+     "frequencyMHz": 4000,
+     "dbPer100M": 39.31
+    },
+    {
+     "frequencyMHz": 6000,
+     "dbPer100M": 49.36
+    }
+   ]
+  },
+  {
+   "name": "EC4-50-HF",
+   "points": [
+    {
+     "frequencyMHz": 10,
+     "dbPer100M": 0.96
+    },
+    {
+     "frequencyMHz": 20,
+     "dbPer100M": 1.37
+    },
+    {
+     "frequencyMHz": 30,
+     "dbPer100M": 1.68
+    },
+    {
+     "frequencyMHz": 80,
+     "dbPer100M": 2.79
+    },
+    {
+     "frequencyMHz": 100,
+     "dbPer100M": 3.13
+    },
+    {
+     "frequencyMHz": 150,
+     "dbPer100M": 3.88
+    },
+    {
+     "frequencyMHz": 200,
+     "dbPer100M": 4.51
+    },
+    {
+     "frequencyMHz": 300,
+     "dbPer100M": 5.6
+    },
+    {
+     "frequencyMHz": 400,
+     "dbPer100M": 6.53
+    },
+    {
+     "frequencyMHz": 450,
+     "dbPer100M": 6.96
+    },
+    {
+     "frequencyMHz": 500,
+     "dbPer100M": 7.38
+    },
+    {
+     "frequencyMHz": 600,
+     "dbPer100M": 8.15
+    },
+    {
+     "frequencyMHz": 700,
+     "dbPer100M": 8.87
+    },
+    {
+     "frequencyMHz": 800,
+     "dbPer100M": 9.55
+    },
+    {
+     "frequencyMHz": 894,
+     "dbPer100M": 10.16
+    },
+    {
+     "frequencyMHz": 960,
+     "dbPer100M": 10.57
+    },
+    {
+     "frequencyMHz": 1000,
+     "dbPer100M": 10.82
+    },
+    {
+     "frequencyMHz": 1500,
+     "dbPer100M": 13.62
+    },
+    {
+     "frequencyMHz": 1700,
+     "dbPer100M": 14.63
+    },
+    {
+     "frequencyMHz": 1800,
+     "dbPer100M": 15.12
+    },
+    {
+     "frequencyMHz": 1880,
+     "dbPer100M": 15.51
+    },
+    {
+     "frequencyMHz": 2000,
+     "dbPer100M": 16.08
+    },
+    {
+     "frequencyMHz": 2170,
+     "dbPer100M": 16.86
+    },
+    {
+     "frequencyMHz": 2200,
+     "dbPer100M": 17.0
+    },
+    {
+     "frequencyMHz": 2300,
+     "dbPer100M": 17.45
+    },
+    {
+     "frequencyMHz": 2400,
+     "dbPer100M": 17.89
+    },
+    {
+     "frequencyMHz": 2500,
+     "dbPer100M": 18.33
+    },
+    {
+     "frequencyMHz": 3000,
+     "dbPer100M": 20.42
+    },
+    {
+     "frequencyMHz": 4000,
+     "dbPer100M": 24.29
+    },
+    {
+     "frequencyMHz": 6000,
+     "dbPer100M": 31.21
+    }
+   ]
+  },
+  {
+   "name": "EC5-50-HF",
+   "points": [
+    {
+     "frequencyMHz": 10,
+     "dbPer100M": 0.38
+    },
+    {
+     "frequencyMHz": 20,
+     "dbPer100M": 0.54
+    },
+    {
+     "frequencyMHz": 30,
+     "dbPer100M": 0.67
+    },
+    {
+     "frequencyMHz": 80,
+     "dbPer100M": 1.11
+    },
+    {
+     "frequencyMHz": 100,
+     "dbPer100M": 1.24
+    },
+    {
+     "frequencyMHz": 150,
+     "dbPer100M": 1.54
+    },
+    {
+     "frequencyMHz": 200,
+     "dbPer100M": 1.79
+    },
+    {
+     "frequencyMHz": 300,
+     "dbPer100M": 2.22
+    },
+    {
+     "frequencyMHz": 400,
+     "dbPer100M": 2.59
+    },
+    {
+     "frequencyMHz": 450,
+     "dbPer100M": 2.76
+    },
+    {
+     "frequencyMHz": 500,
+     "dbPer100M": 2.92
+    },
+    {
+     "frequencyMHz": 600,
+     "dbPer100M": 3.23
+    },
+    {
+     "frequencyMHz": 700,
+     "dbPer100M": 3.51
+    },
+    {
+     "frequencyMHz": 800,
+     "dbPer100M": 3.78
+    },
+    {
+     "frequencyMHz": 894,
+     "dbPer100M": 4.02
+    },
+    {
+     "frequencyMHz": 960,
+     "dbPer100M": 4.19
+    },
+    {
+     "frequencyMHz": 1000,
+     "dbPer100M": 4.28
+    },
+    {
+     "frequencyMHz": 1500,
+     "dbPer100M": 5.39
+    },
+    {
+     "frequencyMHz": 1700,
+     "dbPer100M": 5.79
+    },
+    {
+     "frequencyMHz": 1800,
+     "dbPer100M": 5.98
+    },
+    {
+     "frequencyMHz": 1880,
+     "dbPer100M": 6.14
+    },
+    {
+     "frequencyMHz": 2000,
+     "dbPer100M": 6.36
+    },
+    {
+     "frequencyMHz": 2170,
+     "dbPer100M": 6.67
+    },
+    {
+     "frequencyMHz": 2200,
+     "dbPer100M": 6.72
+    },
+    {
+     "frequencyMHz": 2300,
+     "dbPer100M": 6.9
+    },
+    {
+     "frequencyMHz": 2400,
+     "dbPer100M": 7.08
+    },
+    {
+     "frequencyMHz": 2500,
+     "dbPer100M": 7.25
+    },
+    {
+     "frequencyMHz": 3000,
+     "dbPer100M": 8.07
+    },
+    {
+     "frequencyMHz": 4000,
+     "dbPer100M": 9.6
+    }
+   ]
+  },
+  {
+   "name": "EC6-50-HF",
+   "points": [
+    {
+     "frequencyMHz": 10,
+     "dbPer100M": 0.27
+    },
+    {
+     "frequencyMHz": 20,
+     "dbPer100M": 0.38
+    },
+    {
+     "frequencyMHz": 30,
+     "dbPer100M": 0.47
+    },
+    {
+     "frequencyMHz": 80,
+     "dbPer100M": 0.79
+    },
+    {
+     "frequencyMHz": 100,
+     "dbPer100M": 0.89
+    },
+    {
+     "frequencyMHz": 150,
+     "dbPer100M": 1.1
+    },
+    {
+     "frequencyMHz": 200,
+     "dbPer100M": 1.28
+    },
+    {
+     "frequencyMHz": 300,
+     "dbPer100M": 1.59
+    },
+    {
+     "frequencyMHz": 400,
+     "dbPer100M": 1.86
+    },
+    {
+     "frequencyMHz": 450,
+     "dbPer100M": 1.99
+    },
+    {
+     "frequencyMHz": 500,
+     "dbPer100M": 2.11
+    },
+    {
+     "frequencyMHz": 600,
+     "dbPer100M": 2.33
+    },
+    {
+     "frequencyMHz": 700,
+     "dbPer100M": 2.55
+    },
+    {
+     "frequencyMHz": 800,
+     "dbPer100M": 2.74
+    },
+    {
+     "frequencyMHz": 894,
+     "dbPer100M": 2.92
+    },
+    {
+     "frequencyMHz": 960,
+     "dbPer100M": 3.05
+    },
+    {
+     "frequencyMHz": 1000,
+     "dbPer100M": 3.12
+    },
+    {
+     "frequencyMHz": 1500,
+     "dbPer100M": 3.94
+    },
+    {
+     "frequencyMHz": 1700,
+     "dbPer100M": 4.25
+    },
+    {
+     "frequencyMHz": 1800,
+     "dbPer100M": 4.39
+    },
+    {
+     "frequencyMHz": 1880,
+     "dbPer100M": 4.51
+    },
+    {
+     "frequencyMHz": 2000,
+     "dbPer100M": 4.68
+    },
+    {
+     "frequencyMHz": 2170,
+     "dbPer100M": 4.91
+    },
+    {
+     "frequencyMHz": 2200,
+     "dbPer100M": 4.95
+    },
+    {
+     "frequencyMHz": 2300,
+     "dbPer100M": 5.09
+    },
+    {
+     "frequencyMHz": 2400,
+     "dbPer100M": 5.22
+    },
+    {
+     "frequencyMHz": 2500,
+     "dbPer100M": 5.35
+    },
+    {
+     "frequencyMHz": 3000,
+     "dbPer100M": 5.98
+    }
+   ]
+  },
+  {
+   "name": "EC1-50",
+   "points": [
+    {
+     "frequencyMHz": 10,
+     "dbPer100M": 1.33
+    },
+    {
+     "frequencyMHz": 20,
+     "dbPer100M": 1.89
+    },
+    {
+     "frequencyMHz": 30,
+     "dbPer100M": 2.32
+    },
+    {
+     "frequencyMHz": 80,
+     "dbPer100M": 3.83
+    },
+    {
+     "frequencyMHz": 100,
+     "dbPer100M": 4.29
+    },
+    {
+     "frequencyMHz": 150,
+     "dbPer100M": 5.29
+    },
+    {
+     "frequencyMHz": 200,
+     "dbPer100M": 6.14
+    },
+    {
+     "frequencyMHz": 300,
+     "dbPer100M": 7.58
+    },
+    {
+     "frequencyMHz": 400,
+     "dbPer100M": 8.81
+    },
+    {
+     "frequencyMHz": 450,
+     "dbPer100M": 9.38
+    },
+    {
+     "frequencyMHz": 500,
+     "dbPer100M": 9.91
+    },
+    {
+     "frequencyMHz": 600,
+     "dbPer100M": 10.92
+    },
+    {
+     "frequencyMHz": 700,
+     "dbPer100M": 11.86
+    },
+    {
+     "frequencyMHz": 800,
+     "dbPer100M": 12.73
+    },
+    {
+     "frequencyMHz": 894,
+     "dbPer100M": 13.52
+    },
+    {
+     "frequencyMHz": 960,
+     "dbPer100M": 14.05
+    },
+    {
+     "frequencyMHz": 1000,
+     "dbPer100M": 14.36
+    },
+    {
+     "frequencyMHz": 1500,
+     "dbPer100M": 17.9
+    },
+    {
+     "frequencyMHz": 1700,
+     "dbPer100M": 19.18
+    },
+    {
+     "frequencyMHz": 1800,
+     "dbPer100M": 19.79
+    },
+    {
+     "frequencyMHz": 1880,
+     "dbPer100M": 20.27
+    },
+    {
+     "frequencyMHz": 2000,
+     "dbPer100M": 20.98
+    },
+    {
+     "frequencyMHz": 2170,
+     "dbPer100M": 21.95
+    },
+    {
+     "frequencyMHz": 2200,
+     "dbPer100M": 22.12
+    },
+    {
+     "frequencyMHz": 2300,
+     "dbPer100M": 22.68
+    },
+    {
+     "frequencyMHz": 2400,
+     "dbPer100M": 23.22
+    },
+    {
+     "frequencyMHz": 2500,
+     "dbPer100M": 23.76
+    },
+    {
+     "frequencyMHz": 3000,
+     "dbPer100M": 26.33
+    },
+    {
+     "frequencyMHz": 4000,
+     "dbPer100M": 31.02
+    },
+    {
+     "frequencyMHz": 6000,
+     "dbPer100M": 39.25
+    }
+   ]
+  },
+  {
+   "name": "EC2-50",
+   "points": [
+    {
+     "frequencyMHz": 10,
+     "dbPer100M": 0.97
+    },
+    {
+     "frequencyMHz": 20,
+     "dbPer100M": 1.38
+    },
+    {
+     "frequencyMHz": 30,
+     "dbPer100M": 1.69
+    },
+    {
+     "frequencyMHz": 80,
+     "dbPer100M": 2.78
+    },
+    {
+     "frequencyMHz": 100,
+     "dbPer100M": 3.12
+    },
+    {
+     "frequencyMHz": 150,
+     "dbPer100M": 3.84
+    },
+    {
+     "frequencyMHz": 200,
+     "dbPer100M": 4.45
+    },
+    {
+     "frequencyMHz": 300,
+     "dbPer100M": 5.49
+    },
+    {
+     "frequencyMHz": 400,
+     "dbPer100M": 6.38
+    },
+    {
+     "frequencyMHz": 450,
+     "dbPer100M": 6.79
+    },
+    {
+     "frequencyMHz": 500,
+     "dbPer100M": 7.18
+    },
+    {
+     "frequencyMHz": 600,
+     "dbPer100M": 7.9
+    },
+    {
+     "frequencyMHz": 700,
+     "dbPer100M": 8.57
+    },
+    {
+     "frequencyMHz": 800,
+     "dbPer100M": 9.2
+    },
+    {
+     "frequencyMHz": 894,
+     "dbPer100M": 9.76
+    },
+    {
+     "frequencyMHz": 960,
+     "dbPer100M": 10.14
+    },
+    {
+     "frequencyMHz": 1000,
+     "dbPer100M": 10.37
+    },
+    {
+     "frequencyMHz": 1500,
+     "dbPer100M": 12.9
+    },
+    {
+     "frequencyMHz": 1700,
+     "dbPer100M": 13.81
+    },
+    {
+     "frequencyMHz": 1800,
+     "dbPer100M": 14.25
+    },
+    {
+     "frequencyMHz": 1880,
+     "dbPer100M": 14.59
+    },
+    {
+     "frequencyMHz": 2000,
+     "dbPer100M": 15.1
+    },
+    {
+     "frequencyMHz": 2170,
+     "dbPer100M": 15.79
+    },
+    {
+     "frequencyMHz": 2200,
+     "dbPer100M": 15.91
+    },
+    {
+     "frequencyMHz": 2300,
+     "dbPer100M": 16.31
+    },
+    {
+     "frequencyMHz": 2400,
+     "dbPer100M": 16.69
+    },
+    {
+     "frequencyMHz": 2500,
+     "dbPer100M": 17.08
+    },
+    {
+     "frequencyMHz": 3000,
+     "dbPer100M": 18.9
+    },
+    {
+     "frequencyMHz": 4000,
+     "dbPer100M": 22.23
+    },
+    {
+     "frequencyMHz": 6000,
+     "dbPer100M": 28.04
+    }
+   ]
+  },
+  {
+   "name": "EC4-50",
+   "points": [
+    {
+     "frequencyMHz": 10,
+     "dbPer100M": 0.67
+    },
+    {
+     "frequencyMHz": 20,
+     "dbPer100M": 0.95
+    },
+    {
+     "frequencyMHz": 30,
+     "dbPer100M": 1.17
+    },
+    {
+     "frequencyMHz": 80,
+     "dbPer100M": 1.93
+    },
+    {
+     "frequencyMHz": 100,
+     "dbPer100M": 2.17
+    },
+    {
+     "frequencyMHz": 150,
+     "dbPer100M": 2.67
+    },
+    {
+     "frequencyMHz": 200,
+     "dbPer100M": 3.1
+    },
+    {
+     "frequencyMHz": 300,
+     "dbPer100M": 3.83
+    },
+    {
+     "frequencyMHz": 400,
+     "dbPer100M": 4.46
+    },
+    {
+     "frequencyMHz": 450,
+     "dbPer100M": 4.75
+    },
+    {
+     "frequencyMHz": 500,
+     "dbPer100M": 5.02
+    },
+    {
+     "frequencyMHz": 600,
+     "dbPer100M": 5.53
+    },
+    {
+     "frequencyMHz": 700,
+     "dbPer100M": 6.01
+    },
+    {
+     "frequencyMHz": 800,
+     "dbPer100M": 6.45
+    },
+    {
+     "frequencyMHz": 894,
+     "dbPer100M": 6.85
+    },
+    {
+     "frequencyMHz": 960,
+     "dbPer100M": 7.12
+    },
+    {
+     "frequencyMHz": 1000,
+     "dbPer100M": 7.28
+    },
+    {
+     "frequencyMHz": 1500,
+     "dbPer100M": 9.09
+    },
+    {
+     "frequencyMHz": 1700,
+     "dbPer100M": 9.74
+    },
+    {
+     "frequencyMHz": 1800,
+     "dbPer100M": 10.06
+    },
+    {
+     "frequencyMHz": 1880,
+     "dbPer100M": 10.3
+    },
+    {
+     "frequencyMHz": 2000,
+     "dbPer100M": 10.66
+    },
+    {
+     "frequencyMHz": 2170,
+     "dbPer100M": 11.16
+    },
+    {
+     "frequencyMHz": 2200,
+     "dbPer100M": 11.25
+    },
+    {
+     "frequencyMHz": 2300,
+     "dbPer100M": 11.53
+    },
+    {
+     "frequencyMHz": 2400,
+     "dbPer100M": 11.81
+    },
+    {
+     "frequencyMHz": 2500,
+     "dbPer100M": 12.09
+    },
+    {
+     "frequencyMHz": 3000,
+     "dbPer100M": 13.4
+    },
+    {
+     "frequencyMHz": 4000,
+     "dbPer100M": 15.81
+    },
+    {
+     "frequencyMHz": 6000,
+     "dbPer100M": 20.06
+    }
+   ]
+  },
+  {
+   "name": "EC5-50",
+   "points": [
+    {
+     "frequencyMHz": 10,
+     "dbPer100M": 0.36
+    },
+    {
+     "frequencyMHz": 20,
+     "dbPer100M": 0.51
+    },
+    {
+     "frequencyMHz": 30,
+     "dbPer100M": 0.62
+    },
+    {
+     "frequencyMHz": 80,
+     "dbPer100M": 1.03
+    },
+    {
+     "frequencyMHz": 100,
+     "dbPer100M": 1.16
+    },
+    {
+     "frequencyMHz": 150,
+     "dbPer100M": 1.43
+    },
+    {
+     "frequencyMHz": 200,
+     "dbPer100M": 1.66
+    },
+    {
+     "frequencyMHz": 300,
+     "dbPer100M": 2.06
+    },
+    {
+     "frequencyMHz": 400,
+     "dbPer100M": 2.4
+    },
+    {
+     "frequencyMHz": 450,
+     "dbPer100M": 2.56
+    },
+    {
+     "frequencyMHz": 500,
+     "dbPer100M": 2.71
+    },
+    {
+     "frequencyMHz": 600,
+     "dbPer100M": 2.99
+    },
+    {
+     "frequencyMHz": 700,
+     "dbPer100M": 3.25
+    },
+    {
+     "frequencyMHz": 800,
+     "dbPer100M": 3.5
+    },
+    {
+     "frequencyMHz": 894,
+     "dbPer100M": 3.72
+    },
+    {
+     "frequencyMHz": 960,
+     "dbPer100M": 3.86
+    },
+    {
+     "frequencyMHz": 1000,
+     "dbPer100M": 3.95
+    },
+    {
+     "frequencyMHz": 1500,
+     "dbPer100M": 4.96
+    },
+    {
+     "frequencyMHz": 1700,
+     "dbPer100M": 5.32
+    },
+    {
+     "frequencyMHz": 1800,
+     "dbPer100M": 5.5
+    },
+    {
+     "frequencyMHz": 1880,
+     "dbPer100M": 5.63
+    },
+    {
+     "frequencyMHz": 2000,
+     "dbPer100M": 5.84
+    },
+    {
+     "frequencyMHz": 2170,
+     "dbPer100M": 6.11
+    },
+    {
+     "frequencyMHz": 2200,
+     "dbPer100M": 6.16
+    },
+    {
+     "frequencyMHz": 2300,
+     "dbPer100M": 6.32
+    },
+    {
+     "frequencyMHz": 2400,
+     "dbPer100M": 6.48
+    },
+    {
+     "frequencyMHz": 2500,
+     "dbPer100M": 6.64
+    },
+    {
+     "frequencyMHz": 3000,
+     "dbPer100M": 7.38
+    },
+    {
+     "frequencyMHz": 4000,
+     "dbPer100M": 8.74
+    }
+   ]
+  },
+  {
+   "name": "EC6-50",
+   "points": [
+    {
+     "frequencyMHz": 10,
+     "dbPer100M": 0.25
+    },
+    {
+     "frequencyMHz": 20,
+     "dbPer100M": 0.35
+    },
+    {
+     "frequencyMHz": 30,
+     "dbPer100M": 0.44
+    },
+    {
+     "frequencyMHz": 80,
+     "dbPer100M": 0.72
+    },
+    {
+     "frequencyMHz": 100,
+     "dbPer100M": 0.81
+    },
+    {
+     "frequencyMHz": 150,
+     "dbPer100M": 1.01
+    },
+    {
+     "frequencyMHz": 200,
+     "dbPer100M": 1.17
+    },
+    {
+     "frequencyMHz": 300,
+     "dbPer100M": 1.46
+    },
+    {
+     "frequencyMHz": 400,
+     "dbPer100M": 1.71
+    },
+    {
+     "frequencyMHz": 450,
+     "dbPer100M": 1.82
+    },
+    {
+     "frequencyMHz": 500,
+     "dbPer100M": 1.93
+    },
+    {
+     "frequencyMHz": 600,
+     "dbPer100M": 2.13
+    },
+    {
+     "frequencyMHz": 700,
+     "dbPer100M": 2.33
+    },
+    {
+     "frequencyMHz": 800,
+     "dbPer100M": 2.51
+    },
+    {
+     "frequencyMHz": 894,
+     "dbPer100M": 2.67
+    },
+    {
+     "frequencyMHz": 960,
+     "dbPer100M": 2.78
+    },
+    {
+     "frequencyMHz": 1000,
+     "dbPer100M": 2.84
+    },
+    {
+     "frequencyMHz": 1500,
+     "dbPer100M": 3.59
+    },
+    {
+     "frequencyMHz": 1700,
+     "dbPer100M": 3.86
+    },
+    {
+     "frequencyMHz": 1800,
+     "dbPer100M": 3.99
+    },
+    {
+     "frequencyMHz": 1880,
+     "dbPer100M": 4.1
+    },
+    {
+     "frequencyMHz": 2000,
+     "dbPer100M": 4.25
+    },
+    {
+     "frequencyMHz": 2170,
+     "dbPer100M": 4.46
+    },
+    {
+     "frequencyMHz": 2200,
+     "dbPer100M": 4.5
+    },
+    {
+     "frequencyMHz": 2300,
+     "dbPer100M": 4.62
+    },
+    {
+     "frequencyMHz": 2400,
+     "dbPer100M": 4.74
+    },
+    {
+     "frequencyMHz": 2500,
+     "dbPer100M": 4.85
+    },
+    {
+     "frequencyMHz": 3000,
+     "dbPer100M": 5.42
+    }
+   ]
+  },
+  {
+   "name": "EC7-50",
+   "points": [
+    {
+     "frequencyMHz": 10,
+     "dbPer100M": 0.2
+    },
+    {
+     "frequencyMHz": 20,
+     "dbPer100M": 0.29
+    },
+    {
+     "frequencyMHz": 30,
+     "dbPer100M": 0.35
+    },
+    {
+     "frequencyMHz": 80,
+     "dbPer100M": 0.59
+    },
+    {
+     "frequencyMHz": 100,
+     "dbPer100M": 0.67
+    },
+    {
+     "frequencyMHz": 150,
+     "dbPer100M": 0.83
+    },
+    {
+     "frequencyMHz": 200,
+     "dbPer100M": 0.97
+    },
+    {
+     "frequencyMHz": 300,
+     "dbPer100M": 1.21
+    },
+    {
+     "frequencyMHz": 400,
+     "dbPer100M": 1.43
+    },
+    {
+     "frequencyMHz": 450,
+     "dbPer100M": 1.52
+    },
+    {
+     "frequencyMHz": 500,
+     "dbPer100M": 1.62
+    },
+    {
+     "frequencyMHz": 600,
+     "dbPer100M": 1.8
+    },
+    {
+     "frequencyMHz": 700,
+     "dbPer100M": 1.96
+    },
+    {
+     "frequencyMHz": 800,
+     "dbPer100M": 2.12
+    },
+    {
+     "frequencyMHz": 894,
+     "dbPer100M": 2.27
+    },
+    {
+     "frequencyMHz": 960,
+     "dbPer100M": 2.37
+    },
+    {
+     "frequencyMHz": 1000,
+     "dbPer100M": 2.42
+    },
+    {
+     "frequencyMHz": 1500,
+     "dbPer100M": 3.1
+    },
+    {
+     "frequencyMHz": 1700,
+     "dbPer100M": 3.34
+    },
+    {
+     "frequencyMHz": 1800,
+     "dbPer100M": 3.46
+    },
+    {
+     "frequencyMHz": 1880,
+     "dbPer100M": 3.56
+    },
+    {
+     "frequencyMHz": 2000,
+     "dbPer100M": 3.7
+    },
+    {
+     "frequencyMHz": 2170,
+     "dbPer100M": 3.89
+    },
+    {
+     "frequencyMHz": 2200,
+     "dbPer100M": 3.93
+    },
+    {
+     "frequencyMHz": 2300,
+     "dbPer100M": 4.04
+    },
+    {
+     "frequencyMHz": 2400,
+     "dbPer100M": 4.15
+    },
+    {
+     "frequencyMHz": 2500,
+     "dbPer100M": 4.26
+    }
+   ]
+  },
+  {
+   "name": "EC12-50",
+   "points": [
+    {
+     "frequencyMHz": 10,
+     "dbPer100M": 0.16
+    },
+    {
+     "frequencyMHz": 20,
+     "dbPer100M": 0.24
+    },
+    {
+     "frequencyMHz": 30,
+     "dbPer100M": 0.29
+    },
+    {
+     "frequencyMHz": 80,
+     "dbPer100M": 0.5
+    },
+    {
+     "frequencyMHz": 100,
+     "dbPer100M": 0.56
+    },
+    {
+     "frequencyMHz": 150,
+     "dbPer100M": 0.7
+    },
+    {
+     "frequencyMHz": 200,
+     "dbPer100M": 0.82
+    },
+    {
+     "frequencyMHz": 300,
+     "dbPer100M": 1.04
+    },
+    {
+     "frequencyMHz": 400,
+     "dbPer100M": 1.23
+    },
+    {
+     "frequencyMHz": 450,
+     "dbPer100M": 1.32
+    },
+    {
+     "frequencyMHz": 500,
+     "dbPer100M": 1.41
+    },
+    {
+     "frequencyMHz": 600,
+     "dbPer100M": 1.57
+    },
+    {
+     "frequencyMHz": 700,
+     "dbPer100M": 1.72
+    },
+    {
+     "frequencyMHz": 800,
+     "dbPer100M": 1.87
+    },
+    {
+     "frequencyMHz": 894,
+     "dbPer100M": 2.01
+    },
+    {
+     "frequencyMHz": 960,
+     "dbPer100M": 2.1
+    },
+    {
+     "frequencyMHz": 1000,
+     "dbPer100M": 2.15
+    },
+    {
+     "frequencyMHz": 1500,
+     "dbPer100M": 2.79
+    },
+    {
+     "frequencyMHz": 1700,
+     "dbPer100M": 3.03
+    },
+    {
+     "frequencyMHz": 1800,
+     "dbPer100M": 3.14
+    },
+    {
+     "frequencyMHz": 1880,
+     "dbPer100M": 3.24
+    },
+    {
+     "frequencyMHz": 2000,
+     "dbPer100M": 3.37
+    },
+    {
+     "frequencyMHz": 2170,
+     "dbPer100M": 3.56
+    },
+    {
+     "frequencyMHz": 2200,
+     "dbPer100M": 3.59
+    }
+   ]
+  }
+ ],
+ "nameOnly": [
+  "ATP7-VH305T",
+  "EC12-50-FR(2 1/4\"-50)",
+  "EC1-50-HF-FR(1/4\"-50)",
+  "EC2-50-FR(3/8\"-50)",
+  "EC2-50-HF(3/8\"-50)",
+  "EC2-50-HF-FR(3/8\"-50)",
+  "EC4.5-50(5/8\"-50)",
+  "EC4.5-50-FR(5/8\"-50)",
+  "EC4-50-HF-FR(1/2\"-50)",
+  "EC5-50-FR(7/8\"-50)",
+  "EC5-50-HF-FR(7/8\"-50)",
+  "EC6-50-FR(1 1/4\"-50)",
+  "EC6-50-HF-FR(1 1/4\"-50)",
+  "EC7-50-FR(1 5/8\"-50)",
+  "LCF 7/8\"",
+  "LSC 1 5/8\"",
+  "LSC 1 5/8\"-HLFR",
+  "LSC 1 5/8\"-HLFR Mica",
+  "LSC 1/2\"",
+  "LSC 1/2\"-HLFR",
+  "LSC 1/2\"-HLFR Mica",
+  "LSC 11/4\"",
+  "LSC 11/4\"-HLFR",
+  "LSC 11/4\"-HLFR Mica",
+  "LSC 3/4\"",
+  "LSC 3/4\"-HLFR Mica",
+  "LSC 3/5\"-HLFR",
+  "LSC 7/8\"",
+  "LSC 7/8\"-HLFR",
+  "LSC 7/8\"-HLFR Mica",
+  "PK75-17-17",
+  "RFA 1 1/4\"-50",
+  "RFA 1 1/4\"-50 BHF",
+  "RFA 1 5/8\"-50",
+  "RFA 1 5/8\"-50 BHF",
+  "RFA 1/2\"-50",
+  "RFA 1/2\"-50 BHF",
+  "RFA 2 1/4\"-50",
+  "RFA 3/8\"-50",
+  "RFA 5/8\"-50",
+  "RFA 5/8\"-50 BHF",
+  "RFA 7/8\"-50",
+  "RFA 7/8\"-50 BHF",
+  "RFE 1 1/4\"-50",
+  "RFE 1 1/4\"-50 BHF",
+  "RFE 1 5/8\"-50",
+  "RFE 1 5/8\"-50 BHF",
+  "RFF 1/2\"-50",
+  "RFF 1/2\"-50 BHF",
+  "RFF 1/4\"-50",
+  "RFF 1/4\"-50 BHF",
+  "RFF 3/8\"-50",
+  "RFF 3/8\"-50 BHF",
+  "RFF 7/8\"-50",
+  "RFF 7/8\"-50 BHF",
+  "RFX 1 1/4\"-50 HD",
+  "RFX 1 1/4\"-50 HF",
+  "RFX 1 5/8\"-50 HD",
+  "RFX 1 5/8\"-50 HF",
+  "RFX 1/2\"-50 HD",
+  "RFX 1/2\"-50 HF",
+  "RFX 7/8\"-50 HD",
+  "RFX 7/8\"-50 HF",
+  "RFX 7/8\"-50 MBHF",
+  "RFXT 1 1/4\"-50 MBHF",
+  "RFXT 5/8\"-50 MBHF",
+  "RG213 2.25L/7.25",
+  "RG214 2.25Ls/7.25Ds",
+  "RG223 0.89s/2.95Ds",
+  "RG58 C/U 0.9Lz/2.95z",
+  "RG59 B/U 0.59/3.7",
+  "Tellu 13 HF VA KELA",
+  "Tellu 13 VA KELA",
+  "Tellu 3",
+  "Tellu 3 ARM",
+  "Tellu 5",
+  "Tellu 5 ARM",
+  "Tellu 7",
+  "Tellu 7 ARM",
+  "Tellu SuperTrunk",
+  "Tellu SuperTrunk ARM",
+  "РКК-15"
+ ]
+}
