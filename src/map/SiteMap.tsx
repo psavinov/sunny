@@ -1,4 +1,4 @@
-import { Alert, Box, Button, Group, Text } from '@mantine/core';
+import { Alert, Box, Button, Group, Text, type BoxProps } from '@mantine/core';
 import {
   Layer,
   Map,
@@ -31,6 +31,8 @@ interface Props {
   onMoveAntenna?: (id: string, p: LatLon) => void;
   onMoveCentre?: (p: LatLon) => void;
   hint?: string;
+  /** CSS height for each screen width. */
+  height?: BoxProps['h'];
 }
 
 const dot = (color: string, size: number) => ({
@@ -54,6 +56,7 @@ export default function SiteMap({
   onMoveAntenna,
   onMoveCentre,
   hint,
+  height = 480,
 }: Props) {
   const { t, num } = useT();
   const [path, setPath] = useState<[number, number][] | null>(null);
@@ -77,7 +80,7 @@ export default function SiteMap({
     : { latitude: 55, longitude: 40, zoom: 3 };
   return (
     <Box>
-      <Box component="section" h={480} aria-label={t('map.label')}>
+      <Box component="section" h={height} aria-label={t('map.label')}>
         <Map
           key={provider}
           initialViewState={view}

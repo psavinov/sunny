@@ -22,6 +22,9 @@ import { useNames } from '../antennas/InstallationEditor';
 
 const SiteMap = lazy(() => import('../../map/SiteMap'));
 
+/** In two columns the map takes the rest of the window, so that the page does not scroll. */
+const MAP_HEIGHT = { base: 480, lg: 'clamp(240px, calc(100dvh - 590px), 600px)' };
+
 function AddressSearch({ onPick }: { onPick: (p: LatLon) => void }) {
   const { t, language } = useT();
   const [query, setQuery] = useState('');
@@ -156,6 +159,7 @@ export function SiteForm({ project }: { project: Project }) {
               onPick={setPosition}
               onMoveCentre={setPosition}
               hint={t('map.clickMove')}
+              height={MAP_HEIGHT}
             />
           </Suspense>
           <TerrainForm project={project} />

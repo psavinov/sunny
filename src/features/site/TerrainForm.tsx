@@ -1,4 +1,4 @@
-import { Alert, Button, Fieldset, Group, Stack, Text } from '@mantine/core';
+import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 import { useState } from 'react';
 import { profileOf } from '../../domain/norms';
 import type { Project } from '../../domain/schema';
@@ -44,9 +44,19 @@ export function TerrainForm({ project }: { project: Project }) {
     (a, h) => ({ min: Math.min(a.min, h), max: Math.max(a.max, h) }),
     { min: Infinity, max: -Infinity },
   );
+  const moved = terrain !== null && !hasTerrain(project);
   return (
-    <Fieldset legend={t('terrain.title')}>
-      <Stack gap="xs">
+    // A warning must not stay hidden.
+    <details open={moved || undefined}>
+      <summary style={{ cursor: 'pointer' }}>
+        {t('terrain.title')}
+        {range && !moved ? (
+          <Text span size="sm" c="dimmed" ml="xs">
+            {t('terrain.range', { min: num(range.min, 1), max: num(range.max, 1) })}
+          </Text>
+        ) : null}
+      </summary>
+      <Stack gap="xs" mt="xs">
         <Text size="sm">{t('terrain.text')}</Text>
         <Group align="end">
           <Button variant="default" loading={busy} disabled={!position} onClick={() => void load()}>
@@ -67,17 +77,12 @@ export function TerrainForm({ project }: { project: Project }) {
             </>
           ) : null}
         </Group>
-        {terrain && !hasTerrain(project) ? (
+        {moved ? (
           <Alert color="red">{t('terrain.moved')}</Alert>
-        ) : terrain && range ? (
-          <>
-            <Text size="sm">
-              {t('terrain.range', { min: num(range.min, 1), max: num(range.max, 1) })}
-            </Text>
-            <Alert color="yellow">{t('terrain.surface')}</Alert>
-          </>
+        ) : terrain ? (
+          <Alert color="yellow">{t('terrain.surface')}</Alert>
         ) : null}
       </Stack>
-    </Fieldset>
+    </details>
   );
 }

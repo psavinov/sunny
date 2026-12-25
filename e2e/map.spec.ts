@@ -171,6 +171,7 @@ test('terrain from real image files and the zone in 3D', async ({ page }) => {
   await page.getByLabel('Power, W: Channel 1').fill('100');
   await page.getByLabel('Power, W: Channel 1').press('Enter');
   await page.getByRole('tab', { name: 'Facility' }).click();
+  await page.getByText('Terrain', { exact: true }).click();
   await page.getByRole('button', { name: 'Load terrain' }).click();
   await expect(page.getByText('Heights around the site: 200 to 200 m')).toBeVisible();
   await page.getByRole('tab', { name: 'Calculation' }).click();
@@ -180,3 +181,25 @@ test('terrain from real image files and the zone in 3D', async ({ page }) => {
   await expect(page.getByText(/above the limit at heights from/)).toBeVisible();
   await expect(page.locator('.maplibregl-canvas')).toBeVisible();
 });
+
+for (const [width, height] of [
+  [1440, 900],
+  [1920, 1080],
+] as const)
+  test(`the facility form fits a window of ${width}x${height} without scrolling`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await start(page);
+    await expect(
+      page.getByRole('region', { name: 'Facility map' }).locator('canvas'),
+    ).toBeVisible();
+    for (const language of ['Русский', 'English']) {
+      await page.getByText(language, { exact: true }).click();
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollHeight))
+        .toBeLessThanOrEqual(height);
+      if (process.env['SHOTS'])
+        await page.screenshot({ path: `${process.env['SHOTS']}/fit-${width}-${language}.png` });
+    }
+  });
