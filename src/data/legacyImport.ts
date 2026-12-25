@@ -152,6 +152,8 @@ export function legacyColor(value: number): string {
 }
 
 function signalTypeOf(modulation: string): SignalType {
+  // The Delphi help says that "#" marks television or radio broadcasting. Radio has its own, stricter limit.
+  if (/^#\s*(fm|чм|укв)/i.test(modulation)) return 'fm';
   if (modulation.startsWith('#')) return 'tvAnalog';
   if (/gmsk/i.test(modulation)) return 'gsm';
   return 'generic';
@@ -227,6 +229,8 @@ export function importKmp(
         enabled: c.text('State') === '1',
         frequencyMHz,
         powerW: c.number('Power', 0, 0),
+        averagingFactor: 1,
+        averagingBasis: '',
         signalType: signalTypeOf(modulation),
         modulation: modulation.replace(/^#/, ''),
       });
