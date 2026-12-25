@@ -8,6 +8,7 @@ import { parseList } from '../src/features/calculation/CalculationPage';
 import { usePreferences } from '../src/app/preferences';
 import { projectStore } from '../src/state/projectStore';
 import { toCsv } from '../src/ui/files';
+import { overpassAnswer, projectWithBuildings } from './buildings';
 import { antFile, kmpFile, sampleProject } from './fixtures';
 import { open, saved, setupUi } from './ui';
 
@@ -282,6 +283,70 @@ describe('calculation', () => {
     type('Height, m: Point 2', '3');
     await user.click(screen.getByRole('button', { name: 'Delete: Point 1' }));
     expect(state().controlPoints.map((c) => c.heightM)).toEqual([3]);
+  });
+  it('loads buildings, sorts them by danger and keeps heights entered by hand', async () => {
+    const source = projectWithBuildings();
+    const p = await stored((q) => {
+      q.installations = source.installations;
+    });
+    const answer = vi.fn(async () => new Response(JSON.stringify(overpassAnswer())));
+    vi.stubGlobal('fetch', answer);
+    const { user } = open(`/project/${p.id}/calculation/buildings`);
+    const load = await screen.findByRole('button', { name: 'Load buildings from OpenStreetMap' });
+    expect(answer).not.toHaveBeenCalled();
+    await user.click(load);
+    const names = () => screen.getAllByRole('row').map((r) => r.children[1]!.textContent);
+    await screen.findByRole('table');
+    expect(names()).toEqual(['Building', 'Main, 5', 'No address 2', 'Shed']);
+    expect(screen.getByText('Height unknown')).toBeVisible();
+    expect(screen.getByText('From storeys, 3 m each')).toBeVisible();
+    type('Height, m: No address 2', '35');
+    expect(await screen.findByText(/source data has changed/)).toBeVisible();
+    expect(screen.queryByText('Height unknown')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Load the buildings again' }));
+    await waitFor(() => expect(screen.getAllByText('Above the limit')).toHaveLength(2));
+    expect(screen.getByText('Entered by hand')).toBeVisible();
+    act(() =>
+      projectStore.getState().updateSite({ position: { latitude: 55.76, longitude: 37.62 } }),
+    );
+    await user.click(screen.getByRole('button', { name: 'Calculate' }));
+    expect(await screen.findByText(/zone is larger/)).toBeVisible();
+    act(() => projectStore.getState().updateSite({ position: null }));
+    expect(screen.getByText(/Set the facility centre/)).toBeVisible();
+  });
+  it('suggests a control point on every building above the limit', async () => {
+    const source = projectWithBuildings();
+    source.controlPoints = [];
+    await db.projects.put(source);
+    const { user } = open(`/project/${source.id}/calculation/points`);
+    await user.click(await screen.findByRole('button', { name: 'Suggest points' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(await within(dialog).findByLabelText(/Building: Tower/)).toBeChecked();
+    expect(within(dialog).queryByLabelText(/Shed|Mystery|Barn/)).toBeNull();
+    for (const box of within(dialog).getAllByRole('checkbox'))
+      if (!/Tower/.test(box.parentElement!.parentElement!.textContent ?? '')) await user.click(box);
+    await user.click(within(dialog).getByRole('button', { name: 'Add' }));
+    expect(state().controlPoints).toHaveLength(1);
+    const [point] = state().controlPoints;
+    expect(point!.description).toBe('Building: Tower');
+    expect(Math.abs(point!.distanceM - 38)).toBeLessThan(5);
+    await user.click(screen.getByRole('button', { name: 'Calculate' }));
+    expect(await screen.findByText('Above the limit')).toBeVisible();
+  });
+  it('explains why buildings could not be loaded', async () => {
+    const p = await stored();
+    vi.stubGlobal('fetch', async () => new Response('', { status: 406 }));
+    const { user } = open(`/project/${p.id}/calculation/buildings`);
+    const load = await screen.findByRole('button', { name: 'Load buildings from OpenStreetMap' });
+    await user.click(load);
+    expect(await screen.findByText('The buildings could not be loaded')).toBeVisible();
+    expect(state().buildingSearch).toBeNull();
+    act(() => {
+      for (const i of state().installations)
+        projectStore.getState().updateInstallation(i.id, { enabled: false });
+    });
+    await user.click(load);
+    expect(await screen.findByText(/no buildings are needed/)).toBeVisible();
   });
   it('explains errors and missing sources', async () => {
     const p = await stored((q) => {
